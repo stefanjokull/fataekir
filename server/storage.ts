@@ -167,14 +167,22 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createAttendance(attendanceData: InsertAttendance): Promise<Attendance> {
-    const [newAttendance] = await db.insert(attendance).values(attendanceData).returning();
+    const dataToInsert = {
+      ...attendanceData,
+      rating: attendanceData.rating ? attendanceData.rating.toString() : null,
+    };
+    const [newAttendance] = await db.insert(attendance).values(dataToInsert).returning();
     return newAttendance;
   }
 
   async updateAttendance(id: number, attendanceData: Partial<InsertAttendance>): Promise<Attendance | undefined> {
+    const dataToUpdate = {
+      ...attendanceData,
+      rating: attendanceData.rating ? attendanceData.rating.toString() : null,
+    };
     const [updatedAttendance] = await db
       .update(attendance)
-      .set(attendanceData)
+      .set(dataToUpdate)
       .where(eq(attendance.id, id))
       .returning();
     return updatedAttendance;
@@ -182,14 +190,19 @@ export class DatabaseStorage implements IStorage {
 
   async bulkUpsertAttendance(attendanceList: InsertAttendance[]): Promise<void> {
     for (const attendanceData of attendanceList) {
+      const dataToInsert = {
+        ...attendanceData,
+        rating: attendanceData.rating ? attendanceData.rating.toString() : null,
+      };
       await db
         .insert(attendance)
-        .values(attendanceData)
+        .values(dataToInsert)
         .onConflictDoUpdate({
           target: [attendance.meetingId, attendance.userId],
           set: {
             attended: attendanceData.attended,
-            rating: attendanceData.rating,
+            attendanceType: attendanceData.attendanceType,
+            rating: attendanceData.rating ? attendanceData.rating.toString() : null,
             notes: attendanceData.notes,
           },
         });

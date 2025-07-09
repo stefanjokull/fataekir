@@ -36,7 +36,7 @@ Preferred communication style: Simple, everyday language.
 - **Users**: Profile information and role management
 - **Books**: Title, author, ISBN, Google Books integration
 - **Meetings**: Scheduled book club meetings with locations
-- **Attendance**: Meeting attendance tracking with ratings
+- **Attendance**: Meeting attendance tracking with decimal ratings (1.0-5.0), attendance type (physical/remote), and notes
 - **Sessions**: Authentication session storage
 
 ### External Integrations
@@ -118,3 +118,12 @@ Preferred communication style: Simple, everyday language.
 - **Database**: Parameterized queries through Drizzle ORM
 - **CORS**: Configured for Replit environment
 - **Input Validation**: Zod schema validation for API inputs
+
+## Recent Changes
+
+### December 2024 - Enhanced Rating System
+- **Decimal Ratings**: Upgraded from integer (1-5) to decimal ratings (1.0-5.0) with 0.1 precision
+- **Attendance Types**: Added distinction between physical attendees and remote participants
+- **Enhanced UI**: Updated AddDetailsModal to support decimal rating input and attendance type selection
+- **Database Migration**: Successfully migrated existing ratings to decimal format
+- **Meeting Details**: Enhanced MeetingDetailsModal to display attendance types and decimal ratings

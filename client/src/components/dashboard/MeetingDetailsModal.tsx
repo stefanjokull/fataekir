@@ -3,7 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
-import { Calendar, Clock, MapPin, Star, Users, BookOpen } from "lucide-react";
+import { Calendar, Clock, MapPin, Star, Users, BookOpen, UserCheck, MonitorSpeaker } from "lucide-react";
 
 interface MeetingDetailsModalProps {
   isOpen: boolean;
@@ -151,14 +151,27 @@ export default function MeetingDetailsModal({ isOpen, onClose, meetingData }: Me
                           <div className="font-medium text-gray-900">
                             {attendee.firstName} {attendee.lastName}
                           </div>
+                          <div className="flex items-center space-x-2 mt-1">
+                            {attendee.attendanceType === 'physical' ? (
+                              <div className="flex items-center space-x-1 text-green-600">
+                                <UserCheck className="w-3 h-3" />
+                                <span className="text-xs">Physical</span>
+                              </div>
+                            ) : (
+                              <div className="flex items-center space-x-1 text-blue-600">
+                                <MonitorSpeaker className="w-3 h-3" />
+                                <span className="text-xs">Remote</span>
+                              </div>
+                            )}
+                          </div>
                         </div>
                       </div>
                       <div className="flex items-center space-x-2">
                         <div className="flex">
-                          {renderStars(attendee.rating || 0)}
+                          {renderStars(parseFloat(attendee.rating) || 0)}
                         </div>
                         <span className="text-sm font-medium text-gray-900 min-w-[2rem]">
-                          {attendee.rating ? `${attendee.rating}/5` : 'No rating'}
+                          {attendee.rating ? `${parseFloat(attendee.rating).toFixed(1)}/5` : 'No rating'}
                         </span>
                       </div>
                     </div>

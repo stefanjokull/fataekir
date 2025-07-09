@@ -67,7 +67,8 @@ export const attendance = pgTable("attendance", {
   meetingId: integer("meeting_id").references(() => meetings.id),
   userId: varchar("user_id").references(() => users.id),
   attended: boolean("attended").default(false),
-  rating: integer("rating"), // 1-5 stars
+  attendanceType: varchar("attendance_type", { enum: ["physical", "remote"] }).default("physical"),
+  rating: decimal("rating", { precision: 3, scale: 1 }), // 1.0-5.0 stars with 1 decimal place
   notes: text("notes"),
   createdAt: timestamp("created_at").defaultNow(),
 });
@@ -116,6 +117,8 @@ export const insertMeetingSchema = createInsertSchema(meetings).omit({
 export const insertAttendanceSchema = createInsertSchema(attendance).omit({
   id: true,
   createdAt: true,
+}).extend({
+  rating: z.number().min(1).max(5).nullable(),
 });
 
 export const upsertUserSchema = createInsertSchema(users).omit({
