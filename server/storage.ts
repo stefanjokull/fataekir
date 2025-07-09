@@ -1,0 +1,195 @@
+import {
+  users,
+  books,
+  meetings,
+  attendance,
+  type User,
+  type UpsertUser,
+  type Book,
+  type InsertBook,
+  type Meeting,
+  type InsertMeeting,
+  type Attendance,
+  type InsertAttendance,
+} from "@shared/schema";
+import { db } from "./db";
+import { eq, desc, asc, and, sql } from "drizzle-orm";
+
+// Interface for storage operations
+export interface IStorage {
+  // User operations
+  // (IMPORTANT) these user operations are mandatory for Replit Auth.
+  getUser(id: string): Promise<User | undefined>;
+  upsertUser(user: UpsertUser): Promise<User>;
+  
+  // Book operations
+  getAllBooks(): Promise<Book[]>;
+  getBookById(id: number): Promise<Book | undefined>;
+  createBook(book: InsertBook): Promise<Book>;
+  updateBook(id: number, book: Partial<InsertBook>): Promise<Book | undefined>;
+  
+  // Meeting operations
+  getAllMeetings(): Promise<Meeting[]>;
+  getMeetingById(id: number): Promise<Meeting | undefined>;
+  createMeeting(meeting: InsertMeeting): Promise<Meeting>;
+  updateMeeting(id: number, meeting: Partial<InsertMeeting>): Promise<Meeting | undefined>;
+  getUpcomingMeeting(): Promise<Meeting | undefined>;
+  getCompletedMeetings(): Promise<any[]>;
+  
+  // Attendance operations
+  getAttendanceByMeeting(meetingId: number): Promise<Attendance[]>;
+  createAttendance(attendance: InsertAttendance): Promise<Attendance>;
+  updateAttendance(id: number, attendance: Partial<InsertAttendance>): Promise<Attendance | undefined>;
+  bulkUpsertAttendance(attendanceList: InsertAttendance[]): Promise<void>;
+}
+
+export class DatabaseStorage implements IStorage {
+  // User operations
+  async getUser(id: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user;
+  }
+
+  async upsertUser(userData: UpsertUser): Promise<User> {
+    const [user] = await db
+      .insert(users)
+      .values(userData)
+      .onConflictDoUpdate({
+        target: users.id,
+        set: {
+          ...userData,
+          updatedAt: new Date(),
+        },
+      })
+      .returning();
+    return user;
+  }
+
+  // Book operations
+  async getAllBooks(): Promise<Book[]> {
+    return await db.select().from(books).orderBy(desc(books.createdAt));
+  }
+
+  async getBookById(id: number): Promise<Book | undefined> {
+    const [book] = await db.select().from(books).where(eq(books.id, id));
+    return book;
+  }
+
+  async createBook(book: InsertBook): Promise<Book> {
+    const [newBook] = await db.insert(books).values(book).returning();
+    return newBook;
+  }
+
+  async updateBook(id: number, book: Partial<InsertBook>): Promise<Book | undefined> {
+    const [updatedBook] = await db
+      .update(books)
+      .set({ ...book, updatedAt: new Date() })
+      .where(eq(books.id, id))
+      .returning();
+    return updatedBook;
+  }
+
+  // Meeting operations
+  async getAllMeetings(): Promise<Meeting[]> {
+    return await db.select().from(meetings).orderBy(desc(meetings.meetingDate));
+  }
+
+  async getMeetingById(id: number): Promise<Meeting | undefined> {
+    const [meeting] = await db.select().from(meetings).where(eq(meetings.id, id));
+    return meeting;
+  }
+
+  async createMeeting(meeting: InsertMeeting): Promise<Meeting> {
+    const [newMeeting] = await db.insert(meetings).values(meeting).returning();
+    return newMeeting;
+  }
+
+  async updateMeeting(id: number, meeting: Partial<InsertMeeting>): Promise<Meeting | undefined> {
+    const [updatedMeeting] = await db
+      .update(meetings)
+      .set({ ...meeting, updatedAt: new Date() })
+      .where(eq(meetings.id, id))
+      .returning();
+    return updatedMeeting;
+  }
+
+  async getUpcomingMeeting(): Promise<Meeting | undefined> {
+    const [meeting] = await db
+      .select()
+      .from(meetings)
+      .where(eq(meetings.status, "upcoming"))
+      .orderBy(asc(meetings.meetingDate))
+      .limit(1);
+    return meeting;
+  }
+
+  async getCompletedMeetings(): Promise<any[]> {
+    const result = await db
+      .select({
+        meeting: meetings,
+        book: books,
+        avgRating: sql<number>`COALESCE(AVG(${attendance.rating}), 0)`,
+        attendeeCount: sql<number>`COUNT(CASE WHEN ${attendance.attended} = true THEN 1 END)`,
+        attendees: sql<any[]>`ARRAY_AGG(
+          CASE WHEN ${attendance.attended} = true 
+          THEN jsonb_build_object(
+            'id', ${users.id},
+            'firstName', ${users.firstName},
+            'lastName', ${users.lastName},
+            'profileImageUrl', ${users.profileImageUrl},
+            'rating', ${attendance.rating}
+          )
+          END
+        ) FILTER (WHERE ${attendance.attended} = true)`,
+      })
+      .from(meetings)
+      .innerJoin(books, eq(meetings.bookId, books.id))
+      .leftJoin(attendance, eq(meetings.id, attendance.meetingId))
+      .leftJoin(users, eq(attendance.userId, users.id))
+      .where(eq(meetings.status, "completed"))
+      .groupBy(meetings.id, books.id)
+      .orderBy(desc(meetings.meetingDate));
+
+    return result;
+  }
+
+  // Attendance operations
+  async getAttendanceByMeeting(meetingId: number): Promise<Attendance[]> {
+    return await db
+      .select()
+      .from(attendance)
+      .where(eq(attendance.meetingId, meetingId));
+  }
+
+  async createAttendance(attendanceData: InsertAttendance): Promise<Attendance> {
+    const [newAttendance] = await db.insert(attendance).values(attendanceData).returning();
+    return newAttendance;
+  }
+
+  async updateAttendance(id: number, attendanceData: Partial<InsertAttendance>): Promise<Attendance | undefined> {
+    const [updatedAttendance] = await db
+      .update(attendance)
+      .set(attendanceData)
+      .where(eq(attendance.id, id))
+      .returning();
+    return updatedAttendance;
+  }
+
+  async bulkUpsertAttendance(attendanceList: InsertAttendance[]): Promise<void> {
+    for (const attendanceData of attendanceList) {
+      await db
+        .insert(attendance)
+        .values(attendanceData)
+        .onConflictDoUpdate({
+          target: [attendance.meetingId, attendance.userId],
+          set: {
+            attended: attendanceData.attended,
+            rating: attendanceData.rating,
+            notes: attendanceData.notes,
+          },
+        });
+    }
+  }
+}
+
+export const storage = new DatabaseStorage();

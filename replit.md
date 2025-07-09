@@ -1,0 +1,120 @@
+# Book Club Management System
+
+## Overview
+
+This is a full-stack web application for managing book clubs, built with React, Express, and PostgreSQL. The system allows users to manage books, schedule meetings, track attendance, and collect ratings for book club activities.
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+## System Architecture
+
+### Frontend Architecture
+- **Framework**: React 18 with TypeScript
+- **Styling**: Tailwind CSS with shadcn/ui components
+- **State Management**: TanStack Query (React Query) for server state
+- **Routing**: Wouter for client-side routing
+- **Build Tool**: Vite with custom configuration for development and production
+
+### Backend Architecture
+- **Framework**: Express.js with TypeScript
+- **Database**: PostgreSQL with Drizzle ORM
+- **Authentication**: Replit Auth with OpenID Connect
+- **Session Management**: Express sessions with PostgreSQL store
+- **API Design**: RESTful endpoints with proper error handling
+
+## Key Components
+
+### Authentication System
+- **Provider**: Replit Auth integration with OpenID Connect
+- **Session Storage**: PostgreSQL-backed sessions using connect-pg-simple
+- **User Management**: Automatic user creation/update on login
+- **Role-Based Access**: Admin and reader roles with different permissions
+
+### Database Schema
+- **Users**: Profile information and role management
+- **Books**: Title, author, ISBN, Google Books integration
+- **Meetings**: Scheduled book club meetings with locations
+- **Attendance**: Meeting attendance tracking with ratings
+- **Sessions**: Authentication session storage
+
+### External Integrations
+- **Google Books API**: Book search and metadata retrieval
+- **Neon Database**: Serverless PostgreSQL hosting
+- **Replit Auth**: Authentication and user management
+
+### UI Components
+- **Component Library**: Radix UI primitives with custom styling
+- **Design System**: Consistent styling with CSS variables
+- **Responsive Design**: Mobile-first approach with breakpoint utilities
+
+## Data Flow
+
+1. **Authentication Flow**:
+   - User clicks login → Redirects to Replit Auth
+   - Successful authentication → Creates/updates user in database
+   - Session established → User can access protected routes
+
+2. **Book Management Flow**:
+   - Search books via Google Books API
+   - Select book → Create book record in database
+   - Schedule meeting → Link book to meeting with date/location
+
+3. **Meeting Flow**:
+   - Upcoming meetings displayed on dashboard
+   - Meeting completion → Record attendance and ratings
+   - Historical data stored for reporting
+
+4. **Data Synchronization**:
+   - React Query manages client-side caching
+   - Real-time updates through query invalidation
+   - Optimistic updates for better UX
+
+## External Dependencies
+
+### Core Dependencies
+- **@neondatabase/serverless**: PostgreSQL database connection
+- **drizzle-orm**: Type-safe database operations
+- **@tanstack/react-query**: Server state management
+- **passport**: Authentication middleware
+- **connect-pg-simple**: PostgreSQL session store
+
+### UI Dependencies
+- **@radix-ui/***: Accessible UI component primitives
+- **tailwindcss**: Utility-first CSS framework
+- **lucide-react**: Icon library
+- **class-variance-authority**: Component variant management
+
+### Development Dependencies
+- **vite**: Fast build tool and development server
+- **tsx**: TypeScript execution for development
+- **esbuild**: Fast bundler for production builds
+
+## Deployment Strategy
+
+### Development Environment
+- **Dev Server**: Vite development server with HMR
+- **Backend**: Node.js with tsx for TypeScript execution
+- **Database**: Neon PostgreSQL with connection pooling
+- **Environment**: Replit-optimized with custom error handling
+
+### Production Build
+- **Frontend**: Vite build with optimized bundles
+- **Backend**: esbuild compilation to ESM modules
+- **Static Assets**: Served through Express static middleware
+- **Database**: Production PostgreSQL with connection pooling
+
+### Environment Configuration
+- **DATABASE_URL**: PostgreSQL connection string
+- **SESSION_SECRET**: Session encryption key
+- **GOOGLE_BOOKS_API_KEY**: Google Books API access
+- **REPLIT_DOMAINS**: Allowed domains for authentication
+- **ISSUER_URL**: OpenID Connect issuer URL
+
+### Security Considerations
+- **Session Security**: HTTP-only cookies with secure flags
+- **Authentication**: OpenID Connect with proper token validation
+- **Database**: Parameterized queries through Drizzle ORM
+- **CORS**: Configured for Replit environment
+- **Input Validation**: Zod schema validation for API inputs

@@ -1,0 +1,108 @@
+import { useQuery } from "@tanstack/react-query";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Calendar, Clock, MapPin, Plus } from "lucide-react";
+import { useState } from "react";
+import AddDetailsModal from "./AddDetailsModal";
+
+export default function NextBookSection() {
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  const { data: upcomingData, isLoading } = useQuery({
+    queryKey: ['/api/meetings/upcoming'],
+  });
+
+  if (isLoading) {
+    return (
+      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-8">
+        <div className="animate-pulse">
+          <div className="flex space-x-4">
+            <div className="w-16 h-24 bg-gray-200 rounded"></div>
+            <div className="flex-1 space-y-2">
+              <div className="h-4 bg-gray-200 rounded w-1/4"></div>
+              <div className="h-6 bg-gray-200 rounded w-1/2"></div>
+              <div className="h-4 bg-gray-200 rounded w-1/3"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!upcomingData || !upcomingData.meeting) {
+    return (
+      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-8">
+        <div className="text-center py-8">
+          <h2 className="text-lg font-semibold text-gray-900 mb-2">No Upcoming Meeting</h2>
+          <p className="text-gray-600">Schedule your next book club meeting to get started.</p>
+        </div>
+      </div>
+    );
+  }
+
+  const { meeting, book } = upcomingData;
+
+  return (
+    <>
+      <Card className="mb-8">
+        <CardContent className="p-6">
+          <div className="flex items-start justify-between">
+            <div className="flex space-x-4">
+              <div className="flex-shrink-0">
+                <img 
+                  src={book?.coverImageUrl || '/placeholder-book.jpg'} 
+                  alt={book?.title || 'Book cover'} 
+                  className="w-16 h-24 rounded object-cover shadow-sm"
+                />
+              </div>
+              <div className="flex-1">
+                <div className="flex items-center space-x-2 mb-2">
+                  <h2 className="text-lg font-semibold text-gray-900">Up Next</h2>
+                  <Badge variant="secondary" className="bg-green-100 text-green-800">
+                    <Clock className="w-3 h-3 mr-1" />
+                    Upcoming
+                  </Badge>
+                </div>
+                <h3 className="text-xl font-bold text-gray-900 mb-2">{book?.title}</h3>
+                <p className="text-gray-600 mb-3">by {book?.author}</p>
+                <div className="flex items-center space-x-4 text-sm text-gray-500">
+                  <div className="flex items-center">
+                    <Calendar className="w-4 h-4 mr-2" />
+                    <span>{new Date(meeting.meetingDate).toLocaleDateString()}</span>
+                  </div>
+                  <div className="flex items-center">
+                    <Clock className="w-4 h-4 mr-2" />
+                    <span>{new Date(meeting.meetingDate).toLocaleTimeString()}</span>
+                  </div>
+                  {meeting.location && (
+                    <div className="flex items-center">
+                      <MapPin className="w-4 h-4 mr-2" />
+                      <span>{meeting.location}</span>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+            <div className="flex-shrink-0">
+              <Button 
+                onClick={() => setIsModalOpen(true)}
+                className="bg-primary hover:bg-primary/90"
+              >
+                <Plus className="w-4 h-4 mr-2" />
+                Add Details
+              </Button>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      <AddDetailsModal 
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        meeting={meeting}
+        book={book}
+      />
+    </>
+  );
+}

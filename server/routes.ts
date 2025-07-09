@@ -1,0 +1,234 @@
+import type { Express } from "express";
+import { createServer, type Server } from "http";
+import { storage } from "./storage";
+import { setupAuth, isAuthenticated } from "./replitAuth";
+import { googleBooksService } from "./services/googleBooks";
+import { insertBookSchema, insertMeetingSchema, insertAttendanceSchema } from "@shared/schema";
+import { z } from "zod";
+
+export async function registerRoutes(app: Express): Promise<Server> {
+  // Auth middleware
+  await setupAuth(app);
+
+  // Auth routes
+  app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      res.json(user);
+    } catch (error) {
+      console.error("Error fetching user:", error);
+      res.status(500).json({ message: "Failed to fetch user" });
+    }
+  });
+
+  // Book routes
+  app.get('/api/books', isAuthenticated, async (req, res) => {
+    try {
+      const books = await storage.getAllBooks();
+      res.json(books);
+    } catch (error) {
+      console.error("Error fetching books:", error);
+      res.status(500).json({ message: "Failed to fetch books" });
+    }
+  });
+
+  app.get('/api/books/search', isAuthenticated, async (req, res) => {
+    try {
+      const query = req.query.q as string;
+      if (!query) {
+        return res.status(400).json({ message: "Query parameter 'q' is required" });
+      }
+
+      const searchResults = await googleBooksService.searchBooks(query);
+      const books = searchResults.items?.map(item => ({
+        googleBooksId: item.id,
+        ...googleBooksService.extractBookInfo(item.volumeInfo)
+      })) || [];
+
+      res.json(books);
+    } catch (error) {
+      console.error("Error searching books:", error);
+      res.status(500).json({ message: "Failed to search books" });
+    }
+  });
+
+  app.post('/api/books', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      if (user?.role !== 'admin') {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      const bookData = insertBookSchema.parse(req.body);
+      const book = await storage.createBook(bookData);
+      res.status(201).json(book);
+    } catch (error) {
+      console.error("Error creating book:", error);
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid book data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to create book" });
+    }
+  });
+
+  // Meeting routes
+  app.get('/api/meetings', isAuthenticated, async (req, res) => {
+    try {
+      const meetings = await storage.getAllMeetings();
+      res.json(meetings);
+    } catch (error) {
+      console.error("Error fetching meetings:", error);
+      res.status(500).json({ message: "Failed to fetch meetings" });
+    }
+  });
+
+  app.get('/api/meetings/upcoming', isAuthenticated, async (req, res) => {
+    try {
+      const meeting = await storage.getUpcomingMeeting();
+      if (!meeting) {
+        return res.json(null);
+      }
+
+      const book = await storage.getBookById(meeting.bookId!);
+      res.json({ meeting, book });
+    } catch (error) {
+      console.error("Error fetching upcoming meeting:", error);
+      res.status(500).json({ message: "Failed to fetch upcoming meeting" });
+    }
+  });
+
+  app.get('/api/meetings/completed', isAuthenticated, async (req, res) => {
+    try {
+      const completedMeetings = await storage.getCompletedMeetings();
+      res.json(completedMeetings);
+    } catch (error) {
+      console.error("Error fetching completed meetings:", error);
+      res.status(500).json({ message: "Failed to fetch completed meetings" });
+    }
+  });
+
+  app.post('/api/meetings', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      if (user?.role !== 'admin') {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      const meetingData = insertMeetingSchema.parse(req.body);
+      const meeting = await storage.createMeeting(meetingData);
+      res.status(201).json(meeting);
+    } catch (error) {
+      console.error("Error creating meeting:", error);
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid meeting data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to create meeting" });
+    }
+  });
+
+  app.put('/api/meetings/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      if (user?.role !== 'admin') {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      const meetingId = parseInt(req.params.id);
+      const meetingData = req.body;
+      
+      const meeting = await storage.updateMeeting(meetingId, meetingData);
+      if (!meeting) {
+        return res.status(404).json({ message: "Meeting not found" });
+      }
+
+      res.json(meeting);
+    } catch (error) {
+      console.error("Error updating meeting:", error);
+      res.status(500).json({ message: "Failed to update meeting" });
+    }
+  });
+
+  // Attendance routes
+  app.get('/api/meetings/:id/attendance', isAuthenticated, async (req, res) => {
+    try {
+      const meetingId = parseInt(req.params.id);
+      const attendance = await storage.getAttendanceByMeeting(meetingId);
+      res.json(attendance);
+    } catch (error) {
+      console.error("Error fetching attendance:", error);
+      res.status(500).json({ message: "Failed to fetch attendance" });
+    }
+  });
+
+  app.post('/api/meetings/:id/attendance', isAuthenticated, async (req: any, res) => {
+    try {
+      const meetingId = parseInt(req.params.id);
+      const attendanceList = req.body.attendance;
+
+      if (!Array.isArray(attendanceList)) {
+        return res.status(400).json({ message: "Attendance must be an array" });
+      }
+
+      const validatedAttendance = attendanceList.map(item => 
+        insertAttendanceSchema.parse({ ...item, meetingId })
+      );
+
+      await storage.bulkUpsertAttendance(validatedAttendance);
+      res.json({ message: "Attendance saved successfully" });
+    } catch (error) {
+      console.error("Error saving attendance:", error);
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid attendance data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to save attendance" });
+    }
+  });
+
+  // Complete meeting with details
+  app.post('/api/meetings/:id/complete', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      if (user?.role !== 'admin') {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      const meetingId = parseInt(req.params.id);
+      const { summary, attendance } = req.body;
+
+      // Update meeting status to completed
+      const meeting = await storage.updateMeeting(meetingId, {
+        status: 'completed',
+        summary,
+      });
+
+      if (!meeting) {
+        return res.status(404).json({ message: "Meeting not found" });
+      }
+
+      // Save attendance data
+      if (attendance && Array.isArray(attendance)) {
+        const validatedAttendance = attendance.map(item => 
+          insertAttendanceSchema.parse({ ...item, meetingId })
+        );
+        await storage.bulkUpsertAttendance(validatedAttendance);
+      }
+
+      res.json({ message: "Meeting completed successfully" });
+    } catch (error) {
+      console.error("Error completing meeting:", error);
+      res.status(500).json({ message: "Failed to complete meeting" });
+    }
+  });
+
+  const httpServer = createServer(app);
+  return httpServer;
+}
