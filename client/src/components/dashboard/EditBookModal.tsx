@@ -326,54 +326,60 @@ export default function EditBookModal({ isOpen, onClose, book, meeting }: EditBo
                 
                 <div>
                   <Label className="text-sm font-medium text-gray-700 mb-4 block">
-                    Attendance Overview
+                    Attendance Overview ({users?.length || 0} users)
                   </Label>
                   <div className="space-y-2 max-h-64 overflow-y-auto border rounded-lg p-3">
-                    {users?.map((user: any) => {
-                      const userAttendance = attendanceData.find(att => att.userId === user.id);
-                      const isAttended = userAttendance?.attended || false;
-                      
-                      return (
-                        <div key={user.id} className="flex items-center justify-between py-2 border-b border-gray-100 last:border-b-0">
-                          <div className="flex items-center space-x-3">
-                            <Avatar className="w-8 h-8">
-                              <AvatarImage src={user.profileImageUrl || ''} />
-                              <AvatarFallback className="text-xs">
-                                {user.firstName?.[0]}{user.lastName?.[0]}
-                              </AvatarFallback>
-                            </Avatar>
-                            <div>
-                              <p className="text-sm font-medium">{user.firstName} {user.lastName}</p>
-                              <p className="text-xs text-gray-500">{user.email}</p>
+                    {!users ? (
+                      <div className="text-center py-4 text-gray-500">Loading users...</div>
+                    ) : users.length === 0 ? (
+                      <div className="text-center py-4 text-gray-500">No users found</div>
+                    ) : (
+                      users.map((user: any) => {
+                        const userAttendance = attendanceData.find(att => att.userId === user.id);
+                        const isAttended = userAttendance?.attended || false;
+                        
+                        return (
+                          <div key={user.id} className="flex items-center justify-between py-2 border-b border-gray-100 last:border-b-0">
+                            <div className="flex items-center space-x-3">
+                              <Avatar className="w-8 h-8">
+                                <AvatarImage src={user.profileImageUrl || ''} />
+                                <AvatarFallback className="text-xs">
+                                  {user.firstName?.[0]}{user.lastName?.[0]}
+                                </AvatarFallback>
+                              </Avatar>
+                              <div>
+                                <p className="text-sm font-medium">{user.firstName} {user.lastName}</p>
+                                <p className="text-xs text-gray-500">{user.email}</p>
+                              </div>
+                            </div>
+                            
+                            <div className="flex items-center space-x-2">
+                              {isAttended ? (
+                                <div className="flex items-center space-x-2 text-green-600">
+                                  <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                                  <span className="text-xs font-medium">Attended</span>
+                                  {userAttendance?.attendanceType && (
+                                    <span className="text-xs bg-green-100 text-green-700 px-2 py-1 rounded">
+                                      {userAttendance.attendanceType}
+                                    </span>
+                                  )}
+                                  {userAttendance?.rating && (
+                                    <span className="text-xs bg-yellow-100 text-yellow-700 px-2 py-1 rounded">
+                                      ⭐ {userAttendance.rating}
+                                    </span>
+                                  )}
+                                </div>
+                              ) : (
+                                <div className="flex items-center space-x-2 text-gray-400">
+                                  <div className="w-2 h-2 bg-gray-300 rounded-full"></div>
+                                  <span className="text-xs">Did not attend</span>
+                                </div>
+                              )}
                             </div>
                           </div>
-                          
-                          <div className="flex items-center space-x-2">
-                            {isAttended ? (
-                              <div className="flex items-center space-x-2 text-green-600">
-                                <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                                <span className="text-xs font-medium">Attended</span>
-                                {userAttendance?.attendanceType && (
-                                  <span className="text-xs bg-green-100 text-green-700 px-2 py-1 rounded">
-                                    {userAttendance.attendanceType}
-                                  </span>
-                                )}
-                                {userAttendance?.rating && (
-                                  <span className="text-xs bg-yellow-100 text-yellow-700 px-2 py-1 rounded">
-                                    ⭐ {userAttendance.rating}
-                                  </span>
-                                )}
-                              </div>
-                            ) : (
-                              <div className="flex items-center space-x-2 text-gray-400">
-                                <div className="w-2 h-2 bg-gray-300 rounded-full"></div>
-                                <span className="text-xs">Did not attend</span>
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                      );
-                    })}
+                        );
+                      })
+                    )}
                   </div>
                 </div>
                 
