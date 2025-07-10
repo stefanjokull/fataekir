@@ -378,10 +378,8 @@ export default function EditBookModal({ isOpen, onClose, book, meeting }: EditBo
                           </Button>
                         )}
                       </div>
-                    ) : !users ? (
+                    ) : !users || users.length === 0 ? (
                       <div className="text-center py-8 text-gray-500">No users found</div>
-                    ) : users.length === 0 ? (
-                      <div className="text-center py-8 text-gray-500">No users in system</div>
                     ) : (
                       users.map((user: any) => {
                         const userAttendance = attendanceData.find(att => att.userId === user.id);

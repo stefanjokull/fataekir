@@ -118,10 +118,8 @@ export default function SimpleAddBookModal({ isOpen, onClose }: SimpleAddBookMod
     }
   }, [isOpen]);
 
-  if (!isOpen) return null;
-
   return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
+    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Add New Book & Schedule Meeting</DialogTitle>
