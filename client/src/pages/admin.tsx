@@ -143,15 +143,55 @@ export default function AdminPanel() {
     });
   };
 
-  const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const resizeImage = (file: File): Promise<string> => {
+    return new Promise((resolve) => {
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      const img = new Image();
+      
+      img.onload = () => {
+        // Set max dimensions
+        const maxWidth = 200;
+        const maxHeight = 200;
+        
+        let { width, height } = img;
+        
+        if (width > height) {
+          if (width > maxWidth) {
+            height = height * (maxWidth / width);
+            width = maxWidth;
+          }
+        } else {
+          if (height > maxHeight) {
+            width = width * (maxHeight / height);
+            height = maxHeight;
+          }
+        }
+        
+        canvas.width = width;
+        canvas.height = height;
+        
+        ctx?.drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL('image/jpeg', 0.8));
+      };
+      
+      img.src = URL.createObjectURL(file);
+    });
+  };
+
+  const handleImageUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const imageUrl = e.target?.result as string;
-        setNewUser(prev => ({ ...prev, profileImageUrl: imageUrl }));
-      };
-      reader.readAsDataURL(file);
+      try {
+        const resizedImage = await resizeImage(file);
+        setNewUser(prev => ({ ...prev, profileImageUrl: resizedImage }));
+      } catch (error) {
+        toast({
+          title: "Error",
+          description: "Failed to process image. Please try again.",
+          variant: "destructive",
+        });
+      }
     }
   };
 
@@ -459,15 +499,19 @@ export default function AdminPanel() {
                         id="editProfileImage"
                         type="file"
                         accept="image/*"
-                        onChange={(e) => {
+                        onChange={async (e) => {
                           const file = e.target.files?.[0];
                           if (file) {
-                            const reader = new FileReader();
-                            reader.onload = (e) => {
-                              const imageUrl = e.target?.result as string;
-                              setEditingUser(prev => ({ ...prev, profileImageUrl: imageUrl }));
-                            };
-                            reader.readAsDataURL(file);
+                            try {
+                              const resizedImage = await resizeImage(file);
+                              setEditingUser(prev => ({ ...prev, profileImageUrl: resizedImage }));
+                            } catch (error) {
+                              toast({
+                                title: "Error",
+                                description: "Failed to process image. Please try again.",
+                                variant: "destructive",
+                              });
+                            }
                           }
                         }}
                         className="hidden"
