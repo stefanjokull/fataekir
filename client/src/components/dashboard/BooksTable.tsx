@@ -9,12 +9,14 @@ import { Badge } from "@/components/ui/badge";
 import { Eye, Edit, Plus, ArrowUpDown, Star } from "lucide-react";
 import AddBookModal from "./AddBookModal";
 import MeetingDetailsModal from "./MeetingDetailsModal";
+import EditMeetingModal from "./EditMeetingModal";
 
 export default function BooksTable() {
   const [sortBy, setSortBy] = useState("date");
   const [isAddBookOpen, setIsAddBookOpen] = useState(false);
   const [selectedMeeting, setSelectedMeeting] = useState<any>(null);
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
+  const [isEditOpen, setIsEditOpen] = useState(false);
 
   const { data: completedMeetings, isLoading } = useQuery({
     queryKey: ['/api/meetings/completed'],
@@ -23,6 +25,11 @@ export default function BooksTable() {
   const handleViewDetails = (meeting: any) => {
     setSelectedMeeting(meeting);
     setIsDetailsOpen(true);
+  };
+
+  const handleEditMeeting = (meeting: any) => {
+    setSelectedMeeting(meeting);
+    setIsEditOpen(true);
   };
 
   const renderStars = (rating: number) => {
@@ -217,7 +224,11 @@ export default function BooksTable() {
                           >
                             <Eye className="w-4 h-4" />
                           </Button>
-                          <Button variant="ghost" size="sm">
+                          <Button 
+                            variant="ghost" 
+                            size="sm"
+                            onClick={() => handleEditMeeting(meeting)}
+                          >
                             <Edit className="w-4 h-4" />
                           </Button>
                         </div>
@@ -239,6 +250,12 @@ export default function BooksTable() {
       <MeetingDetailsModal
         isOpen={isDetailsOpen}
         onClose={() => setIsDetailsOpen(false)}
+        meetingData={selectedMeeting}
+      />
+
+      <EditMeetingModal
+        isOpen={isEditOpen}
+        onClose={() => setIsEditOpen(false)}
         meetingData={selectedMeeting}
       />
     </>

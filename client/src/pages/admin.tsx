@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { Trash2, Edit, Plus, Users, Settings, Shield } from "lucide-react";
+import { Trash2, Edit, Plus, Users, Settings, Shield, Upload, Camera } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { isUnauthorizedError } from "@/lib/authUtils";
@@ -22,7 +22,8 @@ export default function AdminPanel() {
     email: '',
     firstName: '',
     lastName: '',
-    role: 'reader'
+    role: 'reader',
+    profileImageUrl: ''
   });
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -137,8 +138,21 @@ export default function AdminPanel() {
       email: '',
       firstName: '',
       lastName: '',
-      role: 'reader'
+      role: 'reader',
+      profileImageUrl: ''
     });
+  };
+
+  const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const imageUrl = e.target?.result as string;
+        setNewUser(prev => ({ ...prev, profileImageUrl: imageUrl }));
+      };
+      reader.readAsDataURL(file);
+    }
   };
 
   const handleCreateUser = (e: React.FormEvent) => {
@@ -264,6 +278,35 @@ export default function AdminPanel() {
                       <SelectItem value="admin">Admin</SelectItem>
                     </SelectContent>
                   </Select>
+                </div>
+                <div>
+                  <Label htmlFor="profileImage">Profile Photo</Label>
+                  <div className="flex items-center space-x-4">
+                    <Avatar className="w-16 h-16">
+                      <AvatarImage src={newUser.profileImageUrl || ''} alt="Profile" />
+                      <AvatarFallback>
+                        <Camera className="w-6 h-6" />
+                      </AvatarFallback>
+                    </Avatar>
+                    <div>
+                      <Input
+                        id="profileImage"
+                        type="file"
+                        accept="image/*"
+                        onChange={handleImageUpload}
+                        className="hidden"
+                      />
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => document.getElementById('profileImage')?.click()}
+                      >
+                        <Upload className="w-4 h-4 mr-2" />
+                        Upload Photo
+                      </Button>
+                    </div>
+                  </div>
                 </div>
                 <div className="flex justify-end space-x-3">
                   <Button type="button" variant="outline" onClick={() => setIsAddUserModalOpen(false)}>
@@ -401,6 +444,45 @@ export default function AdminPanel() {
                       <SelectItem value="admin">Admin</SelectItem>
                     </SelectContent>
                   </Select>
+                </div>
+                <div>
+                  <Label htmlFor="editProfileImage">Profile Photo</Label>
+                  <div className="flex items-center space-x-4">
+                    <Avatar className="w-16 h-16">
+                      <AvatarImage src={editingUser.profileImageUrl || ''} alt="Profile" />
+                      <AvatarFallback>
+                        <Camera className="w-6 h-6" />
+                      </AvatarFallback>
+                    </Avatar>
+                    <div>
+                      <Input
+                        id="editProfileImage"
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (file) {
+                            const reader = new FileReader();
+                            reader.onload = (e) => {
+                              const imageUrl = e.target?.result as string;
+                              setEditingUser(prev => ({ ...prev, profileImageUrl: imageUrl }));
+                            };
+                            reader.readAsDataURL(file);
+                          }
+                        }}
+                        className="hidden"
+                      />
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => document.getElementById('editProfileImage')?.click()}
+                      >
+                        <Upload className="w-4 h-4 mr-2" />
+                        Upload Photo
+                      </Button>
+                    </div>
+                  </div>
                 </div>
                 <div className="flex justify-end space-x-3">
                   <Button type="button" variant="outline" onClick={() => setEditingUser(null)}>
