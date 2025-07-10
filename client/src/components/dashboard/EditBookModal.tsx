@@ -362,7 +362,7 @@ export default function EditBookModal({ isOpen, onClose, book, meeting }: EditBo
                   </div>
                   
                   <div className="space-y-3 max-h-96 overflow-y-auto">
-                    {console.log('Users:', users, 'UsersLoading:', usersLoading, 'UsersError:', usersError, 'Attendance:', attendanceData, 'isOpen:', isOpen)}
+                    {console.log('EDIT MODAL DEBUG - Users:', users, 'UsersLoading:', usersLoading, 'UsersError:', usersError, 'Users Length:', users?.length, 'Attendance:', attendanceData.length)}
                     {usersLoading ? (
                       <div className="text-center py-8 text-gray-500">Loading users...</div>
                     ) : usersError ? (
