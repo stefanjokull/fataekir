@@ -127,8 +127,40 @@ export class DatabaseStorage implements IStorage {
   }
 
   async deleteBook(id: number): Promise<boolean> {
-    const result = await db.delete(books).where(eq(books.id, id));
-    return (result.rowCount ?? 0) > 0;
+    try {
+      console.log(`Attempting to delete book with ID: ${id}`);
+      
+      // First, find all meetings associated with this book
+      const bookMeetings = await db
+        .select()
+        .from(meetings)
+        .where(eq(meetings.bookId, id));
+      
+      console.log(`Found ${bookMeetings.length} meetings to delete`);
+      
+      // For each meeting, delete all attendance records
+      for (const meeting of bookMeetings) {
+        const attendanceCount = await db
+          .delete(attendance)
+          .where(eq(attendance.meetingId, meeting.id));
+        console.log(`Deleted ${attendanceCount.rowCount ?? 0} attendance records for meeting ${meeting.id}`);
+      }
+      
+      // Delete all meetings associated with this book
+      const meetingCount = await db
+        .delete(meetings)
+        .where(eq(meetings.bookId, id));
+      console.log(`Deleted ${meetingCount.rowCount ?? 0} meetings`);
+      
+      // Finally, delete the book itself
+      const result = await db.delete(books).where(eq(books.id, id));
+      console.log(`Deleted book result: ${result.rowCount ?? 0} rows affected`);
+      
+      return (result.rowCount ?? 0) > 0;
+    } catch (error) {
+      console.error('Error in deleteBook:', error);
+      throw error;
+    }
   }
 
   // Meeting operations

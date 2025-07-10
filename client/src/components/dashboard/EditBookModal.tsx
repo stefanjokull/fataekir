@@ -199,9 +199,11 @@ export default function EditBookModal({ isOpen, onClose, book, meeting }: EditBo
 
   const deleteBookMutation = useMutation({
     mutationFn: async () => {
+      console.log('Attempting to delete book with ID:', book.id);
       await apiRequest('DELETE', `/api/books/${book.id}`);
     },
     onSuccess: () => {
+      console.log('Book deleted successfully!');
       toast({
         title: "Success",
         description: "Book and meeting deleted successfully!",
@@ -212,6 +214,7 @@ export default function EditBookModal({ isOpen, onClose, book, meeting }: EditBo
       onClose();
     },
     onError: (error) => {
+      console.error('Delete book error:', error);
       if (isUnauthorizedError(error)) {
         toast({
           title: "Unauthorized",
@@ -225,7 +228,7 @@ export default function EditBookModal({ isOpen, onClose, book, meeting }: EditBo
       }
       toast({
         title: "Error",
-        description: "Failed to delete book. Please try again.",
+        description: `Failed to delete book: ${error.message}`,
         variant: "destructive",
       });
     },
@@ -237,8 +240,12 @@ export default function EditBookModal({ isOpen, onClose, book, meeting }: EditBo
   };
 
   const handleDelete = () => {
+    console.log('Delete button clicked for book:', book.title, 'ID:', book.id);
     if (confirm(`Are you sure you want to delete "${book.title}"? This action cannot be undone and will also delete the associated meeting and attendance data.`)) {
+      console.log('User confirmed deletion, proceeding...');
       deleteBookMutation.mutate();
+    } else {
+      console.log('User cancelled deletion');
     }
   };
 
