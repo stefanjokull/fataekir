@@ -328,7 +328,7 @@ export default function EditBookModal({ isOpen, onClose, book, meeting }: EditBo
                   <Label className="text-sm font-medium text-gray-700 mb-4 block">
                     Attendance Overview ({users?.length || 0} users)
                   </Label>
-                  <div className="space-y-2 max-h-64 overflow-y-auto border rounded-lg p-3">
+                  <div className="space-y-2 max-h-64 overflow-y-auto border-2 border-blue-300 rounded-lg p-3 bg-gray-50">
                     {!users ? (
                       <div className="text-center py-4 text-gray-500">Loading users...</div>
                     ) : users.length === 0 ? (
@@ -339,7 +339,7 @@ export default function EditBookModal({ isOpen, onClose, book, meeting }: EditBo
                         const isAttended = userAttendance?.attended || false;
                         
                         return (
-                          <div key={user.id} className="flex items-center justify-between py-2 border-b border-gray-100 last:border-b-0">
+                          <div key={user.id} className="flex items-center justify-between py-3 px-3 border-b border-gray-200 last:border-b-0 bg-white rounded-lg mb-2">
                             <div className="flex items-center space-x-3">
                               <Avatar className="w-8 h-8">
                                 <AvatarImage src={user.profileImageUrl || ''} />
