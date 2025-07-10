@@ -28,11 +28,13 @@ export class GoogleBooksService {
     this.apiKey = process.env.GOOGLE_BOOKS_API_KEY || process.env.GOOGLE_API_KEY || "";
   }
 
-  async searchBooks(query: string, maxResults: number = 10): Promise<GoogleBooksResponse> {
-    const url = `${this.baseUrl}?q=${encodeURIComponent(query)}&maxResults=${maxResults}&key=${this.apiKey}`;
+  async searchBooks(query: string, maxResults: number = 20): Promise<GoogleBooksResponse> {
+    // Try a more specific search first
+    const enhancedQuery = query.includes(' ') ? `"${query}"` : query;
+    const url = `${this.baseUrl}?q=${encodeURIComponent(enhancedQuery)}&maxResults=${maxResults}&key=${this.apiKey}`;
     
     try {
-      console.log("Searching Google Books with query:", query);
+      console.log("Searching Google Books with enhanced query:", enhancedQuery);
       console.log("Google Books API URL:", url.replace(this.apiKey, 'HIDDEN_API_KEY'));
       
       const response = await fetch(url);
@@ -45,6 +47,20 @@ export class GoogleBooksService {
         totalItems: data.totalItems, 
         returnedItems: data.items?.length || 0 
       });
+      
+      // If exact phrase search didn't work well, try fallback
+      if (!data.items || data.items.length < 3) {
+        console.log("Trying fallback search with original query");
+        const fallbackUrl = `${this.baseUrl}?q=${encodeURIComponent(query)}&maxResults=${maxResults}&key=${this.apiKey}`;
+        const fallbackResponse = await fetch(fallbackUrl);
+        if (fallbackResponse.ok) {
+          const fallbackData = await fallbackResponse.json();
+          if (fallbackData.items && fallbackData.items.length > data.items?.length) {
+            console.log("Using fallback results");
+            return fallbackData;
+          }
+        }
+      }
       
       return data;
     } catch (error) {

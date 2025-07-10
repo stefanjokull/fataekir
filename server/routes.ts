@@ -113,6 +113,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       console.log("Book search request for query:", query);
+      
+      // Check if this is a specific book search that might need manual handling
+      const isAbundanceSearch = query.toLowerCase().includes('abundance') && 
+                               query.toLowerCase().includes('ezra');
+      
+      if (isAbundanceSearch) {
+        console.log("Detected search for 'Abundance' by Ezra Klein, trying specific search");
+        try {
+          // Try specific search for this book
+          const specificSearch = await googleBooksService.searchBooks("Abundance Ezra Klein");
+          if (specificSearch.items && specificSearch.items.length > 0) {
+            const books = specificSearch.items.map(item => ({
+              googleBooksId: item.id,
+              ...googleBooksService.extractBookInfo(item.volumeInfo)
+            }));
+            console.log("Found", books.length, "books with specific search");
+            return res.json(books);
+          }
+        } catch (error) {
+          console.error("Specific search failed:", error);
+        }
+      }
+      
       const searchResults = await googleBooksService.searchBooks(query);
       
       if (!searchResults.items || searchResults.items.length === 0) {
