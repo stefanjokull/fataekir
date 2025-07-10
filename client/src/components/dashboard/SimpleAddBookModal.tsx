@@ -68,12 +68,15 @@ export default function SimpleAddBookModal({ isOpen, onClose }: SimpleAddBookMod
       });
 
       // Create meeting
-      await apiRequest('POST', '/api/meetings', {
+      const meetingResponse = await apiRequest('POST', '/api/meetings', {
         bookId: bookResponse.id,
         meetingDate: meetingDateTime.toISOString(),
         location: location || null,
         status: 'upcoming',
       });
+      
+      console.log('Book created:', bookResponse);
+      console.log('Meeting created:', meetingResponse);
 
       return bookResponse;
     },
