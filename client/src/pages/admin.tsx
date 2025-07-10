@@ -412,7 +412,8 @@ export default function AdminPanel() {
                 </div>
               </form>
             </DialogContent>
-          </Dialog>
+            </Dialog>
+          </div>
         </div>
 
         <Card>
