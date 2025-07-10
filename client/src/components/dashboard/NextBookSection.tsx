@@ -43,15 +43,11 @@ export default function NextBookSection() {
           <p className="text-gray-600 mb-4">Schedule your next book club meeting to get started.</p>
           {user?.role === 'admin' ? (
             <Button 
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
+              onClick={() => {
                 console.log('Add book button clicked! Current state:', isAddBookOpen);
                 console.log('User role:', user.role);
-                setIsAddBookOpen(() => {
-                  console.log('Setting isAddBookOpen to true');
-                  return true;
-                });
+                console.log('Setting isAddBookOpen to true');
+                setIsAddBookOpen(true);
                 console.log('State update called');
               }}
               className="bg-primary hover:bg-primary/90"
