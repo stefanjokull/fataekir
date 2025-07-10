@@ -46,6 +46,7 @@ export default function NextBookSection() {
           {user?.role === 'admin' ? (
             <Button 
               onClick={() => {
+                alert('Add Book button clicked!');
                 console.log('Add book button clicked! Current state:', isAddBookOpen);
                 console.log('User role:', user.role);
                 console.log('Setting isAddBookOpen to true');
