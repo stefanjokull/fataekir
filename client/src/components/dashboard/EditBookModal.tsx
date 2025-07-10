@@ -11,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { isUnauthorizedError } from "@/lib/authUtils";
-import { X } from "lucide-react";
+import { X, Calendar, MapPin } from "lucide-react";
 
 interface EditBookModalProps {
   isOpen: boolean;
@@ -28,6 +28,12 @@ export default function EditBookModal({ isOpen, onClose, book, meeting }: EditBo
     description: '',
     coverImageUrl: ''
   });
+  const [meetingData, setMeetingData] = useState({
+    meetingDate: '',
+    location: '',
+    status: '',
+    summary: ''
+  });
   const [selectedUsers, setSelectedUsers] = useState<string[]>([]);
   const [attendanceData, setAttendanceData] = useState<any[]>([]);
   const { toast } = useToast();
@@ -35,12 +41,12 @@ export default function EditBookModal({ isOpen, onClose, book, meeting }: EditBo
 
   const { data: users } = useQuery({
     queryKey: ['/api/users'],
-    enabled: isOpen,
+    enabled: !!isOpen,
   });
 
   const { data: existingAttendance } = useQuery({
     queryKey: ['/api/attendance', meeting?.meeting?.id],
-    enabled: isOpen && meeting?.meeting?.id,
+    enabled: !!isOpen && !!meeting?.meeting?.id,
   });
 
   useEffect(() => {
@@ -54,6 +60,17 @@ export default function EditBookModal({ isOpen, onClose, book, meeting }: EditBo
       });
     }
   }, [book]);
+
+  useEffect(() => {
+    if (meeting?.meeting) {
+      setMeetingData({
+        meetingDate: meeting.meeting.meetingDate ? new Date(meeting.meeting.meetingDate).toISOString().slice(0, 16) : '',
+        location: meeting.meeting.location || '',
+        status: meeting.meeting.status || '',
+        summary: meeting.meeting.summary || ''
+      });
+    }
+  }, [meeting]);
 
   useEffect(() => {
     if (existingAttendance) {
@@ -101,6 +118,28 @@ export default function EditBookModal({ isOpen, onClose, book, meeting }: EditBo
     },
   });
 
+  const updateMeetingMutation = useMutation({
+    mutationFn: async (data: any) => {
+      if (meeting?.meeting?.id) {
+        await apiRequest('PUT', `/api/meetings/${meeting.meeting.id}`, data);
+      }
+    },
+    onSuccess: () => {
+      toast({
+        title: "Success",
+        description: "Meeting updated successfully!",
+      });
+      queryClient.invalidateQueries({ queryKey: ['/api/meetings/completed'] });
+    },
+    onError: (error) => {
+      toast({
+        title: "Error",
+        description: "Failed to update meeting. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
   const saveAttendanceMutation = useMutation({
     mutationFn: async (attendanceList: any[]) => {
       if (meeting?.meeting?.id) {
@@ -136,8 +175,20 @@ export default function EditBookModal({ isOpen, onClose, book, meeting }: EditBo
     saveAttendanceMutation.mutate(attendanceData);
   };
 
+  const handleSaveMeeting = () => {
+    const meetingPayload = {
+      ...meetingData,
+      meetingDate: new Date(meetingData.meetingDate).toISOString()
+    };
+    updateMeetingMutation.mutate(meetingPayload);
+  };
+
   const handleChange = (field: string, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));
+  };
+
+  const handleMeetingChange = (field: string, value: string) => {
+    setMeetingData(prev => ({ ...prev, [field]: value }));
   };
 
   const handleAddUser = (userId: string) => {
@@ -168,12 +219,13 @@ export default function EditBookModal({ isOpen, onClose, book, meeting }: EditBo
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Edit Book & Attendees</DialogTitle>
+          <DialogTitle>Edit Book, Meeting & Attendees</DialogTitle>
         </DialogHeader>
         
         <Tabs defaultValue="book" className="w-full">
-          <TabsList className="grid w-full grid-cols-2">
+          <TabsList className="grid w-full grid-cols-3">
             <TabsTrigger value="book">Book Details</TabsTrigger>
+            <TabsTrigger value="meeting">Meeting Details</TabsTrigger>
             <TabsTrigger value="attendees">Attendees</TabsTrigger>
           </TabsList>
           
@@ -234,6 +286,75 @@ export default function EditBookModal({ isOpen, onClose, book, meeting }: EditBo
                 </Button>
               </div>
             </form>
+          </TabsContent>
+          
+          <TabsContent value="meeting" className="space-y-4">
+            {meeting?.meeting ? (
+              <div className="space-y-4">
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="meetingDate">Meeting Date & Time</Label>
+                    <Input
+                      id="meetingDate"
+                      type="datetime-local"
+                      value={meetingData.meetingDate}
+                      onChange={(e) => handleMeetingChange('meetingDate', e.target.value)}
+                      required
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="location">Location</Label>
+                    <Input
+                      id="location"
+                      value={meetingData.location}
+                      onChange={(e) => handleMeetingChange('location', e.target.value)}
+                      placeholder="Meeting location"
+                    />
+                  </div>
+                </div>
+                
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="status">Status</Label>
+                    <Select value={meetingData.status} onValueChange={(value) => handleMeetingChange('status', value)}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select status" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="upcoming">Upcoming</SelectItem>
+                        <SelectItem value="completed">Completed</SelectItem>
+                        <SelectItem value="cancelled">Cancelled</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+                
+                <div>
+                  <Label htmlFor="summary">Meeting Summary</Label>
+                  <Textarea
+                    id="summary"
+                    value={meetingData.summary}
+                    onChange={(e) => handleMeetingChange('summary', e.target.value)}
+                    rows={4}
+                    placeholder="Meeting notes and summary..."
+                  />
+                </div>
+                
+                <div className="flex justify-end space-x-2">
+                  <Button type="button" variant="outline" onClick={onClose}>
+                    Cancel
+                  </Button>
+                  <Button onClick={handleSaveMeeting} disabled={updateMeetingMutation.isPending}>
+                    {updateMeetingMutation.isPending ? 'Saving...' : 'Save Meeting'}
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <div className="text-center py-8">
+                <Calendar className="w-16 h-16 text-gray-400 mx-auto mb-4" />
+                <p className="text-gray-500">No meeting associated with this book.</p>
+              </div>
+            )}
           </TabsContent>
           
           <TabsContent value="attendees" className="space-y-4">
