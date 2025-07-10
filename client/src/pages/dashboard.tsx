@@ -10,7 +10,7 @@ import BooksTable from "@/components/dashboard/BooksTable";
 import SimpleAddBookModal from "@/components/dashboard/SimpleAddBookModal";
 import BookClubStats from "@/components/dashboard/BookClubStats";
 import { Link } from "wouter";
-import logoSvg from "@/assets/logo.svg";
+import logoImg from "@assets/ChatGPT Image Jul 10, 2025, 11_23_06 PM_1752189806199.png";
 
 export default function Dashboard() {
   const [isAddBookOpen, setIsAddBookOpen] = useState(false);
@@ -51,7 +51,7 @@ export default function Dashboard() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center space-x-3">
-              <img src={logoSvg} alt="Logo" className="h-10 w-10" />
+              <img src={logoImg} alt="Logo" className="h-10 w-10" />
               <div>
                 <h1 className="text-xl font-semibold text-gray-900">Bókaklúbburinn</h1>
               </div>
