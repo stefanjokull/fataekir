@@ -70,7 +70,36 @@ export default function MeetingDetailsModal({ isOpen, onClose, meetingData }: Me
                 />
                 <div className="flex-1">
                   <h2 className="text-2xl font-bold text-gray-900 mb-2">{book?.title}</h2>
-                  <p className="text-lg text-gray-600 mb-4">by {book?.author}</p>
+                  <p className="text-lg text-gray-600 mb-3">by {book?.author}</p>
+                  
+                  {/* Meeting Details - Horizontal under author */}
+                  <div className="flex items-center space-x-4 mb-4 text-sm text-gray-600">
+                    <div className="flex items-center">
+                      <Calendar className="w-4 h-4 mr-1" />
+                      <span>{new Date(meeting.meetingDate).toLocaleDateString('en-GB', { 
+                        day: 'numeric', 
+                        month: 'long', 
+                        year: 'numeric' 
+                      })}</span>
+                    </div>
+                    <div className="flex items-center">
+                      <Clock className="w-4 h-4 mr-1" />
+                      <span>{new Date(meeting.meetingDate).toLocaleTimeString('en-GB', { 
+                        hour: '2-digit', 
+                        minute: '2-digit' 
+                      })}</span>
+                    </div>
+                    {meeting.location && (
+                      <div className="flex items-center">
+                        <MapPin className="w-4 h-4 mr-1" />
+                        <span>{meeting.location}</span>
+                      </div>
+                    )}
+                    <div className="flex items-center">
+                      <Users className="w-4 h-4 mr-1" />
+                      <span>{attendeeCount} attendees</span>
+                    </div>
+                  </div>
                   
                   {/* Average Rating - Prominent Display */}
                   <div className="flex items-center space-x-3 mb-4 p-3 bg-yellow-50 rounded-lg">
@@ -107,38 +136,7 @@ export default function MeetingDetailsModal({ isOpen, onClose, meetingData }: Me
             </Card>
           )}
 
-          {/* Meeting Details */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg">Meeting Details</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="grid md:grid-cols-2 gap-4">
-                <div className="space-y-3">
-                  <div className="flex items-center text-sm text-gray-600">
-                    <Calendar className="w-4 h-4 mr-2" />
-                    <span>{new Date(meeting.meetingDate).toLocaleDateString()}</span>
-                  </div>
-                  <div className="flex items-center text-sm text-gray-600">
-                    <Clock className="w-4 h-4 mr-2" />
-                    <span>{new Date(meeting.meetingDate).toLocaleTimeString()}</span>
-                  </div>
-                  {meeting.location && (
-                    <div className="flex items-center text-sm text-gray-600">
-                      <MapPin className="w-4 h-4 mr-2" />
-                      <span>{meeting.location}</span>
-                    </div>
-                  )}
-                </div>
-                <div className="space-y-3">
-                  <div className="flex items-center text-sm text-gray-600">
-                    <Users className="w-4 h-4 mr-2" />
-                    <span>{attendeeCount} attendees</span>
-                  </div>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+
 
           {/* Attendees */}
           <Card>
