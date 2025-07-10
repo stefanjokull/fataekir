@@ -48,8 +48,11 @@ export default function NextBookSection() {
                 e.stopPropagation();
                 console.log('Add book button clicked! Current state:', isAddBookOpen);
                 console.log('User role:', user.role);
-                setIsAddBookOpen(true);
-                console.log('State should now be true');
+                setIsAddBookOpen(() => {
+                  console.log('Setting isAddBookOpen to true');
+                  return true;
+                });
+                console.log('State update called');
               }}
               className="bg-primary hover:bg-primary/90"
               type="button"
@@ -137,6 +140,11 @@ export default function NextBookSection() {
           setIsAddBookOpen(false);
         }}
       />
+      
+      {/* Debug state display */}
+      <div style={{ position: 'fixed', top: '10px', right: '10px', background: 'yellow', padding: '5px', fontSize: '12px', zIndex: 9999 }}>
+        AddBookModal State: {isAddBookOpen ? 'OPEN' : 'CLOSED'}
+      </div>
     </>
   );
 }
