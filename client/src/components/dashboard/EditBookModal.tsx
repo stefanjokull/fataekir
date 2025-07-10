@@ -75,6 +75,7 @@ export default function EditBookModal({ isOpen, onClose, book, meeting }: EditBo
 
   useEffect(() => {
     if (existingAttendance) {
+      console.log('Existing attendance data:', existingAttendance);
       setAttendanceData(existingAttendance.map((att: any) => ({
         userId: att.userId,
         attended: att.attended,
@@ -326,9 +327,10 @@ export default function EditBookModal({ isOpen, onClose, book, meeting }: EditBo
                 
                 <div>
                   <Label className="text-sm font-medium text-gray-700 mb-4 block">
-                    Attendance Overview ({users?.length || 0} users)
+                    Attendance Overview ({users?.length || 0} users, {attendanceData.length} attendance records)
                   </Label>
                   <div className="space-y-2 max-h-64 overflow-y-auto border-2 border-blue-300 rounded-lg p-3 bg-gray-50">
+                    {console.log('Users:', users, 'Attendance:', attendanceData)}
                     {!users ? (
                       <div className="text-center py-4 text-gray-500">Loading users...</div>
                     ) : users.length === 0 ? (
