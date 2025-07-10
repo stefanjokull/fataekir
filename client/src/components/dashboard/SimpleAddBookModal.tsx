@@ -60,21 +60,16 @@ export default function SimpleAddBookModal({ isOpen, onClose }: SimpleAddBookMod
       const meetingDateTime = new Date(`${meetingDate}T${meetingTime}`);
 
       // Create book
-      const bookResponse = await apiRequest('/api/books', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          title: selectedBook.title,
-          author: selectedBook.author,
-          isbn: selectedBook.isbn || null,
-          googleBooksId: selectedBook.googleBooksId || null,
-          coverImageUrl: selectedBook.coverImageUrl || null,
-          description: selectedBook.description || null,
-        }),
+      const bookRes = await apiRequest('POST', '/api/books', {
+        title: selectedBook.title,
+        author: selectedBook.author,
+        isbn: selectedBook.isbn || null,
+        googleBooksId: selectedBook.googleBooksId || null,
+        coverImageUrl: selectedBook.coverImageUrl || null,
+        description: selectedBook.description || null,
       });
 
+      const bookResponse = await bookRes.json();
       console.log('Book created:', bookResponse);
       
       if (!bookResponse || !bookResponse.id) {
@@ -82,19 +77,14 @@ export default function SimpleAddBookModal({ isOpen, onClose }: SimpleAddBookMod
       }
 
       // Create meeting with the book ID
-      const meetingResponse = await apiRequest('/api/meetings', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          bookId: bookResponse.id,
-          meetingDate: meetingDateTime.toISOString(),
-          location: location || null,
-          status: meetingStatus,
-        }),
+      const meetingRes = await apiRequest('POST', '/api/meetings', {
+        bookId: bookResponse.id,
+        meetingDate: meetingDateTime.toISOString(),
+        location: location || null,
+        status: meetingStatus,
       });
       
+      const meetingResponse = await meetingRes.json();
       console.log('Meeting created:', meetingResponse);
       
       if (!meetingResponse || !meetingResponse.id) {

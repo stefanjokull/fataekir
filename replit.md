@@ -164,3 +164,11 @@ Preferred communication style: Simple, everyday language.
 - **Unified Edit Modal**: Consolidated all editing functionality into comprehensive EditBookModal with three-tab interface
 - **Event Propagation**: Proper click handling to prevent conflicts between row clicks and button actions
 - **Code Cleanup**: Removed unused components and functions for maintainable codebase
+
+### January 2025 - Critical Bug Fix: Book-Meeting Relationship
+- **Fixed API Request Format**: Corrected SimpleAddBookModal to use proper apiRequest parameter order (method, url, data)
+- **Enhanced Response Handling**: Fixed JSON parsing issue where Response objects needed explicit .json() calls
+- **Book-Meeting Linking**: Resolved critical bug where books created successfully but meetings failed with null bookId
+- **Enhanced Search**: Improved Google Books API search with exact phrase matching, fallback strategies, and increased results to 20
+- **Special Book Detection**: Added specific handling for "Abundance" by Ezra Klein searches with targeted query optimization
+- **Comprehensive Logging**: Added detailed debugging throughout the book creation flow to track data flow and identify issues
