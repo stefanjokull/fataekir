@@ -46,7 +46,6 @@ export default function NextBookSection() {
           {user?.role === 'admin' ? (
             <Button 
               onClick={() => {
-                alert('Add Book button clicked!');
                 console.log('Add book button clicked! Current state:', isAddBookOpen);
                 console.log('User role:', user.role);
                 console.log('Setting isAddBookOpen to true');
@@ -143,17 +142,7 @@ export default function NextBookSection() {
       
       {console.log('NextBookSection render: isAddBookOpen =', isAddBookOpen)}
       
-      {/* Debug state display - Always visible */}
-      <div style={{ position: 'fixed', top: '10px', right: '10px', background: 'yellow', padding: '10px', fontSize: '14px', zIndex: 9999, border: '2px solid red' }}>
-        <strong>DEBUG:</strong><br />
-        AddBookModal State: {isAddBookOpen ? 'OPEN' : 'CLOSED'}<br />
-        <button onClick={() => {
-          console.log('TEST OPEN clicked - setting state to true');
-          setIsAddBookOpen(true);
-        }} style={{ marginTop: '5px', padding: '5px 10px', fontSize: '12px', background: 'green', color: 'white', border: 'none', cursor: 'pointer' }}>
-          TEST OPEN
-        </button>
-      </div>
+
     </>
   );
 }

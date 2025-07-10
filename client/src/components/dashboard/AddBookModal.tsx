@@ -160,8 +160,13 @@ export default function AddBookModal({ isOpen, onClose }: AddBookModalProps) {
 
   console.log('AddBookModal render check: isOpen =', isOpen);
 
+  // Force the dialog to always render when isOpen is true
+  if (!isOpen) {
+    return null;
+  }
+
   return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
+    <Dialog open={true} onOpenChange={onClose}>
       <DialogContent className="max-w-2xl">
         <DialogHeader>
           <DialogTitle>Add New Book & Schedule Meeting</DialogTitle>

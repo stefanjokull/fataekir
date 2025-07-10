@@ -100,27 +100,7 @@ export default function Dashboard() {
         {console.log('About to render NextBookSection')}
       <NextBookSection />
       
-      {/* Test Modal - Direct implementation */}
-      <div style={{ position: 'fixed', top: '50px', right: '10px', background: 'red', padding: '20px', fontSize: '16px', zIndex: 9999, color: 'white' }}>
-        <strong>EMERGENCY DEBUG</strong><br />
-        <button onClick={() => {
-          alert('Button clicked! JavaScript is working');
-          console.log('Emergency button clicked');
-        }} style={{ padding: '10px', background: 'white', color: 'black', border: 'none', cursor: 'pointer', marginTop: '10px' }}>
-          ALERT TEST
-        </button>
-        <br />
-        <button onClick={() => {
-          console.log('Direct modal test clicked');
-          // Try to create a simple modal directly
-          const overlay = document.createElement('div');
-          overlay.style.cssText = 'position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 10000; display: flex; align-items: center; justify-content: center;';
-          overlay.innerHTML = '<div style="background: white; padding: 20px; border-radius: 8px;"><h2>Test Modal</h2><button onclick="this.parentElement.parentElement.remove()">Close</button></div>';
-          document.body.appendChild(overlay);
-        }} style={{ padding: '10px', background: 'yellow', color: 'black', border: 'none', cursor: 'pointer', marginTop: '5px' }}>
-          DIRECT MODAL
-        </button>
-      </div>
+
         <BooksTable />
       </main>
     </div>
