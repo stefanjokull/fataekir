@@ -158,6 +158,13 @@ export default function AddBookModal({ isOpen, onClose }: AddBookModalProps) {
     }
   };
 
+  if (!isOpen) {
+    console.log('AddBookModal: isOpen is false, not rendering dialog');
+    return null;
+  }
+
+  console.log('AddBookModal: Rendering dialog with isOpen:', isOpen);
+
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-2xl">
