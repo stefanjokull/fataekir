@@ -158,8 +158,9 @@ export default function AddBookModal({ isOpen, onClose }: AddBookModalProps) {
     }
   };
 
+  console.log('AddBookModal render check: isOpen =', isOpen);
+  
   if (!isOpen) {
-    console.log('AddBookModal: isOpen is false, not rendering dialog');
     return null;
   }
 
