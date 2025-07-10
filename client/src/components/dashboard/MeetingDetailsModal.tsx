@@ -59,21 +59,32 @@ export default function MeetingDetailsModal({ isOpen, onClose, meetingData }: Me
         </DialogHeader>
 
         <div className="space-y-6">
-          {/* Book Information */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg">Book Discussion</CardTitle>
-            </CardHeader>
-            <CardContent>
+          {/* Book Information with Rating */}
+          <Card className="border-2 border-blue-100">
+            <CardContent className="pt-6">
               <div className="flex items-start space-x-4">
                 <img 
                   src={book?.coverImageUrl || '/placeholder-book.jpg'} 
                   alt={book?.title || 'Book cover'} 
-                  className="w-20 h-28 rounded object-cover shadow-sm flex-shrink-0"
+                  className="w-24 h-32 rounded object-cover shadow-md flex-shrink-0"
                 />
                 <div className="flex-1">
-                  <h3 className="text-xl font-semibold text-gray-900 mb-2">{book?.title}</h3>
-                  <p className="text-gray-600 mb-3">by {book?.author}</p>
+                  <h2 className="text-2xl font-bold text-gray-900 mb-2">{book?.title}</h2>
+                  <p className="text-lg text-gray-600 mb-4">by {book?.author}</p>
+                  
+                  {/* Average Rating - Prominent Display */}
+                  <div className="flex items-center space-x-3 mb-4 p-3 bg-yellow-50 rounded-lg">
+                    <div className="flex">
+                      {renderStars(Number(avgRating))}
+                    </div>
+                    <div className="text-xl font-bold text-gray-900">
+                      {Number(avgRating).toFixed(1)}
+                    </div>
+                    <div className="text-sm text-gray-600">
+                      average rating
+                    </div>
+                  </div>
+
                   {book?.description && (
                     <p className="text-sm text-gray-700 line-clamp-3">{book.description}</p>
                   )}
@@ -82,10 +93,24 @@ export default function MeetingDetailsModal({ isOpen, onClose, meetingData }: Me
             </CardContent>
           </Card>
 
-          {/* Meeting Information */}
+          {/* Meeting Summary - Prominent if available */}
+          {meeting.summary && (
+            <Card className="border-2 border-green-100">
+              <CardHeader>
+                <CardTitle className="text-xl text-green-800">What We Discussed</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="prose prose-sm max-w-none">
+                  <p className="text-gray-700 leading-relaxed text-base">{meeting.summary}</p>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Meeting Details */}
           <Card>
             <CardHeader>
-              <CardTitle className="text-lg">Meeting Information</CardTitle>
+              <CardTitle className="text-lg">Meeting Details</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="grid md:grid-cols-2 gap-4">
@@ -110,32 +135,6 @@ export default function MeetingDetailsModal({ isOpen, onClose, meetingData }: Me
                     <Users className="w-4 h-4 mr-2" />
                     <span>{attendeeCount} attendees</span>
                   </div>
-                  <div className="flex items-center space-x-2">
-                    <Star className="w-4 h-4 text-yellow-400" />
-                    <span className="text-sm text-gray-600">
-                      Average Rating: {Number(avgRating).toFixed(1)} / 5
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Overall Rating */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg">Overall Rating</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="flex items-center space-x-4">
-                <div className="flex">
-                  {renderStars(Number(avgRating))}
-                </div>
-                <div className="text-2xl font-bold text-gray-900">
-                  {Number(avgRating).toFixed(1)}
-                </div>
-                <div className="text-sm text-gray-500">
-                  out of 5 stars
                 </div>
               </div>
             </CardContent>
@@ -240,19 +239,7 @@ export default function MeetingDetailsModal({ isOpen, onClose, meetingData }: Me
             </CardContent>
           </Card>
 
-          {/* Meeting Summary */}
-          {meeting.summary && (
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-lg">Meeting Summary</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="prose prose-sm max-w-none">
-                  <p className="text-gray-700 leading-relaxed">{meeting.summary}</p>
-                </div>
-              </CardContent>
-            </Card>
-          )}
+
         </div>
       </DialogContent>
     </Dialog>
