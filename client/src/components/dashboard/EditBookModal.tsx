@@ -40,9 +40,9 @@ export default function EditBookModal({ isOpen, onClose, book, meeting }: EditBo
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  const { data: users } = useQuery({
+  const { data: users, isLoading: usersLoading, error: usersError } = useQuery({
     queryKey: ['/api/users'],
-    enabled: !!isOpen,
+    enabled: isOpen,
   });
 
   const { data: existingAttendance } = useQuery({
@@ -330,10 +330,12 @@ export default function EditBookModal({ isOpen, onClose, book, meeting }: EditBo
                     Attendance Overview ({users?.length || 0} users, {attendanceData.length} attendance records)
                   </Label>
                   <div className="space-y-2 max-h-64 overflow-y-auto border-2 border-blue-300 rounded-lg p-3 bg-gray-50">
-                    {console.log('Users:', users, 'Attendance:', attendanceData)}
-                    {!users ? (
+                    {console.log('Users:', users, 'UsersLoading:', usersLoading, 'UsersError:', usersError, 'Attendance:', attendanceData)}
+                    {usersLoading ? (
                       <div className="text-center py-4 text-gray-500">Loading users...</div>
-                    ) : users.length === 0 ? (
+                    ) : usersError ? (
+                      <div className="text-center py-4 text-red-500">Error loading users: {usersError.message}</div>
+                    ) : !users || users.length === 0 ? (
                       <div className="text-center py-4 text-gray-500">No users found</div>
                     ) : (
                       users.map((user: any) => {

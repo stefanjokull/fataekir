@@ -43,7 +43,10 @@ export default function NextBookSection() {
           <p className="text-gray-600 mb-4">Schedule your next book club meeting to get started.</p>
           {user?.role === 'admin' && (
             <Button 
-              onClick={() => setIsAddBookOpen(true)}
+              onClick={() => {
+                console.log('Add book button clicked, opening modal');
+                setIsAddBookOpen(true);
+              }}
               className="bg-primary hover:bg-primary/90"
             >
               <Plus className="w-4 h-4 mr-2" />

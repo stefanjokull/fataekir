@@ -24,10 +24,12 @@ export default function AddBookModal({ isOpen, onClose }: AddBookModalProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
+  console.log('AddBookModal rendered, isOpen:', isOpen);
+
   // Search books from Google Books API
   const { data: searchResults, isLoading: isSearching } = useQuery({
     queryKey: ['/api/books/search', searchQuery],
-    enabled: searchQuery.length > 2,
+    enabled: searchQuery.length > 2 && isOpen,
     queryFn: async () => {
       const response = await fetch(`/api/books/search?q=${encodeURIComponent(searchQuery)}`);
       if (!response.ok) throw new Error('Search failed');
