@@ -254,6 +254,37 @@ export default function EditBookModal({ isOpen, onClose, book, meeting }: EditBo
     updateMeetingMutation.mutate(meetingPayload);
   };
 
+  // Unified save function that saves both meeting details and attendance
+  const handleSaveAll = async () => {
+    try {
+      // Save meeting details first
+      if (meeting?.meeting?.id) {
+        const meetingPayload = {
+          ...meetingData,
+          meetingDate: meetingData.meetingDate ? new Date(meetingData.meetingDate).toISOString() : null
+        };
+        await updateMeetingMutation.mutateAsync(meetingPayload);
+      }
+      
+      // Then save attendance data
+      if (attendanceData.length > 0) {
+        await saveAttendanceMutation.mutateAsync(attendanceData);
+      }
+      
+      toast({
+        title: "Success",
+        description: "Meeting details and attendance saved successfully!",
+      });
+    } catch (error) {
+      console.error('Save all failed:', error);
+      toast({
+        title: "Error",
+        description: "Failed to save some data. Please try again.",
+        variant: "destructive",
+      });
+    }
+  };
+
   const handleChange = (field: string, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));
   };
@@ -455,7 +486,7 @@ export default function EditBookModal({ isOpen, onClose, book, meeting }: EditBo
                               
                               <div className="flex items-center space-x-2">
                                 <Checkbox
-                                  id={`attended-${user.id}`}
+                                  id={`meeting-attended-${user.id}`}
                                   checked={isAttended}
                                   onCheckedChange={(checked) => {
                                     if (checked) {
@@ -475,7 +506,7 @@ export default function EditBookModal({ isOpen, onClose, book, meeting }: EditBo
                                     }
                                   }}
                                 />
-                                <Label htmlFor={`attended-${user.id}`} className="text-sm font-medium">
+                                <Label htmlFor={`meeting-attended-${user.id}`} className="text-sm font-medium">
                                   Mark as Attended
                                 </Label>
                               </div>
@@ -536,11 +567,18 @@ export default function EditBookModal({ isOpen, onClose, book, meeting }: EditBo
                   <Button type="button" variant="outline" onClick={onClose}>
                     Cancel
                   </Button>
-                  <Button onClick={handleSaveAttendance} disabled={saveAttendanceMutation.isPending}>
-                    {saveAttendanceMutation.isPending ? 'Saving...' : 'Save Attendance'}
+                  <Button 
+                    onClick={handleSaveAll} 
+                    disabled={saveAttendanceMutation.isPending || updateMeetingMutation.isPending}
+                    className="bg-green-600 hover:bg-green-700"
+                  >
+                    {(saveAttendanceMutation.isPending || updateMeetingMutation.isPending) ? 'Saving...' : 'Save All Changes'}
                   </Button>
-                  <Button onClick={handleSaveMeeting} disabled={updateMeetingMutation.isPending}>
-                    {updateMeetingMutation.isPending ? 'Saving...' : 'Save Meeting'}
+                  <Button onClick={handleSaveAttendance} disabled={saveAttendanceMutation.isPending} variant="secondary">
+                    {saveAttendanceMutation.isPending ? 'Saving...' : 'Save Attendance Only'}
+                  </Button>
+                  <Button onClick={handleSaveMeeting} disabled={updateMeetingMutation.isPending} variant="secondary">
+                    {updateMeetingMutation.isPending ? 'Saving...' : 'Save Meeting Only'}
                   </Button>
                 </div>
               </div>
@@ -582,7 +620,7 @@ export default function EditBookModal({ isOpen, onClose, book, meeting }: EditBo
                           
                           <div className="flex items-center space-x-2">
                             <Checkbox
-                              id={`attended-${user.id}`}
+                              id={`attendees-attended-${user.id}`}
                               checked={isAttended}
                               onCheckedChange={(checked) => {
                                 if (checked) {
@@ -602,7 +640,7 @@ export default function EditBookModal({ isOpen, onClose, book, meeting }: EditBo
                                 }
                               }}
                             />
-                            <Label htmlFor={`attended-${user.id}`} className="text-sm">
+                            <Label htmlFor={`attendees-attended-${user.id}`} className="text-sm">
                               Attended
                             </Label>
                           </div>
@@ -661,8 +699,15 @@ export default function EditBookModal({ isOpen, onClose, book, meeting }: EditBo
                   <Button type="button" variant="outline" onClick={onClose}>
                     Cancel
                   </Button>
-                  <Button onClick={handleSaveAttendance} disabled={saveAttendanceMutation.isPending}>
-                    {saveAttendanceMutation.isPending ? 'Saving...' : 'Save Attendance'}
+                  <Button 
+                    onClick={handleSaveAll} 
+                    disabled={saveAttendanceMutation.isPending || updateMeetingMutation.isPending}
+                    className="bg-green-600 hover:bg-green-700"
+                  >
+                    {(saveAttendanceMutation.isPending || updateMeetingMutation.isPending) ? 'Saving...' : 'Save All Changes'}
+                  </Button>
+                  <Button onClick={handleSaveAttendance} disabled={saveAttendanceMutation.isPending} variant="secondary">
+                    {saveAttendanceMutation.isPending ? 'Saving...' : 'Save Attendance Only'}
                   </Button>
                 </div>
               </>
