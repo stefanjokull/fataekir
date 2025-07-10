@@ -58,27 +58,21 @@ export default function SimpleAddBookModal({ isOpen, onClose }: SimpleAddBookMod
       const meetingDateTime = new Date(`${meetingDate}T${meetingTime}`);
 
       // Create book
-      const bookResponse = await apiRequest('/api/books', {
-        method: 'POST',
-        body: {
-          title: selectedBook.title,
-          author: selectedBook.author,
-          isbn: selectedBook.isbn || null,
-          googleBooksId: selectedBook.googleBooksId || null,
-          coverImageUrl: selectedBook.coverImageUrl || null,
-          description: selectedBook.description || null,
-        },
+      const bookResponse = await apiRequest('POST', '/api/books', {
+        title: selectedBook.title,
+        author: selectedBook.author,
+        isbn: selectedBook.isbn || null,
+        googleBooksId: selectedBook.googleBooksId || null,
+        coverImageUrl: selectedBook.coverImageUrl || null,
+        description: selectedBook.description || null,
       });
 
       // Create meeting
-      await apiRequest('/api/meetings', {
-        method: 'POST',
-        body: {
-          bookId: bookResponse.id,
-          meetingDate: meetingDateTime.toISOString(),
-          location: location || null,
-          status: 'upcoming',
-        },
+      await apiRequest('POST', '/api/meetings', {
+        bookId: bookResponse.id,
+        meetingDate: meetingDateTime.toISOString(),
+        location: location || null,
+        status: 'upcoming',
       });
 
       return bookResponse;
