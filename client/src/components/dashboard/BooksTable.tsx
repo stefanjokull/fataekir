@@ -10,14 +10,14 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Eye, Edit, Plus, ArrowUpDown, Star, Trash2, BookOpen } from "lucide-react";
-import AddBookModal from "./AddBookModal";
+
 import MeetingDetailsModal from "./MeetingDetailsModal";
 import EditMeetingModal from "./EditMeetingModal";
 import EditBookModal from "./EditBookModal";
 
 export default function BooksTable() {
   const [sortBy, setSortBy] = useState("date");
-  const [isAddBookOpen, setIsAddBookOpen] = useState(false);
+
   const [selectedMeeting, setSelectedMeeting] = useState<any>(null);
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
@@ -192,13 +192,7 @@ export default function BooksTable() {
                   </SelectContent>
                 </Select>
               </div>
-              <Button 
-                variant="outline" 
-                onClick={() => setIsAddBookOpen(true)}
-              >
-                <Plus className="w-4 h-4 mr-2" />
-                Add Book
-              </Button>
+
             </div>
           </div>
         </CardHeader>
@@ -313,10 +307,7 @@ export default function BooksTable() {
         </CardContent>
       </Card>
 
-      <AddBookModal 
-        isOpen={isAddBookOpen}
-        onClose={() => setIsAddBookOpen(false)}
-      />
+
 
       <MeetingDetailsModal
         isOpen={isDetailsOpen}

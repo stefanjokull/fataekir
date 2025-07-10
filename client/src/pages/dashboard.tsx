@@ -10,7 +10,7 @@ import BooksTable from "@/components/dashboard/BooksTable";
 import { Link } from "wouter";
 
 export default function Dashboard() {
-  console.log('Dashboard component rendering...');
+
   const { toast } = useToast();
   const { user, isAuthenticated, isLoading } = useAuth();
 
@@ -97,7 +97,7 @@ export default function Dashboard() {
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {console.log('About to render NextBookSection')}
+
       <NextBookSection />
       
 

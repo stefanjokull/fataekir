@@ -6,14 +6,14 @@ import { Calendar, Clock, MapPin, Plus, BookOpen } from "lucide-react";
 import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import AddDetailsModal from "./AddDetailsModal";
-import AddBookModal from "./AddBookModal";
+import SimpleAddBookModal from "./SimpleAddBookModal";
 
 export default function NextBookSection() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isAddBookOpen, setIsAddBookOpen] = useState(false);
   const { user } = useAuth();
   
-  console.log('NextBookSection render - isAddBookOpen:', isAddBookOpen);
+
 
   const { data: upcomingData, isLoading } = useQuery({
     queryKey: ['/api/meetings/upcoming'],
@@ -45,13 +45,7 @@ export default function NextBookSection() {
           <p className="text-gray-600 mb-4">Schedule your next book club meeting to get started.</p>
           {user?.role === 'admin' ? (
             <Button 
-              onClick={() => {
-                console.log('Add book button clicked! Current state:', isAddBookOpen);
-                console.log('User role:', user.role);
-                console.log('Setting isAddBookOpen to true');
-                setIsAddBookOpen(true);
-                console.log('State update called');
-              }}
+              onClick={() => setIsAddBookOpen(true)}
               className="bg-primary hover:bg-primary/90"
               type="button"
             >
@@ -131,16 +125,12 @@ export default function NextBookSection() {
         book={book}
       />
 
-      {console.log('Rendering AddBookModal with isOpen:', isAddBookOpen)}
-      <AddBookModal 
+      <SimpleAddBookModal 
         isOpen={isAddBookOpen}
-        onClose={() => {
-          console.log('Closing AddBookModal');
-          setIsAddBookOpen(false);
-        }}
+        onClose={() => setIsAddBookOpen(false)}
       />
       
-      {console.log('NextBookSection render: isAddBookOpen =', isAddBookOpen)}
+
       
 
     </>
