@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import NextBookSection from "@/components/dashboard/NextBookSection";
 import BooksTable from "@/components/dashboard/BooksTable";
 import SimpleAddBookModal from "@/components/dashboard/SimpleAddBookModal";
+import BookClubStats from "@/components/dashboard/BookClubStats";
 import { Link } from "wouter";
 
 export default function Dashboard() {
@@ -116,6 +117,9 @@ export default function Dashboard() {
             </Button>
           </div>
         )}
+
+        {/* Book Club Statistics */}
+        <BookClubStats />
 
         <BooksTable />
         

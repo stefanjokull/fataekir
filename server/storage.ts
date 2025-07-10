@@ -47,6 +47,9 @@ export interface IStorage {
   createAttendance(attendance: InsertAttendance): Promise<Attendance>;
   updateAttendance(id: number, attendance: Partial<InsertAttendance>): Promise<Attendance | undefined>;
   bulkUpsertAttendance(attendanceList: InsertAttendance[]): Promise<void>;
+  
+  // Statistics operations
+  getDashboardStats(): Promise<any>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -257,6 +260,89 @@ export class DatabaseStorage implements IStorage {
       .orderBy(sql`COALESCE(${attendance.attended}, false) DESC, ${users.firstName}`);
 
     return result;
+  }
+
+  // Dashboard statistics
+  async getDashboardStats(): Promise<any> {
+    try {
+      // Get completed meetings with book info
+      const completedMeetings = await db
+        .select({
+          meetingId: meetings.id,
+          bookTitle: books.title,
+          meetingDate: meetings.meetingDate,
+          avgRating: sql<number>`COALESCE(AVG(CASE WHEN ${attendance.attended} = true THEN ${attendance.rating} END), 0)`,
+          attendeeCount: sql<number>`COUNT(CASE WHEN ${attendance.attended} = true THEN 1 END)`,
+        })
+        .from(meetings)
+        .innerJoin(books, eq(meetings.bookId, books.id))
+        .leftJoin(attendance, eq(meetings.id, attendance.meetingId))
+        .where(eq(meetings.status, "completed"))
+        .groupBy(meetings.id, books.id, books.title, meetings.meetingDate)
+        .orderBy(desc(meetings.meetingDate));
+
+      // Get most active reader
+      const mostActiveReader = await db
+        .select({
+          userId: users.id,
+          firstName: users.firstName,
+          lastName: users.lastName,
+          meetingCount: sql<number>`COUNT(CASE WHEN ${attendance.attended} = true THEN 1 END)`,
+        })
+        .from(users)
+        .leftJoin(attendance, eq(users.id, attendance.userId))
+        .leftJoin(meetings, and(eq(attendance.meetingId, meetings.id), eq(meetings.status, "completed")))
+        .where(eq(attendance.attended, true))
+        .groupBy(users.id, users.firstName, users.lastName)
+        .orderBy(sql`COUNT(CASE WHEN ${attendance.attended} = true THEN 1 END) DESC`)
+        .limit(1);
+
+      // Get average pages across all completed books
+      const completedBooks = await db
+        .select({
+          pages: books.pages,
+        })
+        .from(books)
+        .innerJoin(meetings, eq(books.id, meetings.bookId))
+        .where(eq(meetings.status, "completed"));
+
+      const avgPages = completedBooks.length > 0 
+        ? completedBooks.reduce((sum, book) => sum + (book.pages || 0), 0) / completedBooks.length
+        : 0;
+
+      // Calculate statistics
+      const totalBooks = completedMeetings.length;
+      const totalMeetings = completedMeetings.length;
+      const overallAvgRating = completedMeetings.length > 0 
+        ? completedMeetings.reduce((sum, meeting) => sum + (meeting.avgRating || 0), 0) / completedMeetings.length
+        : 0;
+      
+      const highestRatedBook = completedMeetings.reduce((max, meeting) => 
+        (meeting.avgRating || 0) > (max.avgRating || 0) ? meeting : max, 
+        completedMeetings[0] || { bookTitle: "N/A", avgRating: 0 }
+      );
+
+      const mostRecentDate = completedMeetings.length > 0 
+        ? completedMeetings[0].meetingDate 
+        : null;
+
+      return {
+        totalBooks,
+        totalMeetings,
+        overallAvgRating: parseFloat(overallAvgRating.toFixed(1)),
+        highestRatedBook: {
+          title: highestRatedBook.bookTitle,
+          rating: parseFloat((highestRatedBook.avgRating || 0).toFixed(1))
+        },
+        mostActiveReader: mostActiveReader[0] || null,
+        mostRecentDate,
+        totalAttendees: completedMeetings.reduce((sum, meeting) => sum + (meeting.attendeeCount || 0), 0),
+        avgPages: Math.round(avgPages)
+      };
+    } catch (error) {
+      console.error('Error in getDashboardStats:', error);
+      throw error;
+    }
   }
 
   // Attendance operations
