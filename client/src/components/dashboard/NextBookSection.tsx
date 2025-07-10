@@ -144,6 +144,10 @@ export default function NextBookSection() {
       {/* Debug state display */}
       <div style={{ position: 'fixed', top: '10px', right: '10px', background: 'yellow', padding: '5px', fontSize: '12px', zIndex: 9999 }}>
         AddBookModal State: {isAddBookOpen ? 'OPEN' : 'CLOSED'}
+        <br />
+        <button onClick={() => setIsAddBookOpen(true)} style={{ marginTop: '5px', padding: '2px 5px', fontSize: '10px' }}>
+          TEST OPEN
+        </button>
       </div>
       
       {console.log('NextBookSection render: isAddBookOpen =', isAddBookOpen)}

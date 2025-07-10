@@ -69,13 +69,17 @@ export class GoogleBooksService {
     coverImageUrl: string | null;
     description: string | null;
   } {
+    // Force HTTPS for Google Books image URLs to avoid mixed content warnings
+    const originalImageUrl = volumeInfo.imageLinks?.thumbnail || volumeInfo.imageLinks?.smallThumbnail || null;
+    const secureImageUrl = originalImageUrl ? originalImageUrl.replace('http://', 'https://') : null;
+
     return {
       title: volumeInfo.title || "Unknown Title",
       author: volumeInfo.authors?.join(", ") || "Unknown Author",
       isbn: volumeInfo.industryIdentifiers?.find(id => id.type === "ISBN_13")?.identifier || 
             volumeInfo.industryIdentifiers?.find(id => id.type === "ISBN_10")?.identifier || 
             null,
-      coverImageUrl: volumeInfo.imageLinks?.thumbnail || volumeInfo.imageLinks?.smallThumbnail || null,
+      coverImageUrl: secureImageUrl,
       description: volumeInfo.description || null,
     };
   }
