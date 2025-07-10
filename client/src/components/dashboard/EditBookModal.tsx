@@ -46,10 +46,14 @@ export default function EditBookModal({ isOpen, onClose, book, meeting }: EditBo
     retry: false,
     queryFn: async () => {
       console.log('Fetching users...');
-      const response = await fetch('/api/users');
+      const response = await fetch('/api/users', {
+        credentials: 'include'
+      });
       console.log('Users response status:', response.status);
       if (!response.ok) {
-        throw new Error(`${response.status}: ${response.statusText}`);
+        const errorText = await response.text();
+        console.log('Users error response:', errorText);
+        throw new Error(`${response.status}: ${errorText}`);
       }
       const data = await response.json();
       console.log('Users data:', data);
@@ -98,6 +102,12 @@ export default function EditBookModal({ isOpen, onClose, book, meeting }: EditBo
       setSelectedUsers(existingAttendance.map((att: any) => att.userId));
     }
   }, [existingAttendance]);
+
+  useEffect(() => {
+    if (isOpen) {
+      console.log('Modal opened, triggering users fetch');
+    }
+  }, [isOpen]);
 
   const updateBookMutation = useMutation({
     mutationFn: async (bookData: any) => {
