@@ -12,6 +12,8 @@ export default function NextBookSection() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isAddBookOpen, setIsAddBookOpen] = useState(false);
   const { user } = useAuth();
+  
+  console.log('NextBookSection render - isAddBookOpen:', isAddBookOpen);
 
   const { data: upcomingData, isLoading } = useQuery({
     queryKey: ['/api/meetings/upcoming'],
@@ -129,6 +131,7 @@ export default function NextBookSection() {
         book={book}
       />
 
+      {console.log('Rendering AddBookModal with isOpen:', isAddBookOpen)}
       <AddBookModal 
         isOpen={isAddBookOpen}
         onClose={() => {
