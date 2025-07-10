@@ -151,60 +151,7 @@ export default function BookClubStats() {
         </CardContent>
       </Card>
 
-      {/* Average Pages */}
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-sm font-medium">Average Pages</CardTitle>
-          <BookOpen className="h-4 w-4 text-muted-foreground" />
-        </CardHeader>
-        <CardContent>
-          <div className="text-2xl font-bold text-purple-600">
-            {stats.avgPages > 0 ? stats.avgPages.toLocaleString() : "N/A"}
-          </div>
-          <p className="text-xs text-muted-foreground">
-            {stats.avgPages > 0 ? "Pages per book" : "No page data yet"}
-          </p>
-        </CardContent>
-      </Card>
 
-      {/* Recent Activity */}
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-sm font-medium">Latest Meeting</CardTitle>
-          <Calendar className="h-4 w-4 text-muted-foreground" />
-        </CardHeader>
-        <CardContent>
-          <div className="text-2xl font-bold text-indigo-600">
-            {formatDate(stats.mostRecentDate)}
-          </div>
-          <p className="text-xs text-muted-foreground">
-            {stats.totalMeetings} completed total
-          </p>
-        </CardContent>
-      </Card>
-
-      {/* Additional Stats Row */}
-      <Card className="md:col-span-2">
-        <CardHeader>
-          <CardTitle className="text-sm font-medium flex items-center gap-2">
-            <Users className="h-4 w-4" />
-            Community Engagement
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium">Total Attendees</p>
-              <p className="text-xs text-muted-foreground">
-                Across all meetings
-              </p>
-            </div>
-            <Badge variant="secondary" className="ml-2">
-              {stats.totalAttendees} participants
-            </Badge>
-          </div>
-        </CardContent>
-      </Card>
     </div>
   );
 }

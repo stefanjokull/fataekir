@@ -181,7 +181,6 @@ Preferred communication style: Simple, everyday language.
   - Overall average rating across all books with visual rating display
   - Most active reader with meeting attendance count
   - Highest rated book with rating and title
-  - Recent activity summary with latest meeting date
-  - Community engagement metrics showing total participation
 - **Statistics Backend**: Created robust getDashboardStats endpoint with optimized queries for performance
 - **Visual Enhancement**: Clean card-based layout with icons, colors, and badges for better user experience
+- **Refined Display**: Removed less relevant statistics (pages, dates, participation) to focus on core book club metrics
