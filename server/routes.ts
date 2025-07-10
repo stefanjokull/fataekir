@@ -254,8 +254,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ message: "Admin access required" });
       }
 
+      console.log("Creating meeting with data:", req.body);
       const meetingData = insertMeetingSchema.parse(req.body);
+      console.log("Parsed meeting data:", meetingData);
+      
       const meeting = await storage.createMeeting(meetingData);
+      console.log("Created meeting:", meeting);
+      
       res.status(201).json(meeting);
     } catch (error) {
       console.error("Error creating meeting:", error);

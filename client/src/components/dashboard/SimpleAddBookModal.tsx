@@ -60,28 +60,45 @@ export default function SimpleAddBookModal({ isOpen, onClose }: SimpleAddBookMod
       const meetingDateTime = new Date(`${meetingDate}T${meetingTime}`);
 
       // Create book
-      const bookResponse = await apiRequest('POST', '/api/books', {
-        title: selectedBook.title,
-        author: selectedBook.author,
-        isbn: selectedBook.isbn || null,
-        googleBooksId: selectedBook.googleBooksId || null,
-        coverImageUrl: selectedBook.coverImageUrl || null,
-        description: selectedBook.description || null,
+      const bookResponse = await apiRequest('/api/books', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          title: selectedBook.title,
+          author: selectedBook.author,
+          isbn: selectedBook.isbn || null,
+          googleBooksId: selectedBook.googleBooksId || null,
+          coverImageUrl: selectedBook.coverImageUrl || null,
+          description: selectedBook.description || null,
+        }),
       });
 
-      // Create meeting
-      const meetingResponse = await apiRequest('POST', '/api/meetings', {
-        bookId: bookResponse.id,
-        meetingDate: meetingDateTime.toISOString(),
-        location: location || null,
-        status: meetingStatus,
+      console.log('Book created:', bookResponse);
+      
+      if (!bookResponse || !bookResponse.id) {
+        throw new Error('Book creation failed - no ID returned');
+      }
+
+      // Create meeting with the book ID
+      const meetingResponse = await apiRequest('/api/meetings', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          bookId: bookResponse.id,
+          meetingDate: meetingDateTime.toISOString(),
+          location: location || null,
+          status: meetingStatus,
+        }),
       });
       
-      console.log('Book created:', bookResponse);
       console.log('Meeting created:', meetingResponse);
       
-      if (!bookResponse.id) {
-        throw new Error('Book creation failed - no ID returned');
+      if (!meetingResponse || !meetingResponse.id) {
+        throw new Error('Meeting creation failed - no ID returned');
       }
 
       return bookResponse;

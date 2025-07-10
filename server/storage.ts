@@ -142,7 +142,9 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createMeeting(meeting: InsertMeeting): Promise<Meeting> {
+    console.log("DatabaseStorage.createMeeting called with:", meeting);
     const [newMeeting] = await db.insert(meetings).values(meeting).returning();
+    console.log("DatabaseStorage.createMeeting result:", newMeeting);
     return newMeeting;
   }
 
