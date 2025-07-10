@@ -82,8 +82,11 @@ export class DatabaseStorage implements IStorage {
   }
 
   async updateUser(id: string, userData: Partial<UpsertUser>): Promise<User | undefined> {
-    // Filter out timestamp fields to avoid conflicts
-    const { createdAt, updatedAt, ...cleanUserData } = userData as any;
+    // Filter out all timestamp and auto-generated fields
+    const { createdAt, updatedAt, id: userId, ...cleanUserData } = userData as any;
+    
+    console.log('Original userData:', userData);
+    console.log('Cleaned userData:', cleanUserData);
     
     const [user] = await db
       .update(users)
