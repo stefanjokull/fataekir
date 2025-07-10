@@ -353,16 +353,20 @@ export default function EditBookModal({ isOpen, onClose, book, meeting }: EditBo
                   />
                 </div>
                 
-                <div>
-                  <Label className="text-sm font-medium text-gray-700 mb-4 block">
-                    Attendance Overview ({users?.length || 0} users, {attendanceData.length} attendance records)
-                  </Label>
-                  <div className="space-y-2 max-h-64 overflow-y-auto border-2 border-blue-300 rounded-lg p-3 bg-gray-50">
+                <div className="border-t pt-6">
+                  <div className="flex items-center justify-between mb-4">
+                    <h3 className="text-lg font-semibold">Manage Attendees</h3>
+                    <div className="text-sm text-gray-600">
+                      {attendanceData.filter(att => att.attended).length} attended • {users?.length || 0} total users
+                    </div>
+                  </div>
+                  
+                  <div className="space-y-3 max-h-96 overflow-y-auto">
                     {console.log('Users:', users, 'UsersLoading:', usersLoading, 'UsersError:', usersError, 'Attendance:', attendanceData, 'isOpen:', isOpen)}
                     {usersLoading ? (
-                      <div className="text-center py-4 text-gray-500">Loading users...</div>
+                      <div className="text-center py-8 text-gray-500">Loading users...</div>
                     ) : usersError ? (
-                      <div className="text-center py-4 text-red-500">
+                      <div className="text-center py-8 text-red-500">
                         Error loading users: {usersError.message}
                         {isUnauthorizedError(usersError) && (
                           <Button 
@@ -375,52 +379,102 @@ export default function EditBookModal({ isOpen, onClose, book, meeting }: EditBo
                         )}
                       </div>
                     ) : !users ? (
-                      <div className="text-center py-4 text-gray-500">No users found (undefined)</div>
+                      <div className="text-center py-8 text-gray-500">No users found</div>
                     ) : users.length === 0 ? (
-                      <div className="text-center py-4 text-gray-500">No users found (empty array)</div>
+                      <div className="text-center py-8 text-gray-500">No users in system</div>
                     ) : (
                       users.map((user: any) => {
                         const userAttendance = attendanceData.find(att => att.userId === user.id);
                         const isAttended = userAttendance?.attended || false;
                         
                         return (
-                          <div key={user.id} className="flex items-center justify-between py-3 px-3 border-b border-gray-200 last:border-b-0 bg-white rounded-lg mb-2">
-                            <div className="flex items-center space-x-3">
-                              <Avatar className="w-8 h-8">
-                                <AvatarImage src={user.profileImageUrl || ''} />
-                                <AvatarFallback className="text-xs">
-                                  {user.firstName?.[0]}{user.lastName?.[0]}
-                                </AvatarFallback>
-                              </Avatar>
-                              <div>
-                                <p className="text-sm font-medium">{user.firstName} {user.lastName}</p>
-                                <p className="text-xs text-gray-500">{user.email}</p>
+                          <div key={user.id} className="border rounded-lg p-4 bg-white">
+                            <div className="flex items-center justify-between mb-3">
+                              <div className="flex items-center space-x-3">
+                                <Avatar className="w-10 h-10">
+                                  <AvatarImage src={user.profileImageUrl || ''} />
+                                  <AvatarFallback>
+                                    {user.firstName?.[0]}{user.lastName?.[0]}
+                                  </AvatarFallback>
+                                </Avatar>
+                                <div>
+                                  <p className="font-medium">{user.firstName} {user.lastName}</p>
+                                  <p className="text-sm text-gray-500">{user.email}</p>
+                                </div>
+                              </div>
+                              
+                              <div className="flex items-center space-x-2">
+                                <Checkbox
+                                  id={`attended-${user.id}`}
+                                  checked={isAttended}
+                                  onCheckedChange={(checked) => {
+                                    if (checked) {
+                                      if (!userAttendance) {
+                                        setAttendanceData([...attendanceData, {
+                                          userId: user.id,
+                                          attended: true,
+                                          attendanceType: 'physical',
+                                          rating: 0,
+                                          notes: ''
+                                        }]);
+                                      } else {
+                                        handleAttendanceChange(user.id, 'attended', true);
+                                      }
+                                    } else {
+                                      handleAttendanceChange(user.id, 'attended', false);
+                                    }
+                                  }}
+                                />
+                                <Label htmlFor={`attended-${user.id}`} className="text-sm font-medium">
+                                  Mark as Attended
+                                </Label>
                               </div>
                             </div>
                             
-                            <div className="flex items-center space-x-2">
-                              {isAttended ? (
-                                <div className="flex items-center space-x-2 text-green-600">
-                                  <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                                  <span className="text-xs font-medium">Attended</span>
-                                  {userAttendance?.attendanceType && (
-                                    <span className="text-xs bg-green-100 text-green-700 px-2 py-1 rounded">
-                                      {userAttendance.attendanceType}
-                                    </span>
-                                  )}
-                                  {userAttendance?.rating && (
-                                    <span className="text-xs bg-yellow-100 text-yellow-700 px-2 py-1 rounded">
-                                      ⭐ {userAttendance.rating}
-                                    </span>
-                                  )}
+                            {isAttended && (
+                              <div className="grid grid-cols-2 gap-4 mt-3 pt-3 border-t">
+                                <div>
+                                  <Label className="text-sm font-medium">Attendance Type</Label>
+                                  <Select
+                                    value={userAttendance?.attendanceType || 'physical'}
+                                    onValueChange={(value) => handleAttendanceChange(user.id, 'attendanceType', value)}
+                                  >
+                                    <SelectTrigger className="mt-1">
+                                      <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                      <SelectItem value="physical">Physical</SelectItem>
+                                      <SelectItem value="remote">Remote</SelectItem>
+                                    </SelectContent>
+                                  </Select>
                                 </div>
-                              ) : (
-                                <div className="flex items-center space-x-2 text-gray-400">
-                                  <div className="w-2 h-2 bg-gray-300 rounded-full"></div>
-                                  <span className="text-xs">Did not attend</span>
+                                
+                                <div>
+                                  <Label className="text-sm font-medium">Rating (1-5)</Label>
+                                  <Input
+                                    type="number"
+                                    min="1"
+                                    max="5"
+                                    step="0.1"
+                                    value={userAttendance?.rating || ''}
+                                    onChange={(e) => handleAttendanceChange(user.id, 'rating', parseFloat(e.target.value) || 0)}
+                                    className="mt-1"
+                                    placeholder="0.0"
+                                  />
                                 </div>
-                              )}
-                            </div>
+                                
+                                <div className="col-span-2">
+                                  <Label className="text-sm font-medium">Notes</Label>
+                                  <Textarea
+                                    value={userAttendance?.notes || ''}
+                                    onChange={(e) => handleAttendanceChange(user.id, 'notes', e.target.value)}
+                                    rows={2}
+                                    className="mt-1"
+                                    placeholder="Additional notes..."
+                                  />
+                                </div>
+                              </div>
+                            )}
                           </div>
                         );
                       })
@@ -428,9 +482,12 @@ export default function EditBookModal({ isOpen, onClose, book, meeting }: EditBo
                   </div>
                 </div>
                 
-                <div className="flex justify-end space-x-2">
+                <div className="flex justify-end space-x-2 pt-4 border-t">
                   <Button type="button" variant="outline" onClick={onClose}>
                     Cancel
+                  </Button>
+                  <Button onClick={handleSaveAttendance} disabled={saveAttendanceMutation.isPending}>
+                    {saveAttendanceMutation.isPending ? 'Saving...' : 'Save Attendance'}
                   </Button>
                   <Button onClick={handleSaveMeeting} disabled={updateMeetingMutation.isPending}>
                     {updateMeetingMutation.isPending ? 'Saving...' : 'Save Meeting'}
