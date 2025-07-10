@@ -133,6 +133,38 @@ export default function AdminPanel() {
     },
   });
 
+  const updatePagesMutation = useMutation({
+    mutationFn: async () => {
+      const response = await apiRequest('POST', '/api/books/update-pages');
+      return response;
+    },
+    onSuccess: (data) => {
+      toast({
+        title: "Success",
+        description: `Updated ${data.updatedCount} books with page counts!`,
+      });
+      queryClient.invalidateQueries({ queryKey: ['/api/stats/dashboard'] });
+    },
+    onError: (error) => {
+      if (isUnauthorizedError(error)) {
+        toast({
+          title: "Unauthorized",
+          description: "You are logged out. Logging in again...",
+          variant: "destructive",
+        });
+        setTimeout(() => {
+          window.location.href = "/api/login";
+        }, 500);
+        return;
+      }
+      toast({
+        title: "Error",
+        description: "Failed to update book pages. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
   const resetForm = () => {
     setNewUser({
       id: '',
@@ -266,13 +298,23 @@ export default function AdminPanel() {
             </h1>
             <p className="text-gray-600">Manage users and system settings</p>
           </div>
-          <Dialog open={isAddUserModalOpen} onOpenChange={setIsAddUserModalOpen}>
-            <DialogTrigger asChild>
-              <Button className="flex items-center gap-2">
-                <Plus className="w-4 h-4" />
-                Add User
-              </Button>
-            </DialogTrigger>
+          <div className="flex items-center gap-3">
+            <Button 
+              onClick={() => updatePagesMutation.mutate()} 
+              disabled={updatePagesMutation.isPending}
+              variant="outline"
+              className="flex items-center gap-2"
+            >
+              <BookOpen className="w-4 h-4" />
+              {updatePagesMutation.isPending ? "Updating..." : "Update Book Pages"}
+            </Button>
+            <Dialog open={isAddUserModalOpen} onOpenChange={setIsAddUserModalOpen}>
+              <DialogTrigger asChild>
+                <Button className="flex items-center gap-2">
+                  <Plus className="w-4 h-4" />
+                  Add User
+                </Button>
+              </DialogTrigger>
             <DialogContent>
               <DialogHeader>
                 <DialogTitle>Add New User</DialogTitle>

@@ -184,3 +184,11 @@ Preferred communication style: Simple, everyday language.
 - **Statistics Backend**: Created robust getDashboardStats endpoint with optimized queries for performance
 - **Visual Enhancement**: Clean card-based layout with icons, colors, and badges for better user experience
 - **Refined Display**: Removed less relevant statistics (pages, dates, participation) to focus on core book club metrics
+
+### January 2025 - Google Books API Page Count Integration
+- **Enhanced API Integration**: Extended GoogleBookInfo interface and extractBookInfo method to include pageCount data from Google Books API
+- **Automatic Page Fetching**: New books now automatically fetch and save page count information during creation process
+- **Retroactive Page Updates**: Added admin-only endpoint `/api/books/update-pages` to fetch page counts for existing books
+- **Dashboard Integration**: Added "Average Pages" statistic to dashboard showing average page count across all completed books
+- **Admin Panel Enhancement**: Added "Update Book Pages" button in admin panel to trigger page count updates for existing books
+- **Visual Display**: Clean purple-colored display of average pages with proper formatting and "N/A" handling for missing data

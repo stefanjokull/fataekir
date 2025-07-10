@@ -255,6 +255,54 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Update book pages for existing books
+  app.post('/api/books/update-pages', isAuthenticated, requireAdmin, async (req: any, res) => {
+    try {
+      const books = await storage.getAllBooks();
+      let updatedCount = 0;
+      let errorCount = 0;
+      
+      console.log(`Starting to update page counts for ${books.length} books`);
+      
+      for (const book of books) {
+        try {
+          // Skip if book already has page count or no Google Books ID
+          if (book.pages || !book.googleBooksId) {
+            console.log(`Skipping book "${book.title}" - ${book.pages ? 'already has pages' : 'no Google Books ID'}`);
+            continue;
+          }
+          
+          console.log(`Fetching page count for "${book.title}" (ID: ${book.googleBooksId})`);
+          const bookInfo = await googleBooksService.getBookById(book.googleBooksId);
+          
+          if (bookInfo && bookInfo.pageCount) {
+            await storage.updateBook(book.id, { pages: bookInfo.pageCount });
+            console.log(`Updated "${book.title}" with ${bookInfo.pageCount} pages`);
+            updatedCount++;
+          } else {
+            console.log(`No page count found for "${book.title}"`);
+          }
+          
+          // Add a small delay to be respectful to the API
+          await new Promise(resolve => setTimeout(resolve, 100));
+        } catch (error) {
+          console.error(`Error updating pages for "${book.title}":`, error);
+          errorCount++;
+        }
+      }
+      
+      console.log(`Page count update complete: ${updatedCount} books updated, ${errorCount} errors`);
+      res.json({ 
+        message: `Updated ${updatedCount} books with page counts`, 
+        updatedCount,
+        errorCount 
+      });
+    } catch (error) {
+      console.error("Error updating book pages:", error);
+      res.status(500).json({ message: "Failed to update book pages" });
+    }
+  });
+
   app.post('/api/meetings', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
