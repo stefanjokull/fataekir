@@ -37,33 +37,7 @@ export default function NextBookSection() {
   }
 
   if (!upcomingData || !upcomingData.meeting) {
-    return (
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-8">
-        <div className="text-center py-8">
-          <BookOpen className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-          <h2 className="text-lg font-semibold text-gray-900 mb-2">No Upcoming Meeting</h2>
-          <p className="text-gray-600 mb-4">Schedule your next book club meeting to get started.</p>
-          {user?.role === 'admin' ? (
-            <Button 
-              onClick={() => {
-                console.log('Button clicked! Setting isAddBookOpen to true');
-                setIsAddBookOpen(true);
-                console.log('State should now be true');
-              }}
-              className="bg-primary hover:bg-primary/90"
-              type="button"
-            >
-              <Plus className="w-4 h-4 mr-2" />
-              Add Book & Schedule Meeting
-            </Button>
-          ) : (
-            <div className="text-sm text-gray-500">
-              Admin access required to add books
-            </div>
-          )}
-        </div>
-      </div>
-    );
+    return null;
   }
 
   const { meeting, book } = upcomingData;
@@ -129,10 +103,7 @@ export default function NextBookSection() {
         book={book}
       />
 
-      <SimpleAddBookModal 
-        isOpen={isAddBookOpen}
-        onClose={() => setIsAddBookOpen(false)}
-      />
+
       
 
       
