@@ -12,7 +12,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { isUnauthorizedError } from "@/lib/authUtils";
-import { X, Calendar, MapPin } from "lucide-react";
+import { X, Calendar, MapPin, Trash2 } from "lucide-react";
 
 interface EditBookModalProps {
   isOpen: boolean;
@@ -197,9 +197,49 @@ export default function EditBookModal({ isOpen, onClose, book, meeting }: EditBo
     },
   });
 
+  const deleteBookMutation = useMutation({
+    mutationFn: async () => {
+      await apiRequest('DELETE', `/api/books/${book.id}`);
+    },
+    onSuccess: () => {
+      toast({
+        title: "Success",
+        description: "Book and meeting deleted successfully!",
+      });
+      queryClient.invalidateQueries({ queryKey: ['/api/books'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/meetings/completed'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/meetings/upcoming'] });
+      onClose();
+    },
+    onError: (error) => {
+      if (isUnauthorizedError(error)) {
+        toast({
+          title: "Unauthorized",
+          description: "You are logged out. Logging in again...",
+          variant: "destructive",
+        });
+        setTimeout(() => {
+          window.location.href = "/api/login";
+        }, 500);
+        return;
+      }
+      toast({
+        title: "Error",
+        description: "Failed to delete book. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     updateBookMutation.mutate(formData);
+  };
+
+  const handleDelete = () => {
+    if (confirm(`Are you sure you want to delete "${book.title}"? This action cannot be undone and will also delete the associated meeting and attendance data.`)) {
+      deleteBookMutation.mutate();
+    }
   };
 
   const handleSaveAttendance = () => {
@@ -290,13 +330,25 @@ export default function EditBookModal({ isOpen, onClose, book, meeting }: EditBo
                   placeholder="Optional"
                 />
               </div>
-              <div className="flex justify-end space-x-2">
-                <Button type="button" variant="outline" onClick={onClose}>
-                  Cancel
+              <div className="flex justify-between">
+                <Button 
+                  type="button" 
+                  variant="destructive" 
+                  onClick={handleDelete}
+                  disabled={deleteBookMutation.isPending}
+                  className="flex items-center space-x-2"
+                >
+                  <Trash2 className="w-4 h-4" />
+                  <span>{deleteBookMutation.isPending ? 'Deleting...' : 'Delete Event'}</span>
                 </Button>
-                <Button type="submit" disabled={updateBookMutation.isPending}>
-                  {updateBookMutation.isPending ? 'Updating...' : 'Update Book'}
-                </Button>
+                <div className="flex space-x-2">
+                  <Button type="button" variant="outline" onClick={onClose}>
+                    Cancel
+                  </Button>
+                  <Button type="submit" disabled={updateBookMutation.isPending}>
+                    {updateBookMutation.isPending ? 'Updating...' : 'Update Book'}
+                  </Button>
+                </div>
               </div>
             </form>
           </TabsContent>

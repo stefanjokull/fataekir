@@ -8,6 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { apiRequest } from "@/lib/queryClient";
 import { Search, X, Plus } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 interface SimpleAddBookModalProps {
   isOpen: boolean;
@@ -22,6 +23,7 @@ export default function SimpleAddBookModal({ isOpen, onClose }: SimpleAddBookMod
   const [meetingDate, setMeetingDate] = useState("");
   const [meetingTime, setMeetingTime] = useState("");
   const [location, setLocation] = useState("");
+  const [meetingStatus, setMeetingStatus] = useState("upcoming");
   const [isSearching, setIsSearching] = useState(false);
   
   const { toast } = useToast();
@@ -72,7 +74,7 @@ export default function SimpleAddBookModal({ isOpen, onClose }: SimpleAddBookMod
         bookId: bookResponse.id,
         meetingDate: meetingDateTime.toISOString(),
         location: location || null,
-        status: 'upcoming',
+        status: meetingStatus,
       });
       
       console.log('Book created:', bookResponse);
@@ -107,6 +109,7 @@ export default function SimpleAddBookModal({ isOpen, onClose }: SimpleAddBookMod
     setMeetingDate("");
     setMeetingTime("");
     setLocation("");
+    setMeetingStatus("upcoming");
   };
 
   useEffect(() => {
@@ -241,14 +244,29 @@ export default function SimpleAddBookModal({ isOpen, onClose }: SimpleAddBookMod
                 </div>
               </div>
 
-              <div>
-                <Label htmlFor="location">Location (optional)</Label>
-                <Input
-                  id="location"
-                  placeholder="Where will the meeting take place?"
-                  value={location}
-                  onChange={(e) => setLocation(e.target.value)}
-                />
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="location">Location (optional)</Label>
+                  <Input
+                    id="location"
+                    placeholder="Where will the meeting take place?"
+                    value={location}
+                    onChange={(e) => setLocation(e.target.value)}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="status">Meeting Status</Label>
+                  <Select value={meetingStatus} onValueChange={setMeetingStatus}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select status" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="upcoming">Upcoming</SelectItem>
+                      <SelectItem value="completed">Completed</SelectItem>
+                      <SelectItem value="cancelled">Cancelled</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
               </div>
             </div>
           )}
