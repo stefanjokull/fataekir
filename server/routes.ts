@@ -345,6 +345,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get meeting attendance details (all users with attendance status)
+  app.get('/api/meetings/:meetingId/attendance-details', isAuthenticated, async (req, res) => {
+    try {
+      const meetingId = parseInt(req.params.meetingId);
+      const attendanceDetails = await storage.getMeetingAttendanceDetails(meetingId);
+      res.json(attendanceDetails);
+    } catch (error) {
+      console.error("Error fetching meeting attendance details:", error);
+      res.status(500).json({ message: "Failed to fetch meeting attendance details" });
+    }
+  });
+
   app.post('/api/attendance/bulk', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;

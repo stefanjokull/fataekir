@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
 import { Calendar, Clock, MapPin, Star, Users, BookOpen, UserCheck, MonitorSpeaker } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
 
 interface MeetingDetailsModalProps {
   isOpen: boolean;
@@ -15,6 +16,16 @@ export default function MeetingDetailsModal({ isOpen, onClose, meetingData }: Me
   if (!meetingData) return null;
 
   const { meeting, book, avgRating, attendeeCount, attendees } = meetingData;
+
+  // Fetch detailed attendance data including non-attendees
+  const { data: allAttendanceData, isLoading: isLoadingAttendance } = useQuery({
+    queryKey: [`/api/meetings/${meeting.id}/attendance-details`],
+    enabled: isOpen && !!meeting.id,
+  });
+
+  // Separate attendees and non-attendees from the detailed data
+  const detailedAttendees = allAttendanceData?.filter((person: any) => person.attended) || [];
+  const nonAttendees = allAttendanceData?.filter((person: any) => !person.attended) || [];
 
   const renderStars = (rating: number) => {
     const stars = [];
@@ -137,47 +148,93 @@ export default function MeetingDetailsModal({ isOpen, onClose, meetingData }: Me
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                {attendees && attendees.length > 0 ? (
-                  attendees.map((attendee: any, index: number) => (
-                    <div key={index} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                      <div className="flex items-center space-x-3">
-                        <Avatar className="w-10 h-10">
-                          <AvatarImage src={attendee.profileImageUrl || ''} alt={attendee.firstName} />
-                          <AvatarFallback>
-                            {attendee.firstName?.[0]}{attendee.lastName?.[0]}
-                          </AvatarFallback>
-                        </Avatar>
-                        <div>
-                          <div className="font-medium text-gray-900">
-                            {attendee.firstName} {attendee.lastName}
-                          </div>
-                          <div className="flex items-center space-x-2 mt-1">
-                            {attendee.attendanceType === 'physical' ? (
-                              <div className="flex items-center space-x-1 text-green-600">
-                                <UserCheck className="w-3 h-3" />
-                                <span className="text-xs">Physical</span>
-                              </div>
-                            ) : (
-                              <div className="flex items-center space-x-1 text-blue-600">
-                                <MonitorSpeaker className="w-3 h-3" />
-                                <span className="text-xs">Remote</span>
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                      <div className="flex items-center space-x-2">
-                        <div className="flex">
-                          {renderStars(parseFloat(attendee.rating) || 0)}
-                        </div>
-                        <span className="text-sm font-medium text-gray-900 min-w-[2rem]">
-                          {attendee.rating ? `${parseFloat(attendee.rating).toFixed(1)}/5` : 'No rating'}
-                        </span>
-                      </div>
-                    </div>
-                  ))
+                {isLoadingAttendance ? (
+                  <p className="text-gray-500 text-center py-4">Loading attendance data...</p>
                 ) : (
-                  <p className="text-gray-500 text-center py-4">No attendance data available</p>
+                  <>
+                    {/* Present Attendees */}
+                    {detailedAttendees && detailedAttendees.length > 0 && (
+                      detailedAttendees.map((attendee: any, index: number) => (
+                        <div key={`attendee-${index}`} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                          <div className="flex items-center space-x-3">
+                            <Avatar className="w-10 h-10">
+                              <AvatarImage src={attendee.profileImageUrl || ''} alt={attendee.firstName} />
+                              <AvatarFallback>
+                                {attendee.firstName?.[0]}{attendee.lastName?.[0]}
+                              </AvatarFallback>
+                            </Avatar>
+                            <div>
+                              <div className="font-medium text-gray-900">
+                                {attendee.firstName} {attendee.lastName}
+                              </div>
+                              <div className="flex items-center space-x-2 mt-1">
+                                {attendee.attendanceType === 'physical' ? (
+                                  <div className="flex items-center space-x-1 text-green-600">
+                                    <UserCheck className="w-3 h-3" />
+                                    <span className="text-xs">Physical</span>
+                                  </div>
+                                ) : (
+                                  <div className="flex items-center space-x-1 text-blue-600">
+                                    <MonitorSpeaker className="w-3 h-3" />
+                                    <span className="text-xs">Remote</span>
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                          <div className="flex items-center space-x-2">
+                            <div className="flex">
+                              {renderStars(parseFloat(attendee.rating) || 0)}
+                            </div>
+                            <span className="text-sm font-medium text-gray-900 min-w-[2rem]">
+                              {attendee.rating ? `${parseFloat(attendee.rating).toFixed(1)}/5` : 'No rating'}
+                            </span>
+                          </div>
+                        </div>
+                      ))
+                    )}
+
+                    {/* Non-Attendees (Grayed Out) */}
+                    {nonAttendees && nonAttendees.length > 0 && (
+                      <>
+                        {detailedAttendees && detailedAttendees.length > 0 && (
+                          <Separator className="my-4" />
+                        )}
+                        <div className="text-sm font-medium text-gray-500 mb-2">Did Not Attend</div>
+                        {nonAttendees.map((nonAttendee: any, index: number) => (
+                          <div key={`non-attendee-${index}`} className="flex items-center justify-between p-3 bg-gray-100 rounded-lg opacity-60">
+                            <div className="flex items-center space-x-3">
+                              <Avatar className="w-10 h-10 grayscale">
+                                <AvatarImage src={nonAttendee.profileImageUrl || ''} alt={nonAttendee.firstName} />
+                                <AvatarFallback className="bg-gray-300 text-gray-600">
+                                  {nonAttendee.firstName?.[0]}{nonAttendee.lastName?.[0]}
+                                </AvatarFallback>
+                              </Avatar>
+                              <div>
+                                <div className="font-medium text-gray-500">
+                                  {nonAttendee.firstName} {nonAttendee.lastName}
+                                </div>
+                                <div className="flex items-center space-x-2 mt-1">
+                                  <div className="flex items-center space-x-1 text-gray-400">
+                                    <span className="text-xs">Did not attend</span>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                            <div className="flex items-center space-x-2">
+                              <span className="text-sm font-medium text-gray-400 min-w-[2rem]">
+                                No rating
+                              </span>
+                            </div>
+                          </div>
+                        ))}
+                      </>
+                    )}
+
+                    {(!detailedAttendees || detailedAttendees.length === 0) && (!nonAttendees || nonAttendees.length === 0) && (
+                      <p className="text-gray-500 text-center py-4">No attendance data available</p>
+                    )}
+                  </>
                 )}
               </div>
             </CardContent>

@@ -40,6 +40,7 @@ export interface IStorage {
   updateMeeting(id: number, meeting: Partial<InsertMeeting>): Promise<Meeting | undefined>;
   getUpcomingMeeting(): Promise<Meeting | undefined>;
   getCompletedMeetings(): Promise<any[]>;
+  getMeetingAttendanceDetails(meetingId: number): Promise<any[]>;
   
   // Attendance operations
   getAttendanceByMeeting(meetingId: number): Promise<Attendance[]>;
@@ -178,7 +179,7 @@ export class DatabaseStorage implements IStorage {
       .select({
         meeting: meetings,
         book: books,
-        avgRating: sql<number>`COALESCE(AVG(${attendance.rating}), 0)`,
+        avgRating: sql<number>`COALESCE(AVG(CASE WHEN ${attendance.attended} = true THEN ${attendance.rating} END), 0)`,
         attendeeCount: sql<number>`COUNT(CASE WHEN ${attendance.attended} = true THEN 1 END)`,
         attendees: sql<any[]>`ARRAY_AGG(
           CASE WHEN ${attendance.attended} = true 
@@ -200,6 +201,26 @@ export class DatabaseStorage implements IStorage {
       .where(eq(meetings.status, "completed"))
       .groupBy(meetings.id, books.id)
       .orderBy(desc(meetings.meetingDate));
+
+    return result;
+  }
+
+  // Get all users with their attendance status for a specific meeting
+  async getMeetingAttendanceDetails(meetingId: number): Promise<any[]> {
+    const result = await db
+      .select({
+        id: users.id,
+        firstName: users.firstName,
+        lastName: users.lastName,
+        profileImageUrl: users.profileImageUrl,
+        attended: sql<boolean>`COALESCE(${attendance.attended}, false)`,
+        rating: attendance.rating,
+        attendanceType: attendance.attendanceType,
+        notes: attendance.notes,
+      })
+      .from(users)
+      .leftJoin(attendance, sql`${attendance.userId} = ${users.id} AND ${attendance.meetingId} = ${meetingId}`)
+      .orderBy(sql`COALESCE(${attendance.attended}, false) DESC, ${users.firstName}`);
 
     return result;
   }
