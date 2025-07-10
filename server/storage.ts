@@ -85,9 +85,6 @@ export class DatabaseStorage implements IStorage {
     // Filter out all timestamp and auto-generated fields
     const { createdAt, updatedAt, id: userId, ...cleanUserData } = userData as any;
     
-    console.log('Original userData:', userData);
-    console.log('Cleaned userData:', cleanUserData);
-    
     const [user] = await db
       .update(users)
       .set(cleanUserData)
