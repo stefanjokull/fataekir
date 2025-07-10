@@ -115,6 +115,8 @@ export const insertMeetingSchema = createInsertSchema(meetings).omit({
   id: true,
   createdAt: true,
   updatedAt: true,
+}).extend({
+  meetingDate: z.string().transform((str) => new Date(str)),
 });
 
 export const insertAttendanceSchema = createInsertSchema(attendance).omit({
