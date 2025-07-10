@@ -28,6 +28,9 @@ export default function AddBookModal({ isOpen, onClose }: AddBookModalProps) {
   
   useEffect(() => {
     console.log('AddBookModal useEffect - isOpen changed to:', isOpen);
+    if (isOpen) {
+      console.log('Modal should be visible now');
+    }
   }, [isOpen]);
 
   // Search books from Google Books API

@@ -106,8 +106,9 @@ export default function EditBookModal({ isOpen, onClose, book, meeting }: EditBo
   useEffect(() => {
     if (isOpen) {
       console.log('Modal opened, triggering users fetch');
+      queryClient.refetchQueries({ queryKey: ['/api/users'] });
     }
-  }, [isOpen]);
+  }, [isOpen, queryClient]);
 
   const updateBookMutation = useMutation({
     mutationFn: async (bookData: any) => {
