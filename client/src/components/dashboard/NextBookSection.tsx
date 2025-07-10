@@ -140,16 +140,19 @@ export default function NextBookSection() {
         }}
       />
       
-      {/* Debug state display */}
-      <div style={{ position: 'fixed', top: '10px', right: '10px', background: 'yellow', padding: '5px', fontSize: '12px', zIndex: 9999 }}>
-        AddBookModal State: {isAddBookOpen ? 'OPEN' : 'CLOSED'}
-        <br />
-        <button onClick={() => setIsAddBookOpen(true)} style={{ marginTop: '5px', padding: '2px 5px', fontSize: '10px' }}>
+      {console.log('NextBookSection render: isAddBookOpen =', isAddBookOpen)}
+      
+      {/* Debug state display - Always visible */}
+      <div style={{ position: 'fixed', top: '10px', right: '10px', background: 'yellow', padding: '10px', fontSize: '14px', zIndex: 9999, border: '2px solid red' }}>
+        <strong>DEBUG:</strong><br />
+        AddBookModal State: {isAddBookOpen ? 'OPEN' : 'CLOSED'}<br />
+        <button onClick={() => {
+          console.log('TEST OPEN clicked - setting state to true');
+          setIsAddBookOpen(true);
+        }} style={{ marginTop: '5px', padding: '5px 10px', fontSize: '12px', background: 'green', color: 'white', border: 'none', cursor: 'pointer' }}>
           TEST OPEN
         </button>
       </div>
-      
-      {console.log('NextBookSection render: isAddBookOpen =', isAddBookOpen)}
     </>
   );
 }
