@@ -112,12 +112,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Query parameter 'q' is required" });
       }
 
+      console.log("Book search request for query:", query);
       const searchResults = await googleBooksService.searchBooks(query);
-      const books = searchResults.items?.map(item => ({
+      
+      if (!searchResults.items || searchResults.items.length === 0) {
+        console.log("No books found for query:", query);
+        return res.json([]);
+      }
+
+      const books = searchResults.items.map(item => ({
         googleBooksId: item.id,
         ...googleBooksService.extractBookInfo(item.volumeInfo)
-      })) || [];
+      }));
 
+      console.log("Returning", books.length, "books for query:", query);
       res.json(books);
     } catch (error) {
       console.error("Error searching books:", error);

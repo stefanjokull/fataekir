@@ -28,16 +28,24 @@ export class GoogleBooksService {
     this.apiKey = process.env.GOOGLE_BOOKS_API_KEY || process.env.GOOGLE_API_KEY || "";
   }
 
-  async searchBooks(query: string, maxResults: number = 5): Promise<GoogleBooksResponse> {
+  async searchBooks(query: string, maxResults: number = 10): Promise<GoogleBooksResponse> {
     const url = `${this.baseUrl}?q=${encodeURIComponent(query)}&maxResults=${maxResults}&key=${this.apiKey}`;
     
     try {
+      console.log("Searching Google Books with query:", query);
+      console.log("Google Books API URL:", url.replace(this.apiKey, 'HIDDEN_API_KEY'));
+      
       const response = await fetch(url);
       if (!response.ok) {
         throw new Error(`Google Books API error: ${response.status}`);
       }
       
       const data = await response.json();
+      console.log("Google Books API response:", { 
+        totalItems: data.totalItems, 
+        returnedItems: data.items?.length || 0 
+      });
+      
       return data;
     } catch (error) {
       console.error("Error fetching from Google Books API:", error);
