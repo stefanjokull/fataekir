@@ -3,6 +3,7 @@ export interface GoogleBookInfo {
   title: string;
   authors: string[];
   description: string;
+  pageCount?: number;
   imageLinks?: {
     thumbnail: string;
     smallThumbnail: string;
@@ -92,6 +93,7 @@ export class GoogleBooksService {
     isbn: string | null;
     coverImageUrl: string | null;
     description: string | null;
+    pages: number | null;
   } {
     // Force HTTPS for Google Books image URLs to avoid mixed content warnings
     const originalImageUrl = volumeInfo.imageLinks?.thumbnail || volumeInfo.imageLinks?.smallThumbnail || null;
@@ -105,6 +107,7 @@ export class GoogleBooksService {
             null,
       coverImageUrl: secureImageUrl,
       description: volumeInfo.description || null,
+      pages: volumeInfo.pageCount || null,
     };
   }
 }

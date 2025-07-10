@@ -85,7 +85,7 @@ export default function BookClubStats() {
   };
 
   return (
-    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4 mb-6">
+    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5 mb-6">
       {/* Total Books Read */}
       <Card>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -151,6 +151,21 @@ export default function BookClubStats() {
         </CardContent>
       </Card>
 
+      {/* Average Pages */}
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+          <CardTitle className="text-sm font-medium">Average Pages</CardTitle>
+          <BookOpen className="h-4 w-4 text-muted-foreground" />
+        </CardHeader>
+        <CardContent>
+          <div className="text-2xl font-bold text-purple-600">
+            {stats.avgPages > 0 ? stats.avgPages.toLocaleString() : "N/A"}
+          </div>
+          <p className="text-xs text-muted-foreground">
+            {stats.avgPages > 0 ? "Pages per book" : "No page data yet"}
+          </p>
+        </CardContent>
+      </Card>
 
     </div>
   );
