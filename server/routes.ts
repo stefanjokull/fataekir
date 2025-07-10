@@ -345,8 +345,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/attendance/bulk', isAuthenticated, requireAdmin, async (req: any, res) => {
+  app.post('/api/attendance/bulk', isAuthenticated, async (req: any, res) => {
     try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      if (user?.role !== 'admin') {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
       const { meetingId, attendanceList } = req.body;
       
       if (!meetingId || !attendanceList) {

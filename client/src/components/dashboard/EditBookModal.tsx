@@ -7,12 +7,11 @@ import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { isUnauthorizedError } from "@/lib/authUtils";
-import { X, UserPlus } from "lucide-react";
+import { X } from "lucide-react";
 
 interface EditBookModalProps {
   isOpen: boolean;
@@ -102,6 +101,32 @@ export default function EditBookModal({ isOpen, onClose, book, meeting }: EditBo
     },
   });
 
+  const saveAttendanceMutation = useMutation({
+    mutationFn: async (attendanceList: any[]) => {
+      if (meeting?.meeting?.id) {
+        await apiRequest('POST', `/api/attendance/bulk`, {
+          meetingId: meeting.meeting.id,
+          attendanceList
+        });
+      }
+    },
+    onSuccess: () => {
+      toast({
+        title: "Success",
+        description: "Attendance updated successfully!",
+      });
+      queryClient.invalidateQueries({ queryKey: ['/api/meetings/completed'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/attendance', meeting?.meeting?.id] });
+    },
+    onError: (error) => {
+      toast({
+        title: "Error",
+        description: "Failed to update attendance. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     updateBookMutation.mutate(formData);
@@ -138,32 +163,6 @@ export default function EditBookModal({ isOpen, onClose, book, meeting }: EditBo
       att.userId === userId ? { ...att, [field]: value } : att
     ));
   };
-
-  const saveAttendanceMutation = useMutation({
-    mutationFn: async (attendanceList: any[]) => {
-      if (meeting?.meeting?.id) {
-        await apiRequest('POST', `/api/attendance/bulk`, {
-          meetingId: meeting.meeting.id,
-          attendanceList
-        });
-      }
-    },
-    onSuccess: () => {
-      toast({
-        title: "Success",
-        description: "Attendance updated successfully!",
-      });
-      queryClient.invalidateQueries({ queryKey: ['/api/meetings/completed'] });
-      queryClient.invalidateQueries({ queryKey: ['/api/attendance', meeting?.meeting?.id] });
-    },
-    onError: (error) => {
-      toast({
-        title: "Error",
-        description: "Failed to update attendance. Please try again.",
-        variant: "destructive",
-      });
-    },
-  });
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
@@ -238,7 +237,7 @@ export default function EditBookModal({ isOpen, onClose, book, meeting }: EditBo
           </TabsContent>
           
           <TabsContent value="attendees" className="space-y-4">
-            {meeting && (
+            {meeting ? (
               <>
                 <div className="flex items-center justify-between">
                   <h3 className="text-lg font-semibold">Meeting Attendees</h3>
@@ -336,6 +335,11 @@ export default function EditBookModal({ isOpen, onClose, book, meeting }: EditBo
                   </Button>
                 </div>
               </>
+            ) : (
+              <div className="text-center py-8">
+                <p className="text-gray-500">This book doesn't have an associated meeting yet.</p>
+                <p className="text-sm text-gray-400 mt-2">You can only manage attendees for books that have scheduled meetings.</p>
+              </div>
             )}
           </TabsContent>
         </Tabs>
