@@ -146,9 +146,18 @@ export class DatabaseStorage implements IStorage {
   }
 
   async updateMeeting(id: number, meeting: Partial<InsertMeeting>): Promise<Meeting | undefined> {
+    // Convert meetingDate to Date object if it's a string
+    const processedMeeting = {
+      ...meeting,
+      updatedAt: new Date(),
+      ...(meeting.meetingDate && typeof meeting.meetingDate === 'string' ? {
+        meetingDate: new Date(meeting.meetingDate)
+      } : {})
+    };
+    
     const [updatedMeeting] = await db
       .update(meetings)
-      .set({ ...meeting, updatedAt: new Date() })
+      .set(processedMeeting)
       .where(eq(meetings.id, id))
       .returning();
     return updatedMeeting;

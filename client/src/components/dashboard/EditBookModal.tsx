@@ -249,7 +249,7 @@ export default function EditBookModal({ isOpen, onClose, book, meeting }: EditBo
   const handleSaveMeeting = () => {
     const meetingPayload = {
       ...meetingData,
-      meetingDate: new Date(meetingData.meetingDate).toISOString()
+      meetingDate: meetingData.meetingDate ? new Date(meetingData.meetingDate).toISOString() : null
     };
     updateMeetingMutation.mutate(meetingPayload);
   };
