@@ -50,6 +50,7 @@ export interface IStorage {
   
   // Statistics operations
   getDashboardStats(): Promise<any>;
+  getAdvancedStats(): Promise<any>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -410,6 +411,214 @@ export class DatabaseStorage implements IStorage {
         // Insert new attendance
         await db.insert(attendance).values(dataToInsert);
       }
+    }
+  }
+
+  async getAdvancedStats(): Promise<any> {
+    try {
+      // Get all data needed for advanced stats
+      const [
+        allUsers,
+        allMeetings,
+        allBooks,
+        allAttendance
+      ] = await Promise.all([
+        db.select().from(users),
+        db.select().from(meetings),
+        db.select().from(books),
+        db.select().from(attendance)
+      ]);
+
+      // Calculate member rating stats
+      const memberRatingStats = allUsers.map(user => {
+        const userAttendance = allAttendance.filter(a => a.userId === user.id && a.rating !== null);
+        const avgRating = userAttendance.length > 0 
+          ? userAttendance.reduce((sum, a) => sum + parseFloat(a.rating || '0'), 0) / userAttendance.length
+          : 0;
+        
+        return {
+          userId: user.id,
+          firstName: user.firstName,
+          lastName: user.lastName,
+          avgRating: parseFloat(avgRating.toFixed(1)),
+          totalRatings: userAttendance.length
+        };
+      }).filter(stat => stat.totalRatings > 0);
+
+      // Calculate rating deviations
+      const ratingDeviations = memberRatingStats.map(member => {
+        const userAttendance = allAttendance.filter(a => a.userId === member.userId && a.rating !== null);
+        const ratings = userAttendance.map(a => parseFloat(a.rating || '0'));
+        const avgRating = member.avgRating;
+        
+        const variance = ratings.reduce((sum, rating) => sum + Math.pow(rating - avgRating, 2), 0) / ratings.length;
+        const deviation = Math.sqrt(variance);
+        
+        return {
+          userId: member.userId,
+          firstName: member.firstName,
+          deviation: parseFloat(deviation.toFixed(1))
+        };
+      });
+
+      // Most active members
+      const mostActiveMembers = allUsers.map(user => {
+        const userAttendance = allAttendance.filter(a => a.userId === user.id);
+        return {
+          userId: user.id,
+          firstName: user.firstName,
+          lastName: user.lastName,
+          meetingCount: userAttendance.length
+        };
+      }).filter(member => member.meetingCount > 0)
+        .sort((a, b) => b.meetingCount - a.meetingCount);
+
+      // Book statistics
+      const bookStats = allBooks.map(book => {
+        const bookMeetings = allMeetings.filter(m => m.bookId === book.id);
+        const bookAttendance = allAttendance.filter(a => 
+          bookMeetings.some(m => m.id === a.meetingId) && a.rating !== null
+        );
+        
+        const avgRating = bookAttendance.length > 0 
+          ? bookAttendance.reduce((sum, a) => sum + parseFloat(a.rating || '0'), 0) / bookAttendance.length
+          : 0;
+        
+        const ratings = bookAttendance.map(a => parseFloat(a.rating || '0'));
+        const variance = ratings.length > 1 
+          ? ratings.reduce((sum, rating) => sum + Math.pow(rating - avgRating, 2), 0) / ratings.length
+          : 0;
+        const stdDev = Math.sqrt(variance);
+        
+        return {
+          id: book.id,
+          title: book.title,
+          author: book.author,
+          avgRating: parseFloat(avgRating.toFixed(1)),
+          ratingCount: bookAttendance.length,
+          ratingStdDev: parseFloat(stdDev.toFixed(2)),
+          pageCount: book.pages || 0
+        };
+      }).filter(stat => stat.ratingCount > 0);
+
+      // Highest and lowest rated books
+      const highestRatedBook = bookStats.length > 0 
+        ? bookStats.reduce((highest, book) => 
+            book.avgRating > highest.avgRating ? book : highest
+          )
+        : null;
+
+      const lowestRatedBook = bookStats.length > 0 
+        ? bookStats.reduce((lowest, book) => 
+            book.avgRating < lowest.avgRating ? book : lowest
+          )
+        : null;
+
+      // Most divisive book (highest standard deviation)
+      const mostDivisiveBook = bookStats.length > 0 
+        ? bookStats.reduce((mostDivisive, book) => 
+            book.ratingStdDev > mostDivisive.ratingStdDev ? book : mostDivisive
+          )
+        : null;
+
+      // Page statistics
+      const booksWithPages = bookStats.filter(book => book.pageCount > 0);
+      const pageStats = booksWithPages.length > 0 ? {
+        shortest: Math.min(...booksWithPages.map(book => book.pageCount)),
+        longest: Math.max(...booksWithPages.map(book => book.pageCount)),
+        average: booksWithPages.reduce((sum, book) => sum + book.pageCount, 0) / booksWithPages.length
+      } : null;
+
+      // Rating trends over time
+      const ratingTrends = allMeetings
+        .filter(meeting => meeting.meetingDate)
+        .map(meeting => {
+          const meetingAttendance = allAttendance.filter(a => 
+            a.meetingId === meeting.id && a.rating !== null
+          );
+          const avgRating = meetingAttendance.length > 0 
+            ? meetingAttendance.reduce((sum, a) => sum + parseFloat(a.rating || '0'), 0) / meetingAttendance.length
+            : 0;
+          
+          const date = new Date(meeting.meetingDate);
+          const monthYear = date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+          
+          return {
+            date: meeting.meetingDate,
+            monthYear,
+            avgRating: parseFloat(avgRating.toFixed(1)),
+            attendanceCount: meetingAttendance.length
+          };
+        })
+        .filter(trend => trend.avgRating > 0)
+        .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+
+      // Attendance vs enjoyment correlation
+      const attendanceVsEnjoyment = (() => {
+        const meetingData = allMeetings.map(meeting => {
+          const meetingAttendance = allAttendance.filter(a => a.meetingId === meeting.id);
+          const ratingsOnly = meetingAttendance.filter(a => a.rating !== null);
+          const avgRating = ratingsOnly.length > 0 
+            ? ratingsOnly.reduce((sum, a) => sum + parseFloat(a.rating || '0'), 0) / ratingsOnly.length
+            : 0;
+          
+          return {
+            attendanceCount: meetingAttendance.length,
+            avgRating,
+            hasRatings: ratingsOnly.length > 0
+          };
+        }).filter(data => data.hasRatings);
+
+        if (meetingData.length === 0) return null;
+
+        const highRatedMeetings = meetingData.filter(data => data.avgRating >= 4);
+        const lowRatedMeetings = meetingData.filter(data => data.avgRating < 3);
+
+        const highRatedAvgAttendance = highRatedMeetings.length > 0 
+          ? highRatedMeetings.reduce((sum, data) => sum + data.attendanceCount, 0) / highRatedMeetings.length
+          : 0;
+
+        const lowRatedAvgAttendance = lowRatedMeetings.length > 0 
+          ? lowRatedMeetings.reduce((sum, data) => sum + data.attendanceCount, 0) / lowRatedMeetings.length
+          : 0;
+
+        // Simple correlation calculation
+        const correlation = meetingData.length > 2 
+          ? (highRatedAvgAttendance - lowRatedAvgAttendance) / 10 // Normalized
+          : 0;
+
+        return {
+          correlation: parseFloat(correlation.toFixed(2)),
+          highRatedAvgAttendance,
+          lowRatedAvgAttendance
+        };
+      })();
+
+      return {
+        memberRatingStats,
+        ratingDeviations,
+        mostActiveMembers,
+        highestRatedBook,
+        lowestRatedBook,
+        mostDivisiveBook,
+        pageStats,
+        ratingTrends,
+        attendanceVsEnjoyment
+      };
+
+    } catch (error) {
+      console.error('Error getting advanced stats:', error);
+      return {
+        memberRatingStats: [],
+        ratingDeviations: [],
+        mostActiveMembers: [],
+        highestRatedBook: null,
+        lowestRatedBook: null,
+        mostDivisiveBook: null,
+        pageStats: null,
+        ratingTrends: [],
+        attendanceVsEnjoyment: null
+      };
     }
   }
 }

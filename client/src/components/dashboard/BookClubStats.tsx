@@ -1,6 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Link } from "wouter";
 import { 
   BookOpen, 
   Star, 
@@ -8,7 +10,8 @@ import {
   TrendingUp, 
   Calendar,
   Trophy,
-  Activity
+  Activity,
+  BarChart3
 } from "lucide-react";
 
 interface DashboardStats {

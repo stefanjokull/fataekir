@@ -200,3 +200,12 @@ Preferred communication style: Simple, everyday language.
 - **Meeting Summary Prominence**: "What We Discussed" section now appears prominently after book information when available
 - **Custom Logo Implementation**: Added compressed SVG house logo and "Bókaklúbburinn" branding across all pages (dashboard, landing, admin)
 - **Consistent Visual Identity**: Replaced generic "Book Club Manager" and "Riverside Reading Society" branding with Icelandic identity throughout application
+
+### January 2025 - Advanced Statistics & Analytics Dashboard
+- **Advanced Statistics Page**: Created comprehensive analytics dashboard accessible via "/stats" route with detailed member and book insights
+- **Individual Member Analytics**: Average rating patterns (easy/fair/tough raters), rating consistency metrics, and most active member tracking
+- **Book Performance Analytics**: Highest/lowest rated books, most divisive books (standard deviation), and comprehensive page count statistics
+- **Trend Analysis**: Rating trends over time, attendance vs enjoyment correlation analysis, and monthly performance tracking
+- **Visual Data Presentation**: Clean card-based layout with icons, badges, and color-coded metrics for easy interpretation
+- **Advanced Statistics API**: New `/api/stats/advanced` endpoint providing comprehensive analytics data for all statistical calculations
+- **Dashboard Integration**: "View Advanced Statistics" button prominently placed on main dashboard for easy access to detailed analytics

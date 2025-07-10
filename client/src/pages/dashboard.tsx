@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
-import { BookOpen, Bell, Settings, LogOut, Plus } from "lucide-react";
+import { BookOpen, Bell, Settings, LogOut, Plus, BarChart3 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -120,6 +120,16 @@ export default function Dashboard() {
 
         {/* Book Club Statistics */}
         <BookClubStats />
+
+        {/* Advanced Stats Link */}
+        <div className="mb-6 text-center">
+          <Link href="/stats">
+            <Button variant="outline" size="sm" className="text-sm">
+              <BarChart3 className="h-4 w-4 mr-2" />
+              View Advanced Statistics
+            </Button>
+          </Link>
+        </div>
 
         <BooksTable />
         
