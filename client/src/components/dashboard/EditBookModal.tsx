@@ -42,7 +42,7 @@ export default function EditBookModal({ isOpen, onClose, book, meeting }: EditBo
 
   const { data: users, isLoading: usersLoading, error: usersError } = useQuery({
     queryKey: ['/api/users'],
-    enabled: isOpen,
+    enabled: true,
     retry: false,
     staleTime: 0,
     refetchOnMount: true,

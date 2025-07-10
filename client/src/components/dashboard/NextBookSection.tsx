@@ -145,6 +145,8 @@ export default function NextBookSection() {
       <div style={{ position: 'fixed', top: '10px', right: '10px', background: 'yellow', padding: '5px', fontSize: '12px', zIndex: 9999 }}>
         AddBookModal State: {isAddBookOpen ? 'OPEN' : 'CLOSED'}
       </div>
+      
+      {console.log('NextBookSection render: isAddBookOpen =', isAddBookOpen)}
     </>
   );
 }
