@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { isUnauthorizedError } from "@/lib/authUtils";
@@ -143,9 +144,10 @@ export default function EditBookModal({ isOpen, onClose, book, meeting }: EditBo
   const saveAttendanceMutation = useMutation({
     mutationFn: async (attendanceList: any[]) => {
       if (meeting?.meeting?.id) {
+        const attendedUsers = attendanceList.filter(att => att.attended);
         await apiRequest('POST', `/api/attendance/bulk`, {
           meetingId: meeting.meeting.id,
-          attendanceList
+          attendanceList: attendedUsers
         });
       }
     },
@@ -189,24 +191,6 @@ export default function EditBookModal({ isOpen, onClose, book, meeting }: EditBo
 
   const handleMeetingChange = (field: string, value: string) => {
     setMeetingData(prev => ({ ...prev, [field]: value }));
-  };
-
-  const handleAddUser = (userId: string) => {
-    if (!selectedUsers.includes(userId)) {
-      setSelectedUsers([...selectedUsers, userId]);
-      setAttendanceData([...attendanceData, {
-        userId,
-        attended: true,
-        attendanceType: 'physical',
-        rating: 0,
-        notes: ''
-      }]);
-    }
-  };
-
-  const handleRemoveUser = (userId: string) => {
-    setSelectedUsers(selectedUsers.filter(id => id !== userId));
-    setAttendanceData(attendanceData.filter(att => att.userId !== userId));
   };
 
   const handleAttendanceChange = (userId: string, field: string, value: any) => {
@@ -362,86 +346,101 @@ export default function EditBookModal({ isOpen, onClose, book, meeting }: EditBo
               <>
                 <div className="flex items-center justify-between">
                   <h3 className="text-lg font-semibold">Meeting Attendees</h3>
-                  <Select onValueChange={handleAddUser}>
-                    <SelectTrigger className="w-48">
-                      <SelectValue placeholder="Add attendee" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {users?.filter((user: any) => !selectedUsers.includes(user.id)).map((user: any) => (
-                        <SelectItem key={user.id} value={user.id}>
-                          {user.firstName} {user.lastName}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
                 </div>
                 
-                <div className="space-y-4">
-                  {attendanceData.map((attendance) => {
-                    const user = users?.find((u: any) => u.id === attendance.userId);
+                <div className="space-y-4 max-h-96 overflow-y-auto">
+                  {users?.map((user: any) => {
+                    const userAttendance = attendanceData.find(att => att.userId === user.id);
+                    const isAttended = userAttendance?.attended || false;
+                    
                     return (
-                      <div key={attendance.userId} className="border rounded-lg p-4">
+                      <div key={user.id} className="border rounded-lg p-4">
                         <div className="flex items-center justify-between mb-3">
                           <div className="flex items-center space-x-3">
                             <Avatar>
-                              <AvatarImage src={user?.profileImageUrl || ''} />
+                              <AvatarImage src={user.profileImageUrl || ''} />
                               <AvatarFallback>
-                                {user?.firstName?.[0]}{user?.lastName?.[0]}
+                                {user.firstName?.[0]}{user.lastName?.[0]}
                               </AvatarFallback>
                             </Avatar>
                             <div>
-                              <p className="font-medium">{user?.firstName} {user?.lastName}</p>
-                              <p className="text-sm text-gray-500">{user?.email}</p>
+                              <p className="font-medium">{user.firstName} {user.lastName}</p>
+                              <p className="text-sm text-gray-500">{user.email}</p>
                             </div>
                           </div>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => handleRemoveUser(attendance.userId)}
-                          >
-                            <X className="w-4 h-4" />
-                          </Button>
-                        </div>
-                        
-                        <div className="grid grid-cols-2 gap-4">
-                          <div>
-                            <Label>Attendance Type</Label>
-                            <Select
-                              value={attendance.attendanceType}
-                              onValueChange={(value) => handleAttendanceChange(attendance.userId, 'attendanceType', value)}
-                            >
-                              <SelectTrigger>
-                                <SelectValue />
-                              </SelectTrigger>
-                              <SelectContent>
-                                <SelectItem value="physical">Physical</SelectItem>
-                                <SelectItem value="remote">Remote</SelectItem>
-                              </SelectContent>
-                            </Select>
-                          </div>
                           
-                          <div>
-                            <Label>Rating (1.0 - 5.0)</Label>
-                            <Input
-                              type="number"
-                              min="1"
-                              max="5"
-                              step="0.1"
-                              value={attendance.rating}
-                              onChange={(e) => handleAttendanceChange(attendance.userId, 'rating', parseFloat(e.target.value) || 0)}
+                          <div className="flex items-center space-x-2">
+                            <Checkbox
+                              id={`attended-${user.id}`}
+                              checked={isAttended}
+                              onCheckedChange={(checked) => {
+                                if (checked) {
+                                  if (!userAttendance) {
+                                    setAttendanceData([...attendanceData, {
+                                      userId: user.id,
+                                      attended: true,
+                                      attendanceType: 'physical',
+                                      rating: 0,
+                                      notes: ''
+                                    }]);
+                                  } else {
+                                    handleAttendanceChange(user.id, 'attended', true);
+                                  }
+                                } else {
+                                  handleAttendanceChange(user.id, 'attended', false);
+                                }
+                              }}
                             />
+                            <Label htmlFor={`attended-${user.id}`} className="text-sm">
+                              Attended
+                            </Label>
                           </div>
                         </div>
                         
-                        <div className="mt-3">
-                          <Label>Notes</Label>
-                          <Textarea
-                            value={attendance.notes}
-                            onChange={(e) => handleAttendanceChange(attendance.userId, 'notes', e.target.value)}
-                            rows={2}
-                            placeholder="Optional notes..."
-                          />
-                        </div>
+                        {isAttended && (
+                          <div className="space-y-3">
+                            <div className="flex items-center justify-between">
+                              <Label className="text-sm font-medium">Attendance Type</Label>
+                              <Select
+                                value={userAttendance?.attendanceType || 'physical'}
+                                onValueChange={(value) => handleAttendanceChange(user.id, 'attendanceType', value)}
+                              >
+                                <SelectTrigger className="w-32">
+                                  <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="physical">Physical</SelectItem>
+                                  <SelectItem value="remote">Remote</SelectItem>
+                                </SelectContent>
+                              </Select>
+                            </div>
+                            
+                            <div className="flex items-center justify-between">
+                              <Label className="text-sm font-medium">Rating (1-5)</Label>
+                              <Input
+                                type="number"
+                                min="1"
+                                max="5"
+                                step="0.1"
+                                value={userAttendance?.rating || ''}
+                                onChange={(e) => handleAttendanceChange(user.id, 'rating', parseFloat(e.target.value) || 0)}
+                                className="w-20"
+                                placeholder="0.0"
+                              />
+                            </div>
+                            
+                            <div>
+                              <Label className="text-sm font-medium mb-2 block">Notes</Label>
+                              <Textarea
+                                value={userAttendance?.notes || ''}
+                                onChange={(e) => handleAttendanceChange(user.id, 'notes', e.target.value)}
+                                placeholder="Add notes or memo..."
+                                className="text-sm"
+                                rows={2}
+                              />
+                            </div>
+                          </div>
+                        )}
                       </div>
                     );
                   })}
