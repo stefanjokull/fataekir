@@ -187,7 +187,8 @@ export class DatabaseStorage implements IStorage {
             'firstName', ${users.firstName},
             'lastName', ${users.lastName},
             'profileImageUrl', ${users.profileImageUrl},
-            'rating', ${attendance.rating}
+            'rating', ${attendance.rating},
+            'attendanceType', ${attendance.attendanceType}
           )
           END
         ) FILTER (WHERE ${attendance.attended} = true)`,
