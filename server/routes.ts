@@ -3,7 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 import { googleBooksService } from "./services/googleBooks";
-import { insertBookSchema, insertMeetingSchema, insertAttendanceSchema } from "@shared/schema";
+import { insertBookSchema, insertMeetingSchema, insertAttendanceSchema, upsertUserSchema } from "@shared/schema";
 import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -34,11 +34,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/users', isAuthenticated, requireAdmin, async (req: any, res) => {
     try {
-      const userData = req.body;
+      const userData = upsertUserSchema.parse(req.body);
       const user = await storage.createUser(userData);
       res.json(user);
     } catch (error) {
       console.error("Error creating user:", error);
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid user data", errors: error.errors });
+      }
       res.status(500).json({ message: "Failed to create user" });
     }
   });
@@ -46,7 +49,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.put('/api/users/:id', isAuthenticated, requireAdmin, async (req: any, res) => {
     try {
       const { id } = req.params;
-      const userData = req.body;
+      const userData = upsertUserSchema.parse(req.body);
       const user = await storage.updateUser(id, userData);
       if (!user) {
         return res.status(404).json({ message: "User not found" });
@@ -54,6 +57,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(user);
     } catch (error) {
       console.error("Error updating user:", error);
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid user data", errors: error.errors });
+      }
       res.status(500).json({ message: "Failed to update user" });
     }
   });

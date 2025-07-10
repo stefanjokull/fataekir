@@ -82,9 +82,12 @@ export class DatabaseStorage implements IStorage {
   }
 
   async updateUser(id: string, userData: Partial<UpsertUser>): Promise<User | undefined> {
+    // Filter out timestamp fields to avoid conflicts
+    const { createdAt, updatedAt, ...cleanUserData } = userData as any;
+    
     const [user] = await db
       .update(users)
-      .set(userData)
+      .set(cleanUserData)
       .where(eq(users.id, id))
       .returning();
     return user;
