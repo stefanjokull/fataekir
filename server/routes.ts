@@ -24,12 +24,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // User management routes (admin only)
   const requireAdmin = async (req: any, res: any, next: any) => {
-    const userId = req.user.claims.sub;
-    const user = await storage.getUser(userId);
-    if (user?.role !== 'admin') {
-      return res.status(403).json({ message: "Admin access required" });
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      if (user?.role !== 'admin') {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+      next();
+    } catch (error) {
+      console.error("Error checking admin status:", error);
+      res.status(500).json({ message: "Failed to verify admin status" });
     }
-    next();
   };
 
   app.post('/api/users', isAuthenticated, requireAdmin, async (req: any, res) => {
@@ -138,6 +143,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Invalid book data", errors: error.errors });
       }
       res.status(500).json({ message: "Failed to create book" });
+    }
+  });
+
+  app.put('/api/books/:id', isAuthenticated, requireAdmin, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const bookData = insertBookSchema.parse(req.body);
+      const book = await storage.updateBook(parseInt(id), bookData);
+      if (!book) {
+        return res.status(404).json({ message: "Book not found" });
+      }
+      res.json(book);
+    } catch (error) {
+      console.error("Error updating book:", error);
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid book data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to update book" });
+    }
+  });
+
+  app.delete('/api/books/:id', isAuthenticated, requireAdmin, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const success = await storage.deleteBook(parseInt(id));
+      if (!success) {
+        return res.status(404).json({ message: "Book not found" });
+      }
+      res.json({ message: "Book deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting book:", error);
+      res.status(500).json({ message: "Failed to delete book" });
     }
   });
 

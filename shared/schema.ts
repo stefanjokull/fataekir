@@ -71,7 +71,10 @@ export const attendance = pgTable("attendance", {
   rating: decimal("rating", { precision: 3, scale: 1 }), // 1.0-5.0 stars with 1 decimal place
   notes: text("notes"),
   createdAt: timestamp("created_at").defaultNow(),
-});
+}, (table) => ({
+  // Add unique constraint for meetingId and userId combination
+  attendanceUnique: index("attendance_meeting_user_idx").on(table.meetingId, table.userId),
+}));
 
 // Relations
 export const usersRelations = relations(users, ({ many }) => ({

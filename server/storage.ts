@@ -31,6 +31,7 @@ export interface IStorage {
   getBookById(id: number): Promise<Book | undefined>;
   createBook(book: InsertBook): Promise<Book>;
   updateBook(id: number, book: Partial<InsertBook>): Promise<Book | undefined>;
+  deleteBook(id: number): Promise<boolean>;
   
   // Meeting operations
   getAllMeetings(): Promise<Meeting[]>;
@@ -122,6 +123,11 @@ export class DatabaseStorage implements IStorage {
       .where(eq(books.id, id))
       .returning();
     return updatedBook;
+  }
+
+  async deleteBook(id: number): Promise<boolean> {
+    const result = await db.delete(books).where(eq(books.id, id));
+    return (result.rowCount ?? 0) > 0;
   }
 
   // Meeting operations
@@ -224,18 +230,34 @@ export class DatabaseStorage implements IStorage {
         ...attendanceData,
         rating: attendanceData.rating ? attendanceData.rating.toString() : null,
       };
-      await db
-        .insert(attendance)
-        .values(dataToInsert)
-        .onConflictDoUpdate({
-          target: [attendance.meetingId, attendance.userId],
-          set: {
+      
+      // Check if attendance already exists
+      const existingAttendance = await db
+        .select()
+        .from(attendance)
+        .where(
+          and(
+            eq(attendance.meetingId, attendanceData.meetingId!),
+            eq(attendance.userId, attendanceData.userId!)
+          )
+        )
+        .limit(1);
+
+      if (existingAttendance.length > 0) {
+        // Update existing attendance
+        await db
+          .update(attendance)
+          .set({
             attended: attendanceData.attended,
             attendanceType: attendanceData.attendanceType,
             rating: attendanceData.rating ? attendanceData.rating.toString() : null,
             notes: attendanceData.notes,
-          },
-        });
+          })
+          .where(eq(attendance.id, existingAttendance[0].id));
+      } else {
+        // Insert new attendance
+        await db.insert(attendance).values(dataToInsert);
+      }
     }
   }
 }

@@ -1,15 +1,19 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
+import { isUnauthorizedError } from "@/lib/authUtils";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { Eye, Edit, Plus, ArrowUpDown, Star } from "lucide-react";
+import { Eye, Edit, Plus, ArrowUpDown, Star, Trash2, BookOpen } from "lucide-react";
 import AddBookModal from "./AddBookModal";
 import MeetingDetailsModal from "./MeetingDetailsModal";
 import EditMeetingModal from "./EditMeetingModal";
+import EditBookModal from "./EditBookModal";
 
 export default function BooksTable() {
   const [sortBy, setSortBy] = useState("date");
@@ -17,6 +21,10 @@ export default function BooksTable() {
   const [selectedMeeting, setSelectedMeeting] = useState<any>(null);
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
+  const [selectedBook, setSelectedBook] = useState<any>(null);
+  const [isEditBookOpen, setIsEditBookOpen] = useState(false);
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
 
   const { data: completedMeetings, isLoading } = useQuery({
     queryKey: ['/api/meetings/completed'],
@@ -30,6 +38,49 @@ export default function BooksTable() {
   const handleEditMeeting = (meeting: any) => {
     setSelectedMeeting(meeting);
     setIsEditOpen(true);
+  };
+
+  const handleEditBook = (book: any) => {
+    setSelectedBook(book);
+    setIsEditBookOpen(true);
+  };
+
+  const deleteBookMutation = useMutation({
+    mutationFn: async (bookId: number) => {
+      await apiRequest('DELETE', `/api/books/${bookId}`);
+    },
+    onSuccess: () => {
+      toast({
+        title: "Success",
+        description: "Book deleted successfully!",
+      });
+      queryClient.invalidateQueries({ queryKey: ['/api/books'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/meetings/completed'] });
+    },
+    onError: (error) => {
+      if (isUnauthorizedError(error)) {
+        toast({
+          title: "Unauthorized",
+          description: "You are logged out. Logging in again...",
+          variant: "destructive",
+        });
+        setTimeout(() => {
+          window.location.href = "/api/login";
+        }, 500);
+        return;
+      }
+      toast({
+        title: "Error",
+        description: "Failed to delete book. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleDeleteBook = (book: any) => {
+    if (confirm(`Are you sure you want to delete "${book.title}"? This action cannot be undone.`)) {
+      deleteBookMutation.mutate(book.id);
+    }
   };
 
   const renderStars = (rating: number) => {
@@ -221,6 +272,7 @@ export default function BooksTable() {
                             variant="ghost" 
                             size="sm"
                             onClick={() => handleViewDetails(meeting)}
+                            title="View Details"
                           >
                             <Eye className="w-4 h-4" />
                           </Button>
@@ -228,8 +280,26 @@ export default function BooksTable() {
                             variant="ghost" 
                             size="sm"
                             onClick={() => handleEditMeeting(meeting)}
+                            title="Edit Meeting"
                           >
                             <Edit className="w-4 h-4" />
+                          </Button>
+                          <Button 
+                            variant="ghost" 
+                            size="sm"
+                            onClick={() => handleEditBook(meeting.book)}
+                            title="Edit Book"
+                          >
+                            <BookOpen className="w-4 h-4" />
+                          </Button>
+                          <Button 
+                            variant="ghost" 
+                            size="sm"
+                            onClick={() => handleDeleteBook(meeting.book)}
+                            title="Delete Book"
+                            className="text-red-600 hover:text-red-800"
+                          >
+                            <Trash2 className="w-4 h-4" />
                           </Button>
                         </div>
                       </TableCell>
@@ -257,6 +327,12 @@ export default function BooksTable() {
         isOpen={isEditOpen}
         onClose={() => setIsEditOpen(false)}
         meetingData={selectedMeeting}
+      />
+
+      <EditBookModal
+        isOpen={isEditBookOpen}
+        onClose={() => setIsEditBookOpen(false)}
+        book={selectedBook}
       />
     </>
   );
