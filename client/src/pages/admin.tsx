@@ -150,9 +150,9 @@ export default function AdminPanel() {
       const img = new Image();
       
       img.onload = () => {
-        // Set max dimensions
-        const maxWidth = 200;
-        const maxHeight = 200;
+        // Set smaller max dimensions to reduce file size
+        const maxWidth = 150;
+        const maxHeight = 150;
         
         let { width, height } = img;
         
@@ -172,7 +172,8 @@ export default function AdminPanel() {
         canvas.height = height;
         
         ctx?.drawImage(img, 0, 0, width, height);
-        resolve(canvas.toDataURL('image/jpeg', 0.8));
+        // Lower quality for smaller file size
+        resolve(canvas.toDataURL('image/jpeg', 0.6));
       };
       
       img.src = URL.createObjectURL(file);
