@@ -43,6 +43,18 @@ export default function EditBookModal({ isOpen, onClose, book, meeting }: EditBo
   const { data: users, isLoading: usersLoading, error: usersError } = useQuery({
     queryKey: ['/api/users'],
     enabled: isOpen,
+    retry: false,
+    queryFn: async () => {
+      console.log('Fetching users...');
+      const response = await fetch('/api/users');
+      console.log('Users response status:', response.status);
+      if (!response.ok) {
+        throw new Error(`${response.status}: ${response.statusText}`);
+      }
+      const data = await response.json();
+      console.log('Users data:', data);
+      return data;
+    },
   });
 
   const { data: existingAttendance } = useQuery({
@@ -334,7 +346,18 @@ export default function EditBookModal({ isOpen, onClose, book, meeting }: EditBo
                     {usersLoading ? (
                       <div className="text-center py-4 text-gray-500">Loading users...</div>
                     ) : usersError ? (
-                      <div className="text-center py-4 text-red-500">Error loading users: {usersError.message}</div>
+                      <div className="text-center py-4 text-red-500">
+                        Error loading users: {usersError.message}
+                        {isUnauthorizedError(usersError) && (
+                          <Button 
+                            onClick={() => window.location.href = '/api/login'}
+                            className="mt-2 block mx-auto"
+                            size="sm"
+                          >
+                            Login Again
+                          </Button>
+                        )}
+                      </div>
                     ) : !users || users.length === 0 ? (
                       <div className="text-center py-4 text-gray-500">No users found</div>
                     ) : (

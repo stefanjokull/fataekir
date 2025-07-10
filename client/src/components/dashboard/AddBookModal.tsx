@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -25,6 +25,10 @@ export default function AddBookModal({ isOpen, onClose }: AddBookModalProps) {
   const queryClient = useQueryClient();
 
   console.log('AddBookModal rendered, isOpen:', isOpen);
+  
+  useEffect(() => {
+    console.log('AddBookModal useEffect - isOpen changed to:', isOpen);
+  }, [isOpen]);
 
   // Search books from Google Books API
   const { data: searchResults, isLoading: isSearching } = useQuery({

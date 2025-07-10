@@ -44,8 +44,9 @@ export default function NextBookSection() {
           {user?.role === 'admin' && (
             <Button 
               onClick={() => {
-                console.log('Add book button clicked, opening modal');
+                console.log('Add book button clicked, current state:', isAddBookOpen);
                 setIsAddBookOpen(true);
+                console.log('Set isAddBookOpen to true');
               }}
               className="bg-primary hover:bg-primary/90"
             >
@@ -123,7 +124,10 @@ export default function NextBookSection() {
 
       <AddBookModal 
         isOpen={isAddBookOpen}
-        onClose={() => setIsAddBookOpen(false)}
+        onClose={() => {
+          console.log('Closing AddBookModal');
+          setIsAddBookOpen(false);
+        }}
       />
     </>
   );
