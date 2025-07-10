@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { BookOpen, Users, Calendar, Star } from "lucide-react";
+import logoSvg from "@/assets/logo.svg";
 
 export default function Landing() {
   return (
@@ -9,11 +10,10 @@ export default function Landing() {
       <header className="bg-white shadow-sm border-b border-gray-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
-            <div className="flex items-center space-x-4">
-              <BookOpen className="h-8 w-8 text-primary" />
+            <div className="flex items-center space-x-3">
+              <img src={logoSvg} alt="Logo" className="h-10 w-10" />
               <div>
-                <h1 className="text-xl font-semibold text-gray-900">Book Club Manager</h1>
-                <p className="text-sm text-gray-500">Organize your reading community</p>
+                <h1 className="text-xl font-semibold text-gray-900">Bókaklúbburinn</h1>
               </div>
             </div>
             

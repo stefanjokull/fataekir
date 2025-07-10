@@ -10,6 +10,7 @@ import BooksTable from "@/components/dashboard/BooksTable";
 import SimpleAddBookModal from "@/components/dashboard/SimpleAddBookModal";
 import BookClubStats from "@/components/dashboard/BookClubStats";
 import { Link } from "wouter";
+import logoSvg from "@/assets/logo.svg";
 
 export default function Dashboard() {
   const [isAddBookOpen, setIsAddBookOpen] = useState(false);
@@ -49,11 +50,10 @@ export default function Dashboard() {
       <header className="bg-white shadow-sm border-b border-gray-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
-            <div className="flex items-center space-x-4">
-              <BookOpen className="h-8 w-8 text-primary" />
+            <div className="flex items-center space-x-3">
+              <img src={logoSvg} alt="Logo" className="h-10 w-10" />
               <div>
-                <h1 className="text-xl font-semibold text-gray-900">Book Club Manager</h1>
-                <p className="text-sm text-gray-500">Riverside Reading Society</p>
+                <h1 className="text-xl font-semibold text-gray-900">Bókaklúbburinn</h1>
               </div>
             </div>
             
