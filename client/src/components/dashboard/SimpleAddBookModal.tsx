@@ -79,6 +79,10 @@ export default function SimpleAddBookModal({ isOpen, onClose }: SimpleAddBookMod
       
       console.log('Book created:', bookResponse);
       console.log('Meeting created:', meetingResponse);
+      
+      if (!bookResponse.id) {
+        throw new Error('Book creation failed - no ID returned');
+      }
 
       return bookResponse;
     },
