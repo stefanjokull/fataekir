@@ -2,12 +2,16 @@ import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Calendar, Clock, MapPin, Plus } from "lucide-react";
+import { Calendar, Clock, MapPin, Plus, BookOpen } from "lucide-react";
 import { useState } from "react";
+import { useAuth } from "@/hooks/useAuth";
 import AddDetailsModal from "./AddDetailsModal";
+import AddBookModal from "./AddBookModal";
 
 export default function NextBookSection() {
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isAddBookOpen, setIsAddBookOpen] = useState(false);
+  const { user } = useAuth();
 
   const { data: upcomingData, isLoading } = useQuery({
     queryKey: ['/api/meetings/upcoming'],
@@ -34,8 +38,18 @@ export default function NextBookSection() {
     return (
       <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-8">
         <div className="text-center py-8">
+          <BookOpen className="w-16 h-16 text-gray-400 mx-auto mb-4" />
           <h2 className="text-lg font-semibold text-gray-900 mb-2">No Upcoming Meeting</h2>
-          <p className="text-gray-600">Schedule your next book club meeting to get started.</p>
+          <p className="text-gray-600 mb-4">Schedule your next book club meeting to get started.</p>
+          {user?.role === 'admin' && (
+            <Button 
+              onClick={() => setIsAddBookOpen(true)}
+              className="bg-primary hover:bg-primary/90"
+            >
+              <Plus className="w-4 h-4 mr-2" />
+              Add Book & Schedule Meeting
+            </Button>
+          )}
         </div>
       </div>
     );
@@ -102,6 +116,11 @@ export default function NextBookSection() {
         onClose={() => setIsModalOpen(false)}
         meeting={meeting}
         book={book}
+      />
+
+      <AddBookModal 
+        isOpen={isAddBookOpen}
+        onClose={() => setIsAddBookOpen(false)}
       />
     </>
   );

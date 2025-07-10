@@ -333,6 +333,44 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // New attendance route for book editing
+  app.get('/api/attendance/:meetingId', isAuthenticated, async (req, res) => {
+    try {
+      const meetingId = parseInt(req.params.meetingId);
+      const attendance = await storage.getAttendanceByMeeting(meetingId);
+      res.json(attendance);
+    } catch (error) {
+      console.error("Error fetching attendance:", error);
+      res.status(500).json({ message: "Failed to fetch attendance" });
+    }
+  });
+
+  app.post('/api/attendance/bulk', isAuthenticated, requireAdmin, async (req: any, res) => {
+    try {
+      const { meetingId, attendanceList } = req.body;
+      
+      if (!meetingId || !attendanceList) {
+        return res.status(400).json({ message: "Meeting ID and attendance list are required" });
+      }
+
+      await storage.bulkUpsertAttendance(
+        attendanceList.map((attendance: any) => ({
+          meetingId,
+          userId: attendance.userId,
+          attended: attendance.attended,
+          attendanceType: attendance.attendanceType,
+          rating: attendance.rating,
+          notes: attendance.notes
+        }))
+      );
+
+      res.json({ message: "Attendance updated successfully" });
+    } catch (error) {
+      console.error("Error updating attendance:", error);
+      res.status(500).json({ message: "Failed to update attendance" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

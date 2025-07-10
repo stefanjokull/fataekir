@@ -40,8 +40,9 @@ export default function BooksTable() {
     setIsEditOpen(true);
   };
 
-  const handleEditBook = (book: any) => {
+  const handleEditBook = (book: any, meeting?: any) => {
     setSelectedBook(book);
+    setSelectedMeeting(meeting);
     setIsEditBookOpen(true);
   };
 
@@ -287,8 +288,8 @@ export default function BooksTable() {
                           <Button 
                             variant="ghost" 
                             size="sm"
-                            onClick={() => handleEditBook(meeting.book)}
-                            title="Edit Book"
+                            onClick={() => handleEditBook(meeting.book, meeting)}
+                            title="Edit Book & Attendees"
                           >
                             <BookOpen className="w-4 h-4" />
                           </Button>
@@ -333,6 +334,7 @@ export default function BooksTable() {
         isOpen={isEditBookOpen}
         onClose={() => setIsEditBookOpen(false)}
         book={selectedBook}
+        meeting={selectedMeeting}
       />
     </>
   );
