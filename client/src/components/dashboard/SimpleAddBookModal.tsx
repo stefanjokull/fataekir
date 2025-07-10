@@ -34,7 +34,7 @@ export default function SimpleAddBookModal({ isOpen, onClose }: SimpleAddBookMod
     try {
       const response = await fetch(`/api/books/search?q=${encodeURIComponent(searchQuery)}`);
       const data = await response.json();
-      setSearchResults(data.items || []);
+      setSearchResults(data || []);
     } catch (error) {
       console.error("Error searching books:", error);
       toast({
@@ -157,24 +157,24 @@ export default function SimpleAddBookModal({ isOpen, onClose }: SimpleAddBookMod
                     <div 
                       key={index}
                       className="border rounded-lg p-3 cursor-pointer hover:bg-gray-50"
-                      onClick={() => setSelectedBook(book.volumeInfo)}
+                      onClick={() => setSelectedBook(book)}
                     >
                       <div className="flex gap-3">
-                        {book.volumeInfo.imageLinks?.thumbnail && (
+                        {book.coverImageUrl && (
                           <img 
-                            src={book.volumeInfo.imageLinks.thumbnail.replace('http://', 'https://')}
-                            alt={book.volumeInfo.title}
+                            src={book.coverImageUrl}
+                            alt={book.title}
                             className="w-12 h-16 object-cover rounded"
                           />
                         )}
                         <div>
-                          <h4 className="font-medium">{book.volumeInfo.title}</h4>
+                          <h4 className="font-medium">{book.title}</h4>
                           <p className="text-sm text-gray-600">
-                            by {book.volumeInfo.authors?.join(", ") || "Unknown Author"}
+                            by {book.author}
                           </p>
-                          {book.volumeInfo.description && (
+                          {book.description && (
                             <p className="text-xs text-gray-500 mt-1 line-clamp-2">
-                              {book.volumeInfo.description.slice(0, 150)}...
+                              {book.description.slice(0, 150)}...
                             </p>
                           )}
                         </div>
@@ -200,9 +200,9 @@ export default function SimpleAddBookModal({ isOpen, onClose }: SimpleAddBookMod
                 </Button>
               </div>
               <div className="flex gap-3">
-                {selectedBook.imageLinks?.thumbnail && (
+                {selectedBook.coverImageUrl && (
                   <img 
-                    src={selectedBook.imageLinks.thumbnail.replace('http://', 'https://')}
+                    src={selectedBook.coverImageUrl}
                     alt={selectedBook.title}
                     className="w-16 h-20 object-cover rounded"
                   />
@@ -210,7 +210,7 @@ export default function SimpleAddBookModal({ isOpen, onClose }: SimpleAddBookMod
                 <div>
                   <h4 className="font-medium">{selectedBook.title}</h4>
                   <p className="text-sm text-gray-600">
-                    by {selectedBook.authors?.join(", ") || "Unknown Author"}
+                    by {selectedBook.author}
                   </p>
                 </div>
               </div>
