@@ -15,7 +15,7 @@ interface SimpleAddBookModalProps {
 }
 
 export default function SimpleAddBookModal({ isOpen, onClose }: SimpleAddBookModalProps) {
-  console.log('SimpleAddBookModal rendering with isOpen:', isOpen);
+  console.log('SimpleAddBookModal rendering with isOpen:', isOpen, 'Date:', new Date().getTime());
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState<any[]>([]);
   const [selectedBook, setSelectedBook] = useState<any>(null);

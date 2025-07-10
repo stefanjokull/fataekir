@@ -1,16 +1,17 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
-import { BookOpen, Bell, Settings, LogOut } from "lucide-react";
+import { BookOpen, Bell, Settings, LogOut, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import NextBookSection from "@/components/dashboard/NextBookSection";
 import BooksTable from "@/components/dashboard/BooksTable";
+import SimpleAddBookModal from "@/components/dashboard/SimpleAddBookModal";
 import { Link } from "wouter";
 
 export default function Dashboard() {
-
+  const [isAddBookOpen, setIsAddBookOpen] = useState(false);
   const { toast } = useToast();
   const { user, isAuthenticated, isLoading } = useAuth();
 
@@ -97,11 +98,32 @@ export default function Dashboard() {
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-
-      <NextBookSection />
-      
+        <NextBookSection />
+        
+        {/* Add Book Section */}
+        {user?.role === 'admin' && (
+          <div className="mb-6">
+            <Button 
+              onClick={() => {
+                console.log('Dashboard button clicked! Setting isAddBookOpen to true');
+                setIsAddBookOpen(true);
+                console.log('State should now be true');
+              }}
+              className="bg-primary hover:bg-primary/90"
+            >
+              <Plus className="w-4 h-4 mr-2" />
+              Add Book & Schedule Meeting
+            </Button>
+          </div>
+        )}
 
         <BooksTable />
+        
+        {/* Add Book Modal */}
+        <SimpleAddBookModal 
+          isOpen={isAddBookOpen}
+          onClose={() => setIsAddBookOpen(false)}
+        />
       </main>
     </div>
   );
