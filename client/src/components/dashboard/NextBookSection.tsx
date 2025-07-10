@@ -45,8 +45,10 @@ export default function NextBookSection() {
             <Button 
               onClick={() => {
                 console.log('Add book button clicked, current state:', isAddBookOpen);
-                setIsAddBookOpen(true);
-                console.log('Set isAddBookOpen to true');
+                setIsAddBookOpen(prev => {
+                  console.log('Previous state:', prev, 'Setting to true');
+                  return true;
+                });
               }}
               className="bg-primary hover:bg-primary/90"
             >
