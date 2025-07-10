@@ -10,6 +10,7 @@ import BooksTable from "@/components/dashboard/BooksTable";
 import { Link } from "wouter";
 
 export default function Dashboard() {
+  console.log('Dashboard component rendering...');
   const { toast } = useToast();
   const { user, isAuthenticated, isLoading } = useAuth();
 
@@ -96,7 +97,21 @@ export default function Dashboard() {
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <NextBookSection />
+        {console.log('About to render NextBookSection')}
+      <NextBookSection />
+      
+      {/* Test Modal - Direct implementation */}
+      <div style={{ position: 'fixed', top: '50px', right: '10px', background: 'red', padding: '20px', fontSize: '16px', zIndex: 9999, color: 'white' }}>
+        <strong>EMERGENCY DEBUG</strong><br />
+        <button onClick={() => {
+          console.log('Emergency button clicked');
+          // Try direct modal opening
+          const modal = document.querySelector('[data-radix-dialog-content]');
+          console.log('Found modal:', modal);
+        }} style={{ padding: '10px', background: 'white', color: 'black', border: 'none', cursor: 'pointer', marginTop: '10px' }}>
+          EMERGENCY TEST
+        </button>
+      </div>
         <BooksTable />
       </main>
     </div>
