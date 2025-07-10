@@ -1,0 +1,16 @@
+AddBookModal rendered, isOpen: false
+AddBookModal.tsx:30 AddBookModal useEffect - isOpen changed to: false
+1516a8b8-bd7c-4092-ad2f-114862e30b05-00-34owdquqvu9bm.picard.replit.dev/:1 Mixed Content: The page at 'https://1516a8b8-bd7c-4092-ad2f-114862e30b05-00-34owdquqvu9bm.picard.replit.dev/' was loaded over HTTPS, but requested an insecure element 'http://books.google.com/books/content?id=Z9G1DwAAQBAJ&printsec=frontcover&img=1&zoom=1&edge=curl&source=gbs_api'. This request was automatically upgraded to HTTPS, For more information see https://blog.chromium.org/2019/10/no-more-mixed-messages-about-https.htmlUnderstand this warning
+1516a8b8-bd7c-4092-ad2f-114862e30b05-00-34owdquqvu9bm.picard.replit.dev/:1 Mixed Content: The page at 'https://1516a8b8-bd7c-4092-ad2f-114862e30b05-00-34owdquqvu9bm.picard.replit.dev/' was loaded over HTTPS, but requested an insecure element 'http://books.google.com/books/content?id=Wbzz-pVXeh4C&printsec=frontcover&img=1&zoom=1&edge=curl&source=gbs_api'. This request was automatically upgraded to HTTPS, For more information see https://blog.chromium.org/2019/10/no-more-mixed-messages-about-https.htmlUnderstand this warning
+1516a8b8-bd7c-4092-ad2f-114862e30b05-00-34owdquqvu9bm.picard.replit.dev/:1 Mixed Content: The page at 'https://1516a8b8-bd7c-4092-ad2f-114862e30b05-00-34owdquqvu9bm.picard.replit.dev/' was loaded over HTTPS, but requested an insecure element 'http://books.google.com/books/content?id=NJoSxGjf3i4C&printsec=frontcover&img=1&zoom=1&edge=curl&source=gbs_api'. This request was automatically upgraded to HTTPS, For more information see https://blog.chromium.org/2019/10/no-more-mixed-messages-about-https.htmlUnderstand this warning
+1516a8b8-bd7c-4092-ad2f-114862e30b05-00-34owdquqvu9bm.picard.replit.dev/:1 Mixed Content: The page at 'https://1516a8b8-bd7c-4092-ad2f-114862e30b05-00-34owdquqvu9bm.picard.replit.dev/' was loaded over HTTPS, but requested an insecure element 'http://books.google.com/books/content?id=oMl0EAAAQBAJ&printsec=frontcover&img=1&zoom=1&edge=curl&source=gbs_api'. This request was automatically upgraded to HTTPS, For more information see https://blog.chromium.org/2019/10/no-more-mixed-messages-about-https.htmlUnderstand this warning
+AddBookModal.tsx:27 AddBookModal rendered, isOpen: false
+EditBookModal.tsx:356 Users: undefined UsersLoading: false UsersError: null Attendance: Array(0)
+@radix-ui_react-dialog.js?v=1e7abf2c:339 Warning: Missing `Description` or `aria-describedby={undefined}` for {DialogContent}.
+(anonymous) @ @radix-ui_react-dialog.js?v=1e7abf2c:339Understand this warning
+EditBookModal.tsx:356 Users: undefined UsersLoading: false UsersError: null Attendance: Array(0)
+AddBookModal.tsx:27 AddBookModal rendered, isOpen: false
+EditBookModal.tsx:356 Users: undefined UsersLoading: false UsersError: null Attendance: Array(0)
+AddBookModal.tsx:27 AddBookModal rendered, isOpen: false
+EditBookModal.tsx:356 Users: undefined UsersLoading: false UsersError: null Attendance: []
+@radix-ui_react-dialog.js?v=1e7abf2c:339 Warning: Missing `Description` or `aria-describedby={undefined}` for {DialogContent}.

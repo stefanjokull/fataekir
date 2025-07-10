@@ -44,10 +44,15 @@ export default function EditBookModal({ isOpen, onClose, book, meeting }: EditBo
     queryKey: ['/api/users'],
     enabled: isOpen,
     retry: false,
+    staleTime: 0,
+    refetchOnMount: true,
     queryFn: async () => {
       console.log('Fetching users...');
       const response = await fetch('/api/users', {
-        credentials: 'include'
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+        },
       });
       console.log('Users response status:', response.status);
       if (!response.ok) {
@@ -353,7 +358,7 @@ export default function EditBookModal({ isOpen, onClose, book, meeting }: EditBo
                     Attendance Overview ({users?.length || 0} users, {attendanceData.length} attendance records)
                   </Label>
                   <div className="space-y-2 max-h-64 overflow-y-auto border-2 border-blue-300 rounded-lg p-3 bg-gray-50">
-                    {console.log('Users:', users, 'UsersLoading:', usersLoading, 'UsersError:', usersError, 'Attendance:', attendanceData)}
+                    {console.log('Users:', users, 'UsersLoading:', usersLoading, 'UsersError:', usersError, 'Attendance:', attendanceData, 'isOpen:', isOpen)}
                     {usersLoading ? (
                       <div className="text-center py-4 text-gray-500">Loading users...</div>
                     ) : usersError ? (
@@ -369,8 +374,10 @@ export default function EditBookModal({ isOpen, onClose, book, meeting }: EditBo
                           </Button>
                         )}
                       </div>
-                    ) : !users || users.length === 0 ? (
-                      <div className="text-center py-4 text-gray-500">No users found</div>
+                    ) : !users ? (
+                      <div className="text-center py-4 text-gray-500">No users found (undefined)</div>
+                    ) : users.length === 0 ? (
+                      <div className="text-center py-4 text-gray-500">No users found (empty array)</div>
                     ) : (
                       users.map((user: any) => {
                         const userAttendance = attendanceData.find(att => att.userId === user.id);

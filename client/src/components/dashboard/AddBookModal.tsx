@@ -158,8 +158,6 @@ export default function AddBookModal({ isOpen, onClose }: AddBookModalProps) {
     }
   };
 
-  if (!isOpen) return null;
-
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-2xl">
