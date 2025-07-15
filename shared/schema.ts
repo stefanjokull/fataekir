@@ -48,6 +48,7 @@ export const books = pgTable("books", {
   coverImageUrl: varchar("cover_image_url"),
   description: text("description"),
   pages: integer("pages"),
+  categories: text("categories").array(),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });

@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { Trash2, Edit, Plus, Users, Settings, Shield, Upload, Camera, ArrowLeft, BookOpen } from "lucide-react";
+import { Trash2, Edit, Plus, Users, Settings, Shield, Upload, Camera, ArrowLeft, BookOpen, Target } from "lucide-react";
 import { Link } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
@@ -165,6 +165,39 @@ export default function AdminPanel() {
     },
   });
 
+  const updateCategoriesMutation = useMutation({
+    mutationFn: async () => {
+      const response = await apiRequest('POST', '/api/books/update-categories');
+      return response;
+    },
+    onSuccess: (data) => {
+      toast({
+        title: "Success",
+        description: `Updated ${data.updatedCount} books with categories!`,
+      });
+      queryClient.invalidateQueries({ queryKey: ['/api/stats/dashboard'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/stats/advanced'] });
+    },
+    onError: (error) => {
+      if (isUnauthorizedError(error)) {
+        toast({
+          title: "Unauthorized",
+          description: "You are logged out. Logging in again...",
+          variant: "destructive",
+        });
+        setTimeout(() => {
+          window.location.href = "/api/login";
+        }, 500);
+        return;
+      }
+      toast({
+        title: "Error",
+        description: "Failed to update book categories. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
   const resetForm = () => {
     setNewUser({
       id: '',
@@ -307,6 +340,15 @@ export default function AdminPanel() {
             >
               <BookOpen className="w-4 h-4" />
               {updatePagesMutation.isPending ? "Updating..." : "Update Book Pages"}
+            </Button>
+            <Button 
+              onClick={() => updateCategoriesMutation.mutate()} 
+              disabled={updateCategoriesMutation.isPending}
+              variant="outline"
+              className="flex items-center gap-2"
+            >
+              <Target className="w-4 h-4" />
+              {updateCategoriesMutation.isPending ? "Updating..." : "Update Categories"}
             </Button>
             <Dialog open={isAddUserModalOpen} onOpenChange={setIsAddUserModalOpen}>
               <DialogTrigger asChild>

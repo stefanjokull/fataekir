@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
-import { ArrowLeft, TrendingUp, TrendingDown, Users, BookOpen, Calendar, Star, Award, Target, BarChart3 } from "lucide-react";
+import { ArrowLeft, TrendingUp, TrendingDown, Users, BookOpen, Calendar, Star, Award, Target, BarChart3, Tag } from "lucide-react";
 import logoImg from "@assets/ChatGPT Image Jul 10, 2025, 11_23_06 PM_1752189806199.png";
 
 export default function StatsPage() {
@@ -172,6 +172,79 @@ export default function StatsPage() {
                       <span className="text-sm text-gray-600">±{member.deviation.toFixed(1)}</span>
                     </div>
                   )) || <p className="text-gray-500">No deviation data available</p>}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+
+        {/* Genre/Category Stats */}
+        <div className="mb-8">
+          <h2 className="text-2xl font-bold text-gray-900 mb-6 flex items-center">
+            <Tag className="h-6 w-6 mr-2 text-purple-600" />
+            Genre & Category Analysis
+          </h2>
+          
+          <div className="grid md:grid-cols-2 gap-6">
+            {/* Most Popular Genres */}
+            <Card>
+              <CardHeader className="pb-3">
+                <CardTitle className="text-lg flex items-center">
+                  <TrendingUp className="h-5 w-5 mr-2 text-purple-600" />
+                  Most Popular Genres
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-3">
+                  {stats?.mostPopularGenres && stats.mostPopularGenres.length > 0 ? (
+                    stats.mostPopularGenres.map((genre, index) => (
+                      <div key={index} className="flex justify-between items-center">
+                        <span className="text-sm font-medium">{genre.category}</span>
+                        <div className="flex items-center space-x-2">
+                          <Badge variant="secondary" className="text-xs">
+                            {genre.bookCount} book{genre.bookCount !== 1 ? 's' : ''}
+                          </Badge>
+                          <span className="text-sm text-gray-600">
+                            {genre.avgRating.toFixed(1)}⭐
+                          </span>
+                        </div>
+                      </div>
+                    ))
+                  ) : (
+                    <p className="text-gray-500">No genre data available yet</p>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Highest Rated Genres */}
+            <Card>
+              <CardHeader className="pb-3">
+                <CardTitle className="text-lg flex items-center">
+                  <Award className="h-5 w-5 mr-2 text-yellow-600" />
+                  Highest Rated Genres
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-3">
+                  {stats?.highestRatedGenres && stats.highestRatedGenres.length > 0 ? (
+                    stats.highestRatedGenres.map((genre, index) => (
+                      <div key={index} className="flex justify-between items-center">
+                        <span className="text-sm font-medium">{genre.category}</span>
+                        <div className="flex items-center space-x-2">
+                          <div className="flex items-center space-x-1">
+                            {renderStarRating(genre.avgRating)}
+                            <span className="text-sm text-gray-600 ml-1">({genre.avgRating.toFixed(1)})</span>
+                          </div>
+                          <Badge variant="outline" className="text-xs">
+                            {genre.bookCount} book{genre.bookCount !== 1 ? 's' : ''}
+                          </Badge>
+                        </div>
+                      </div>
+                    ))
+                  ) : (
+                    <p className="text-gray-500">No genre rating data available yet</p>
+                  )}
                 </div>
               </CardContent>
             </Card>

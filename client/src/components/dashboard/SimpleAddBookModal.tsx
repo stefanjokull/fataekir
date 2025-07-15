@@ -67,6 +67,8 @@ export default function SimpleAddBookModal({ isOpen, onClose }: SimpleAddBookMod
         googleBooksId: selectedBook.googleBooksId || null,
         coverImageUrl: selectedBook.coverImageUrl || null,
         description: selectedBook.description || null,
+        pages: selectedBook.pages || null,
+        categories: selectedBook.categories || null,
       });
 
       const bookResponse = await bookRes.json();

@@ -594,6 +594,53 @@ export class DatabaseStorage implements IStorage {
         };
       })();
 
+      // Genre/Category statistics
+      const genreStats = (() => {
+        const categoryRatings = new Map<string, number[]>();
+        const categoryBooks = new Map<string, Set<string>>();
+        
+        bookStats.forEach(book => {
+          const bookData = allBooks.find(b => b.id === book.id);
+          if (bookData?.categories && bookData.categories.length > 0) {
+            bookData.categories.forEach(category => {
+              if (!categoryRatings.has(category)) {
+                categoryRatings.set(category, []);
+                categoryBooks.set(category, new Set());
+              }
+              if (book.avgRating > 0) {
+                categoryRatings.get(category)!.push(book.avgRating);
+                categoryBooks.get(category)!.add(book.title);
+              }
+            });
+          }
+        });
+
+        const genreAnalysis = Array.from(categoryRatings.entries())
+          .map(([category, ratings]) => ({
+            category,
+            avgRating: ratings.length > 0 
+              ? parseFloat((ratings.reduce((sum, r) => sum + r, 0) / ratings.length).toFixed(1))
+              : 0,
+            bookCount: categoryBooks.get(category)?.size || 0,
+            ratingCount: ratings.length
+          }))
+          .filter(genre => genre.bookCount > 0)
+          .sort((a, b) => b.avgRating - a.avgRating);
+
+        return genreAnalysis;
+      })();
+
+      // Most popular genres (by book count)
+      const mostPopularGenres = genreStats
+        .sort((a, b) => b.bookCount - a.bookCount)
+        .slice(0, 5);
+
+      // Highest rated genres
+      const highestRatedGenres = genreStats
+        .filter(g => g.ratingCount >= 2) // Only genres with at least 2 ratings
+        .sort((a, b) => b.avgRating - a.avgRating)
+        .slice(0, 5);
+
       return {
         memberRatingStats,
         ratingDeviations,
@@ -603,7 +650,10 @@ export class DatabaseStorage implements IStorage {
         mostDivisiveBook,
         pageStats,
         ratingTrends,
-        attendanceVsEnjoyment
+        attendanceVsEnjoyment,
+        genreStats,
+        mostPopularGenres,
+        highestRatedGenres
       };
 
     } catch (error) {
@@ -617,7 +667,10 @@ export class DatabaseStorage implements IStorage {
         mostDivisiveBook: null,
         pageStats: null,
         ratingTrends: [],
-        attendanceVsEnjoyment: null
+        attendanceVsEnjoyment: null,
+        genreStats: [],
+        mostPopularGenres: [],
+        highestRatedGenres: []
       };
     }
   }

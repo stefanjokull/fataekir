@@ -313,6 +313,54 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Update book categories for existing books
+  app.post('/api/books/update-categories', isAuthenticated, requireAdmin, async (req: any, res) => {
+    try {
+      const books = await storage.getAllBooks();
+      let updatedCount = 0;
+      let errorCount = 0;
+      
+      console.log(`Starting to update categories for ${books.length} books`);
+      
+      for (const book of books) {
+        try {
+          // Skip if book already has categories or no Google Books ID
+          if ((book.categories && book.categories.length > 0) || !book.googleBooksId) {
+            console.log(`Skipping book "${book.title}" - ${book.categories ? 'already has categories' : 'no Google Books ID'}`);
+            continue;
+          }
+          
+          console.log(`Fetching categories for "${book.title}" (ID: ${book.googleBooksId})`);
+          const bookInfo = await googleBooksService.getBookById(book.googleBooksId);
+          
+          if (bookInfo && bookInfo.categories && bookInfo.categories.length > 0) {
+            await storage.updateBook(book.id, { categories: bookInfo.categories });
+            console.log(`Updated "${book.title}" with categories: ${bookInfo.categories.join(', ')}`);
+            updatedCount++;
+          } else {
+            console.log(`No categories found for "${book.title}"`);
+          }
+          
+          // Add a small delay to be respectful to the API
+          await new Promise(resolve => setTimeout(resolve, 100));
+        } catch (error) {
+          console.error(`Error updating categories for "${book.title}":`, error);
+          errorCount++;
+        }
+      }
+
+      console.log(`Categories update completed. Updated: ${updatedCount}, Errors: ${errorCount}`);
+      res.json({ 
+        message: `Updated ${updatedCount} books with categories`, 
+        updatedCount,
+        errorCount 
+      });
+    } catch (error) {
+      console.error("Error updating book categories:", error);
+      res.status(500).json({ message: "Failed to update book categories" });
+    }
+  });
+
   app.post('/api/meetings', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
