@@ -138,7 +138,9 @@ export default function EditBookModal({ isOpen, onClose, book, meeting }: EditBo
         searchQuery: searchQuery.trim(),
         authorQuery: formData.author
       });
-      setSearchResults(response);
+      const searchResults = await response.json();
+      console.log('Search results received:', searchResults);
+      setSearchResults(searchResults);
     } catch (error) {
       console.error("Error searching books:", error);
       
@@ -173,14 +175,15 @@ export default function EditBookModal({ isOpen, onClose, book, meeting }: EditBo
       const response = await apiRequest('POST', `/api/books/${book.id}/replace`, {
         googleBooksData
       });
+      const updatedBook = await response.json();
       
       // Update local form data
       setFormData({
-        title: response.title || '',
-        author: response.author || '',
-        isbn: response.isbn || '',
-        description: response.description || '',
-        coverImageUrl: response.imageUrl || ''
+        title: updatedBook.title || '',
+        author: updatedBook.author || '',
+        isbn: updatedBook.isbn || '',
+        description: updatedBook.description || '',
+        coverImageUrl: updatedBook.imageUrl || ''
       });
 
       toast({
@@ -222,14 +225,15 @@ export default function EditBookModal({ isOpen, onClose, book, meeting }: EditBo
       const response = await apiRequest('POST', `/api/books/${book.id}/replace`, {
         googleBooksData: manualData
       });
+      const updatedBook = await response.json();
       
       // Update local form data
       setFormData({
-        title: response.title || '',
-        author: response.author || '',
-        isbn: response.isbn || '',
-        description: response.description || '',
-        coverImageUrl: response.imageUrl || ''
+        title: updatedBook.title || '',
+        author: updatedBook.author || '',
+        isbn: updatedBook.isbn || '',
+        description: updatedBook.description || '',
+        coverImageUrl: updatedBook.imageUrl || ''
       });
 
       toast({
@@ -700,10 +704,12 @@ export default function EditBookModal({ isOpen, onClose, book, meeting }: EditBo
               
               {!showManualEntry && searchResults.length > 0 && (
                 <div className="space-y-2">
-                  <Label>Search Results</Label>
+                  <Label>Search Results ({searchResults.length} found)</Label>
                   <div className="space-y-2 max-h-96 overflow-y-auto">
-                    {searchResults.map((result, index) => (
-                      <div key={index} className="p-3 border rounded-lg hover:bg-gray-50">
+                    {searchResults.map((result, index) => {
+                      console.log('Rendering search result:', result);
+                      return (
+                        <div key={index} className="p-3 border rounded-lg hover:bg-gray-50">
                         <div className="flex gap-3">
                           {result.imageUrl && (
                             <img 
@@ -736,7 +742,8 @@ export default function EditBookModal({ isOpen, onClose, book, meeting }: EditBo
                           </div>
                         </div>
                       </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 </div>
               )}
