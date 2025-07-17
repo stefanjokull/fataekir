@@ -110,11 +110,14 @@ async function importFromTemplate(filename: string) {
         // Create a mapping for Excel column names to database user names
         const columnMapping = {
           'Björn_rating': 'Björn Brynjúlfur',
+          'Hrólfur_rating': 'Hrólfur',
           'Ingólfur_rating': 'Ingólfur', 
           'Marínó_rating': 'Marínó ', // Note: DB has trailing space
           'Magnús_rating': 'Magnús',
           'Sindr_rating': 'Sindri',  // Note: Excel has "Sindr" but DB has "Sindri"
-          'Þorgeir_rating': 'Þorgeir'
+          'Þorgeir_rating': 'Þorgeir',
+          'Stefan_rating': 'Stefan',
+          'Einar_rating': 'Einar'
         };
         
         // Look for individual user ratings using the mapping
