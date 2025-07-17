@@ -183,7 +183,7 @@ export default function EditBookModal({ isOpen, onClose, book, meeting }: EditBo
         author: updatedBook.author || '',
         isbn: updatedBook.isbn || '',
         description: updatedBook.description || '',
-        coverImageUrl: updatedBook.imageUrl || ''
+        coverImageUrl: updatedBook.coverImageUrl || ''
       });
 
       toast({
@@ -233,7 +233,7 @@ export default function EditBookModal({ isOpen, onClose, book, meeting }: EditBo
         author: updatedBook.author || '',
         isbn: updatedBook.isbn || '',
         description: updatedBook.description || '',
-        coverImageUrl: updatedBook.imageUrl || ''
+        coverImageUrl: updatedBook.coverImageUrl || ''
       });
 
       toast({

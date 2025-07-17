@@ -316,13 +316,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Google Books data is required" });
       }
 
+      console.log("Updating book with Google Books data:", googleBooksData);
+      console.log("Cover image URL:", googleBooksData.imageUrl);
+      
       // Update the book with new data from Google Books
       const updatedBook = await storage.updateBook(bookId, {
         title: googleBooksData.title,
         author: googleBooksData.author,
         isbn: googleBooksData.isbn,
         pages: googleBooksData.pageCount,
-        imageUrl: googleBooksData.imageUrl,
+        coverImageUrl: googleBooksData.imageUrl,
         categories: googleBooksData.categories,
         description: googleBooksData.description
       });

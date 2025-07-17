@@ -211,6 +211,8 @@ Preferred communication style: Simple, everyday language.
 - **Improved Error Handling**: Better error messages and search tips for when books aren't found
 - **Search Results Display**: Clean interface with book covers, details, and one-click replacement functionality
 - **Post-Import Correction**: Solves issue where imported books lack proper covers and Google Books metadata
+- **Fixed Cover Image Issue**: Resolved field name mismatch (imageUrl vs coverImageUrl) preventing book covers from being saved
+- **API Response Parsing**: Fixed frontend JSON parsing issue that prevented search results from displaying properly
 
 ### January 2025 - Meeting Details UI Redesign & Custom Branding
 - **Redesigned Meeting Details Modal**: Improved information hierarchy with book title, author, and average rating prominently displayed at top
