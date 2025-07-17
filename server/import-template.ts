@@ -181,13 +181,8 @@ async function importFromTemplate(filename: string) {
   }
 }
 
-// Check if filename was provided as argument
-const filename = process.argv[2];
-if (!filename) {
-  console.error("Usage: npx tsx server/import-template.ts <filename>");
-  console.error("Example: npx tsx server/import-template.ts book_club_import_template.xlsx");
-  process.exit(1);
-}
+// Use the attached file
+const filename = '/home/runner/workspace/attached_assets/book import_1752749926240.xlsx';
 
 // Run the import
 importFromTemplate(filename)
