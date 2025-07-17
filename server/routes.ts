@@ -699,15 +699,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Download template endpoint
-  app.get('/api/download/template', isAuthenticated, requireAdmin, (req, res) => {
+  app.get('/api/download/template', (req, res) => {
     try {
       const filePath = '/home/runner/workspace/book_club_import_template.xlsx';
-      res.download(filePath, 'book_club_import_template.xlsx', (err) => {
-        if (err) {
-          console.error('Error downloading template:', err);
-          res.status(500).json({ message: 'Failed to download template' });
-        }
-      });
+      res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+      res.setHeader('Content-Disposition', 'attachment; filename="book_club_import_template.xlsx"');
+      res.sendFile(filePath);
     } catch (error) {
       console.error('Error serving template:', error);
       res.status(500).json({ message: 'Failed to serve template' });
