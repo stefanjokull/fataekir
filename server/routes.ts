@@ -5,6 +5,8 @@ import { setupAuth, isAuthenticated } from "./replitAuth";
 import { googleBooksService } from "./services/googleBooks";
 import { insertBookSchema, insertMeetingSchema, insertAttendanceSchema, upsertUserSchema } from "@shared/schema";
 import { z } from "zod";
+import multer from "multer";
+import * as XLSX from "xlsx";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
@@ -539,6 +541,160 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error updating attendance:", error);
       res.status(500).json({ message: "Failed to update attendance" });
+    }
+  });
+
+  // Excel import endpoint
+  const upload = multer({ storage: multer.memoryStorage() });
+  
+  app.post('/api/import/excel', isAuthenticated, requireAdmin, upload.single('file'), async (req: any, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ message: "No file uploaded" });
+      }
+
+      const workbook = XLSX.read(req.file.buffer, { type: 'buffer' });
+      const sheetName = workbook.SheetNames[0];
+      const worksheet = workbook.Sheets[sheetName];
+      const jsonData = XLSX.utils.sheet_to_json(worksheet);
+
+      console.log("Parsed Excel data:", jsonData);
+
+      let processedCount = 0;
+      let errorCount = 0;
+      const errors: string[] = [];
+
+      // Process each row
+      for (const [index, row] of jsonData.entries()) {
+        try {
+          const rowData = row as any;
+          console.log(`Processing row ${index + 1}:`, rowData);
+
+          // Parse date - handle various formats
+          let meetingDate: Date;
+          if (rowData.date || rowData.Date || rowData.meeting_date) {
+            const dateValue = rowData.date || rowData.Date || rowData.meeting_date;
+            if (typeof dateValue === 'number') {
+              // Excel serial date
+              meetingDate = new Date((dateValue - 25569) * 86400 * 1000);
+            } else if (typeof dateValue === 'string') {
+              meetingDate = new Date(dateValue);
+            } else {
+              meetingDate = new Date(dateValue);
+            }
+          } else {
+            throw new Error("Date field not found");
+          }
+
+          // Extract book info
+          const title = rowData.title || rowData.Title || rowData.book_title || rowData.book;
+          const author = rowData.author || rowData.Author || rowData.book_author || '';
+          const isbn = rowData.isbn || rowData.ISBN || '';
+          const pages = rowData.pages || rowData.Pages || rowData.page_count || null;
+          const location = rowData.location || rowData.Location || rowData.venue || 'Unknown';
+          const summary = rowData.summary || rowData.Summary || rowData.notes || '';
+
+          if (!title) {
+            throw new Error("Book title is required");
+          }
+
+          // Try to find book in Google Books API
+          let bookData: any = null;
+          try {
+            const searchResults = await googleBooksService.searchBooks(title, author);
+            if (searchResults.length > 0) {
+              bookData = searchResults[0];
+            }
+          } catch (error) {
+            console.log(`Could not find book "${title}" in Google Books API`);
+          }
+
+          // Create book record
+          const book = await storage.createBook({
+            title,
+            author,
+            isbn: bookData?.isbn || isbn,
+            pages: bookData?.pageCount || pages,
+            imageUrl: bookData?.imageUrl || null,
+            categories: bookData?.categories || []
+          });
+
+          // Create meeting record
+          const meeting = await storage.createMeeting({
+            bookId: book.id,
+            meetingDate,
+            location,
+            status: 'completed',
+            summary
+          });
+
+          // Process attendance and ratings
+          const attendanceData = [];
+          
+          // Look for user ratings in the row
+          const users = await storage.getUsers();
+          for (const user of users) {
+            const ratingField = `${user.firstName?.toLowerCase()}_rating` || 
+                              `${user.firstName?.toLowerCase()}` ||
+                              user.firstName?.toLowerCase();
+            
+            const rating = rowData[ratingField] || rowData[user.firstName] || rowData[user.firstName?.toLowerCase()];
+            
+            if (rating && !isNaN(parseFloat(rating))) {
+              attendanceData.push({
+                meetingId: meeting.id,
+                userId: user.id,
+                attended: true,
+                attendanceType: 'physical' as const,
+                rating: parseFloat(rating),
+                notes: ''
+              });
+            }
+          }
+
+          // If no specific user ratings found, look for general rating
+          if (attendanceData.length === 0) {
+            const generalRating = rowData.rating || rowData.Rating || rowData.average_rating;
+            if (generalRating && !isNaN(parseFloat(generalRating))) {
+              // Create attendance for the admin user
+              const adminUsers = users.filter(u => u.role === 'admin');
+              if (adminUsers.length > 0) {
+                attendanceData.push({
+                  meetingId: meeting.id,
+                  userId: adminUsers[0].id,
+                  attended: true,
+                  attendanceType: 'physical' as const,
+                  rating: parseFloat(generalRating),
+                  notes: 'Imported from Excel'
+                });
+              }
+            }
+          }
+
+          // Save attendance data
+          if (attendanceData.length > 0) {
+            await storage.bulkUpsertAttendance(attendanceData);
+          }
+
+          processedCount++;
+          console.log(`Successfully processed: ${title} (${meetingDate.toDateString()})`);
+        } catch (error) {
+          errorCount++;
+          const errorMsg = `Row ${index + 1}: ${error instanceof Error ? error.message : 'Unknown error'}`;
+          errors.push(errorMsg);
+          console.error(errorMsg);
+        }
+      }
+
+      res.json({
+        message: "Excel import completed",
+        processedCount,
+        errorCount,
+        errors: errors.length > 0 ? errors : undefined
+      });
+    } catch (error) {
+      console.error("Error importing Excel file:", error);
+      res.status(500).json({ message: "Failed to import Excel file" });
     }
   });
 
