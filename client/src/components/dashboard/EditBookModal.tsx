@@ -40,6 +40,16 @@ export default function EditBookModal({ isOpen, onClose, book, meeting }: EditBo
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<any[]>([]);
   const [isSearching, setIsSearching] = useState(false);
+  const [showManualEntry, setShowManualEntry] = useState(false);
+  const [manualBookData, setManualBookData] = useState({
+    title: '',
+    author: '',
+    isbn: '',
+    imageUrl: '',
+    description: '',
+    pageCount: '',
+    categories: ''
+  });
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -131,11 +141,27 @@ export default function EditBookModal({ isOpen, onClose, book, meeting }: EditBo
       setSearchResults(response);
     } catch (error) {
       console.error("Error searching books:", error);
-      toast({
-        title: "Error",
-        description: "Failed to search books. Please try again.",
-        variant: "destructive",
-      });
+      
+      // Handle specific error cases
+      if (error.message.includes("404")) {
+        toast({
+          title: "No Books Found",
+          description: "Try searching with different terms or just the author name.",
+          variant: "destructive",
+        });
+      } else if (error.message.includes("401")) {
+        toast({
+          title: "Unauthorized",
+          description: "Please log in again to search books.",
+          variant: "destructive",
+        });
+      } else {
+        toast({
+          title: "Search Error",
+          description: "Failed to search books. Please try again with different terms.",
+          variant: "destructive",
+        });
+      }
     } finally {
       setIsSearching(false);
     }
@@ -172,6 +198,63 @@ export default function EditBookModal({ isOpen, onClose, book, meeting }: EditBo
       setSearchQuery('');
     } catch (error) {
       console.error("Error replacing book:", error);
+      toast({
+        title: "Error",
+        description: "Failed to replace book. Please try again.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  // Replace book with manual data
+  const replaceBookManually = async () => {
+    try {
+      const manualData = {
+        title: manualBookData.title,
+        author: manualBookData.author,
+        isbn: manualBookData.isbn,
+        imageUrl: manualBookData.imageUrl,
+        description: manualBookData.description,
+        pageCount: manualBookData.pageCount ? parseInt(manualBookData.pageCount) : null,
+        categories: manualBookData.categories ? manualBookData.categories.split(',').map(c => c.trim()) : null,
+      };
+
+      const response = await apiRequest('POST', `/api/books/${book.id}/replace`, {
+        googleBooksData: manualData
+      });
+      
+      // Update local form data
+      setFormData({
+        title: response.title || '',
+        author: response.author || '',
+        isbn: response.isbn || '',
+        description: response.description || '',
+        coverImageUrl: response.imageUrl || ''
+      });
+
+      toast({
+        title: "Success",
+        description: "Book information updated successfully!",
+      });
+
+      // Refresh the data
+      queryClient.invalidateQueries({ queryKey: ['/api/meetings/completed'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/stats/dashboard'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/stats/advanced'] });
+      
+      // Clear manual entry
+      setManualBookData({
+        title: '',
+        author: '',
+        isbn: '',
+        imageUrl: '',
+        description: '',
+        pageCount: '',
+        categories: ''
+      });
+      setShowManualEntry(false);
+    } catch (error) {
+      console.error("Error replacing book manually:", error);
       toast({
         title: "Error",
         description: "Failed to replace book. Please try again.",
@@ -504,8 +587,118 @@ export default function EditBookModal({ isOpen, onClose, book, meeting }: EditBo
                   Current book: "{formData.title}" by {formData.author}
                 </p>
               </div>
+
+              <div className="border-t pt-4">
+                <div className="flex justify-between items-center">
+                  <Label>Search Options</Label>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setShowManualEntry(!showManualEntry)}
+                  >
+                    {showManualEntry ? 'Search Books' : 'Enter Manually'}
+                  </Button>
+                </div>
+              </div>
+
+              {showManualEntry && (
+                <div className="space-y-4 border rounded-lg p-4 bg-blue-50 border-blue-200">
+                  <div className="flex items-center gap-2 mb-4">
+                    <Book className="w-4 h-4 text-blue-600" />
+                    <h3 className="font-semibold text-blue-800">Manual Book Entry</h3>
+                  </div>
+                  
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <Label htmlFor="manual-title">Title *</Label>
+                      <Input
+                        id="manual-title"
+                        value={manualBookData.title}
+                        onChange={(e) => setManualBookData({...manualBookData, title: e.target.value})}
+                        placeholder="Book title"
+                        required
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="manual-author">Author *</Label>
+                      <Input
+                        id="manual-author"
+                        value={manualBookData.author}
+                        onChange={(e) => setManualBookData({...manualBookData, author: e.target.value})}
+                        placeholder="Author name"
+                        required
+                      />
+                    </div>
+                  </div>
+                  
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <Label htmlFor="manual-isbn">ISBN</Label>
+                      <Input
+                        id="manual-isbn"
+                        value={manualBookData.isbn}
+                        onChange={(e) => setManualBookData({...manualBookData, isbn: e.target.value})}
+                        placeholder="ISBN number"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="manual-pages">Page Count</Label>
+                      <Input
+                        id="manual-pages"
+                        type="number"
+                        value={manualBookData.pageCount}
+                        onChange={(e) => setManualBookData({...manualBookData, pageCount: e.target.value})}
+                        placeholder="Number of pages"
+                      />
+                    </div>
+                  </div>
+                  
+                  <div>
+                    <Label htmlFor="manual-image">Cover Image URL</Label>
+                    <Input
+                      id="manual-image"
+                      value={manualBookData.imageUrl}
+                      onChange={(e) => setManualBookData({...manualBookData, imageUrl: e.target.value})}
+                      placeholder="https://example.com/cover.jpg"
+                    />
+                  </div>
+                  
+                  <div>
+                    <Label htmlFor="manual-categories">Categories</Label>
+                    <Input
+                      id="manual-categories"
+                      value={manualBookData.categories}
+                      onChange={(e) => setManualBookData({...manualBookData, categories: e.target.value})}
+                      placeholder="Fiction, Mystery, Thriller (comma-separated)"
+                    />
+                  </div>
+                  
+                  <div>
+                    <Label htmlFor="manual-description">Description</Label>
+                    <Textarea
+                      id="manual-description"
+                      value={manualBookData.description}
+                      onChange={(e) => setManualBookData({...manualBookData, description: e.target.value})}
+                      placeholder="Book description"
+                      rows={3}
+                    />
+                  </div>
+                  
+                  <div className="flex justify-end">
+                    <Button
+                      onClick={replaceBookManually}
+                      disabled={!manualBookData.title || !manualBookData.author}
+                      className="flex items-center gap-2"
+                    >
+                      <Book className="w-4 h-4" />
+                      Update Book Information
+                    </Button>
+                  </div>
+                </div>
+              )}
               
-              {searchResults.length > 0 && (
+              {!showManualEntry && searchResults.length > 0 && (
                 <div className="space-y-2">
                   <Label>Search Results</Label>
                   <div className="space-y-2 max-h-96 overflow-y-auto">
@@ -548,10 +741,19 @@ export default function EditBookModal({ isOpen, onClose, book, meeting }: EditBo
                 </div>
               )}
               
-              {searchResults.length === 0 && searchQuery && !isSearching && (
+              {!showManualEntry && searchResults.length === 0 && searchQuery && !isSearching && (
                 <div className="text-center py-8 text-gray-500">
                   <Search className="w-8 h-8 mx-auto mb-2 opacity-50" />
-                  <p>No books found. Try a different search query.</p>
+                  <p className="mb-4">No books found. Try a different search query.</p>
+                  <div className="text-sm space-y-2">
+                    <p className="font-medium">Search tips:</p>
+                    <ul className="text-left max-w-md mx-auto space-y-1">
+                      <li>• Try searching with just the author name</li>
+                      <li>• Use English version of the title if available</li>
+                      <li>• Search for similar books by the same author</li>
+                      <li>• Try removing special characters or accents</li>
+                    </ul>
+                  </div>
                 </div>
               )}
             </div>

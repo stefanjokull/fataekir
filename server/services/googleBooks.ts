@@ -56,16 +56,45 @@ export class GoogleBooksService {
         returnedItems: data.items?.length || 0 
       });
       
-      // If exact phrase search didn't work well, try fallback
+      // If exact phrase search didn't work well, try multiple fallback strategies
       if (!data.items || data.items.length < 3) {
-        console.log("Trying fallback search with original query");
-        const fallbackUrl = `${this.baseUrl}?q=${encodeURIComponent(query)}&maxResults=${maxResults}&key=${this.apiKey}`;
-        const fallbackResponse = await fetch(fallbackUrl);
-        if (fallbackResponse.ok) {
-          const fallbackData = await fallbackResponse.json();
-          if (fallbackData.items && fallbackData.items.length > data.items?.length) {
-            console.log("Using fallback results");
-            return fallbackData;
+        console.log("Trying fallback search strategies");
+        
+        // Strategy 1: Search without quotes
+        const fallbackUrl1 = `${this.baseUrl}?q=${encodeURIComponent(query)}&maxResults=${maxResults}&key=${this.apiKey}`;
+        const fallbackResponse1 = await fetch(fallbackUrl1);
+        if (fallbackResponse1.ok) {
+          const fallbackData1 = await fallbackResponse1.json();
+          if (fallbackData1.items && fallbackData1.items.length > (data.items?.length || 0)) {
+            console.log("Using fallback results (no quotes)");
+            return fallbackData1;
+          }
+        }
+        
+        // Strategy 2: Search with only author if provided
+        if (authorQuery) {
+          const fallbackUrl2 = `${this.baseUrl}?q=${encodeURIComponent(`inauthor:"${authorQuery}"`)}&maxResults=${maxResults}&key=${this.apiKey}`;
+          const fallbackResponse2 = await fetch(fallbackUrl2);
+          if (fallbackResponse2.ok) {
+            const fallbackData2 = await fallbackResponse2.json();
+            if (fallbackData2.items && fallbackData2.items.length > (data.items?.length || 0)) {
+              console.log("Using fallback results (author only)");
+              return fallbackData2;
+            }
+          }
+        }
+        
+        // Strategy 3: Search with individual words from the title
+        const words = query.split(' ').filter(word => word.length > 2);
+        if (words.length > 1) {
+          const fallbackUrl3 = `${this.baseUrl}?q=${encodeURIComponent(words.join(' OR '))}&maxResults=${maxResults}&key=${this.apiKey}`;
+          const fallbackResponse3 = await fetch(fallbackUrl3);
+          if (fallbackResponse3.ok) {
+            const fallbackData3 = await fallbackResponse3.json();
+            if (fallbackData3.items && fallbackData3.items.length > (data.items?.length || 0)) {
+              console.log("Using fallback results (word search)");
+              return fallbackData3;
+            }
           }
         }
       }
