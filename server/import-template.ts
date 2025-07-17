@@ -107,21 +107,36 @@ async function importFromTemplate(filename: string) {
         // Process attendance and ratings
         const attendanceData = [];
         
-        // Look for individual user ratings
-        for (const user of users) {
-          const ratingColumn = `${user.firstName}_rating`;
-          const rating = rowData[ratingColumn];
+        // Create a mapping for Excel column names to database user names
+        const columnMapping = {
+          'Björn_rating': 'Björn Brynjúlfur',
+          'Ingólfur_rating': 'Ingólfur', 
+          'Marínó_rating': 'Marínó ', // Note: DB has trailing space
+          'Magnús_rating': 'Magnús',
+          'Sindr_rating': 'Sindri',  // Note: Excel has "Sindr" but DB has "Sindri"
+          'Þorgeir_rating': 'Þorgeir'
+        };
+        
+        // Look for individual user ratings using the mapping
+        for (const [columnName, userName] of Object.entries(columnMapping)) {
+          const rating = rowData[columnName];
           
           if (rating && !isNaN(parseFloat(rating))) {
-            attendanceData.push({
-              meetingId: meeting.id,
-              userId: user.id,
-              attended: true,
-              attendanceType: 'physical' as const,
-              rating: parseFloat(rating),
-              notes: ''
-            });
-            console.log(`Added rating for ${user.firstName}: ${rating}`);
+            // Find the user by first name
+            const user = users.find(u => u.firstName === userName);
+            if (user) {
+              attendanceData.push({
+                meetingId: meeting.id,
+                userId: user.id,
+                attended: true,
+                attendanceType: 'physical' as const,
+                rating: parseFloat(rating),
+                notes: ''
+              });
+              console.log(`Added rating for ${userName}: ${rating}`);
+            } else {
+              console.log(`Warning: User not found for ${userName}`);
+            }
           }
         }
 
