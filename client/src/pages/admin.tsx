@@ -350,6 +350,14 @@ export default function AdminPanel() {
               <Target className="w-4 h-4" />
               {updateCategoriesMutation.isPending ? "Updating..." : "Update Categories"}
             </Button>
+            <Button 
+              onClick={() => window.open('/api/download/template', '_blank')}
+              variant="outline"
+              className="flex items-center gap-2"
+            >
+              <Upload className="w-4 h-4" />
+              Download Template
+            </Button>
             <Dialog open={isAddUserModalOpen} onOpenChange={setIsAddUserModalOpen}>
               <DialogTrigger asChild>
                 <Button className="flex items-center gap-2">
