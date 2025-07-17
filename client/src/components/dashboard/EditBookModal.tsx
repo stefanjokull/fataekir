@@ -12,7 +12,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { isUnauthorizedError } from "@/lib/authUtils";
-import { X, Calendar, MapPin, Trash2 } from "lucide-react";
+import { X, Calendar, MapPin, Trash2, Search, Book } from "lucide-react";
 
 interface EditBookModalProps {
   isOpen: boolean;
@@ -37,6 +37,9 @@ export default function EditBookModal({ isOpen, onClose, book, meeting }: EditBo
   });
   const [selectedUsers, setSelectedUsers] = useState<string[]>([]);
   const [attendanceData, setAttendanceData] = useState<any[]>([]);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [searchResults, setSearchResults] = useState<any[]>([]);
+  const [isSearching, setIsSearching] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -107,6 +110,75 @@ export default function EditBookModal({ isOpen, onClose, book, meeting }: EditBo
       setSelectedUsers(existingAttendance.map((att: any) => att.userId));
     }
   }, [existingAttendance]);
+
+  // Search for books
+  const searchBooks = async () => {
+    if (!searchQuery.trim()) {
+      toast({
+        title: "Error",
+        description: "Please enter a search query",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsSearching(true);
+    try {
+      const response = await apiRequest('POST', `/api/books/${book.id}/search-replace`, {
+        searchQuery: searchQuery.trim(),
+        authorQuery: formData.author
+      });
+      setSearchResults(response);
+    } catch (error) {
+      console.error("Error searching books:", error);
+      toast({
+        title: "Error",
+        description: "Failed to search books. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSearching(false);
+    }
+  };
+
+  // Replace book with selected result
+  const replaceBook = async (googleBooksData: any) => {
+    try {
+      const response = await apiRequest('POST', `/api/books/${book.id}/replace`, {
+        googleBooksData
+      });
+      
+      // Update local form data
+      setFormData({
+        title: response.title || '',
+        author: response.author || '',
+        isbn: response.isbn || '',
+        description: response.description || '',
+        coverImageUrl: response.imageUrl || ''
+      });
+
+      toast({
+        title: "Success",
+        description: "Book information updated successfully!",
+      });
+
+      // Refresh the data
+      queryClient.invalidateQueries({ queryKey: ['/api/meetings/completed'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/stats/dashboard'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/stats/advanced'] });
+      
+      // Clear search results
+      setSearchResults([]);
+      setSearchQuery('');
+    } catch (error) {
+      console.error("Error replacing book:", error);
+      toast({
+        title: "Error",
+        description: "Failed to replace book. Please try again.",
+        variant: "destructive",
+      });
+    }
+  };
 
   useEffect(() => {
     if (isOpen) {
@@ -314,8 +386,9 @@ export default function EditBookModal({ isOpen, onClose, book, meeting }: EditBo
         </DialogHeader>
         
         <Tabs defaultValue="book" className="w-full">
-          <TabsList className="grid w-full grid-cols-3">
+          <TabsList className="grid w-full grid-cols-4">
             <TabsTrigger value="book">Book Details</TabsTrigger>
+            <TabsTrigger value="search">Book Search</TabsTrigger>
             <TabsTrigger value="meeting">Meeting Details</TabsTrigger>
             <TabsTrigger value="attendees">Attendees</TabsTrigger>
           </TabsList>
@@ -389,6 +462,99 @@ export default function EditBookModal({ isOpen, onClose, book, meeting }: EditBo
                 </div>
               </div>
             </form>
+          </TabsContent>
+          
+          <TabsContent value="search" className="space-y-4">
+            <div className="space-y-4">
+              <div className="p-4 border rounded-lg bg-amber-50 border-amber-200">
+                <div className="flex items-center gap-2 mb-2">
+                  <Search className="w-4 h-4 text-amber-600" />
+                  <h3 className="font-semibold text-amber-800">Search & Replace Book</h3>
+                </div>
+                <p className="text-sm text-amber-700">
+                  Search for a book to replace the current book information with accurate data from Google Books.
+                </p>
+              </div>
+              
+              <div className="space-y-2">
+                <Label htmlFor="search-query">Search Query</Label>
+                <div className="flex gap-2">
+                  <Input
+                    id="search-query"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Enter book title or author..."
+                    onKeyPress={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        searchBooks();
+                      }
+                    }}
+                  />
+                  <Button 
+                    onClick={searchBooks} 
+                    disabled={isSearching || !searchQuery.trim()}
+                    className="flex items-center gap-2"
+                  >
+                    <Search className="w-4 h-4" />
+                    {isSearching ? 'Searching...' : 'Search'}
+                  </Button>
+                </div>
+                <p className="text-sm text-gray-600">
+                  Current book: "{formData.title}" by {formData.author}
+                </p>
+              </div>
+              
+              {searchResults.length > 0 && (
+                <div className="space-y-2">
+                  <Label>Search Results</Label>
+                  <div className="space-y-2 max-h-96 overflow-y-auto">
+                    {searchResults.map((result, index) => (
+                      <div key={index} className="p-3 border rounded-lg hover:bg-gray-50">
+                        <div className="flex gap-3">
+                          {result.imageUrl && (
+                            <img 
+                              src={result.imageUrl} 
+                              alt={result.title}
+                              className="w-12 h-16 object-cover rounded"
+                            />
+                          )}
+                          <div className="flex-1">
+                            <h4 className="font-medium">{result.title}</h4>
+                            <p className="text-sm text-gray-600">{result.author}</p>
+                            {result.pageCount && (
+                              <p className="text-xs text-gray-500">{result.pageCount} pages</p>
+                            )}
+                            {result.categories && result.categories.length > 0 && (
+                              <p className="text-xs text-gray-500">
+                                {result.categories.join(', ')}
+                              </p>
+                            )}
+                            <div className="mt-2">
+                              <Button 
+                                size="sm" 
+                                onClick={() => replaceBook(result)}
+                                className="flex items-center gap-1"
+                              >
+                                <Book className="w-3 h-3" />
+                                Replace Current Book
+                              </Button>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+              
+              {searchResults.length === 0 && searchQuery && !isSearching && (
+                <div className="text-center py-8 text-gray-500">
+                  <Search className="w-8 h-8 mx-auto mb-2 opacity-50" />
+                  <p>No books found. Try a different search query.</p>
+                </div>
+              )}
+            </div>
           </TabsContent>
           
           <TabsContent value="meeting" className="space-y-4">

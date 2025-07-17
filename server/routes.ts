@@ -267,6 +267,77 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Search and replace book endpoint
+  app.post('/api/books/:id/search-replace', isAuthenticated, requireAdmin, async (req: any, res) => {
+    try {
+      const bookId = parseInt(req.params.id);
+      const { searchQuery, authorQuery } = req.body;
+      
+      if (!searchQuery) {
+        return res.status(400).json({ message: "Search query is required" });
+      }
+
+      // Search for books using Google Books API
+      const searchResults = await googleBooksService.searchBooks(searchQuery, authorQuery);
+      
+      if (!searchResults.items || searchResults.items.length === 0) {
+        return res.status(404).json({ message: "No books found" });
+      }
+
+      // Convert Google Books API results to our format
+      const convertedResults = searchResults.items.map(item => ({
+        id: item.id,
+        title: item.volumeInfo.title || "Unknown Title",
+        author: item.volumeInfo.authors?.join(", ") || "Unknown Author",
+        isbn: item.volumeInfo.industryIdentifiers?.find(id => id.type === "ISBN_13")?.identifier || 
+              item.volumeInfo.industryIdentifiers?.find(id => id.type === "ISBN_10")?.identifier || 
+              null,
+        imageUrl: item.volumeInfo.imageLinks?.thumbnail ? 
+                  item.volumeInfo.imageLinks.thumbnail.replace('http://', 'https://') : null,
+        description: item.volumeInfo.description || null,
+        pageCount: item.volumeInfo.pageCount || null,
+        categories: item.volumeInfo.categories || null,
+      }));
+
+      res.json(convertedResults);
+    } catch (error) {
+      console.error("Error searching books:", error);
+      res.status(500).json({ message: "Failed to search books" });
+    }
+  });
+
+  // Replace book with selected Google Books result
+  app.post('/api/books/:id/replace', isAuthenticated, requireAdmin, async (req: any, res) => {
+    try {
+      const bookId = parseInt(req.params.id);
+      const { googleBooksData } = req.body;
+      
+      if (!googleBooksData) {
+        return res.status(400).json({ message: "Google Books data is required" });
+      }
+
+      // Update the book with new data from Google Books
+      const updatedBook = await storage.updateBook(bookId, {
+        title: googleBooksData.title,
+        author: googleBooksData.author,
+        isbn: googleBooksData.isbn,
+        pages: googleBooksData.pageCount,
+        imageUrl: googleBooksData.imageUrl,
+        categories: googleBooksData.categories,
+        description: googleBooksData.description
+      });
+
+      if (!updatedBook) {
+        return res.status(404).json({ message: "Book not found" });
+      }
+
+      res.json(updatedBook);
+    } catch (error) {
+      console.error("Error replacing book:", error);
+      res.status(500).json({ message: "Failed to replace book" });
+    }
+  });
+
   // Update book pages for existing books
   app.post('/api/books/update-pages', isAuthenticated, requireAdmin, async (req: any, res) => {
     try {

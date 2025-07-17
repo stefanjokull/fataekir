@@ -30,9 +30,15 @@ export class GoogleBooksService {
     this.apiKey = process.env.GOOGLE_BOOKS_API_KEY || process.env.GOOGLE_API_KEY || "";
   }
 
-  async searchBooks(query: string, maxResults: number = 20): Promise<GoogleBooksResponse> {
+  async searchBooks(query: string, authorQuery?: string, maxResults: number = 20): Promise<GoogleBooksResponse> {
     // Try a more specific search first
-    const enhancedQuery = query.includes(' ') ? `"${query}"` : query;
+    let enhancedQuery = query.includes(' ') ? `"${query}"` : query;
+    
+    // Add author query if provided
+    if (authorQuery) {
+      enhancedQuery += ` inauthor:"${authorQuery}"`;
+    }
+    
     const url = `${this.baseUrl}?q=${encodeURIComponent(enhancedQuery)}&maxResults=${maxResults}&key=${this.apiKey}`;
     
     try {
