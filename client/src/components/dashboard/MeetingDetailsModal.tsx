@@ -54,7 +54,7 @@ export default function MeetingDetailsModal({ isOpen, onClose, meetingData }: Me
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-5xl max-h-[95vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <BookOpen className="w-5 h-5" />
@@ -143,12 +143,15 @@ export default function MeetingDetailsModal({ isOpen, onClose, meetingData }: Me
 
 
           {/* Attendees */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg">Attendees & Individual Ratings</CardTitle>
+          <Card className="border-2 border-gray-200">
+            <CardHeader className="bg-gray-50">
+              <CardTitle className="text-xl text-gray-900 flex items-center gap-2">
+                <Users className="w-5 h-5" />
+                Attendees & Individual Ratings
+              </CardTitle>
             </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
+            <CardContent className="pt-6">
+              <div className="space-y-6">
                 {isLoadingAttendance ? (
                   <p className="text-gray-500 text-center py-4">Loading attendance data...</p>
                 ) : (
@@ -156,43 +159,57 @@ export default function MeetingDetailsModal({ isOpen, onClose, meetingData }: Me
                     {/* Present Attendees */}
                     {detailedAttendees && detailedAttendees.length > 0 && (
                       detailedAttendees.map((attendee: any, index: number) => (
-                        <div key={`attendee-${index}`} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                          <div className="flex items-center space-x-3">
-                            <UserAvatar 
-                              user={attendee} 
-                              size="md" 
-                              onClick={() => openUserDetail(attendee.id)}
-                              className="w-10 h-10"
-                            />
-                            <div>
-                              <div 
-                                className="font-medium text-gray-900 cursor-pointer hover:text-primary transition-colors"
+                        <div key={`attendee-${index}`} className="p-4 bg-white border border-gray-200 rounded-lg shadow-sm hover:shadow-md transition-shadow">
+                          <div className="flex items-start justify-between">
+                            <div className="flex items-start space-x-4 flex-1">
+                              <UserAvatar 
+                                user={attendee} 
+                                size="lg" 
                                 onClick={() => openUserDetail(attendee.id)}
-                              >
-                                {attendee.firstName} {attendee.lastName}
-                              </div>
-                              <div className="flex items-center space-x-2 mt-1">
-                                {attendee.attendanceType === 'physical' ? (
-                                  <div className="flex items-center space-x-1 text-green-600">
-                                    <UserCheck className="w-3 h-3" />
-                                    <span className="text-xs">Physical</span>
-                                  </div>
-                                ) : (
-                                  <div className="flex items-center space-x-1 text-blue-600">
-                                    <MonitorSpeaker className="w-3 h-3" />
-                                    <span className="text-xs">Remote</span>
+                                className="w-12 h-12"
+                              />
+                              <div className="flex-1">
+                                <div 
+                                  className="font-semibold text-lg text-gray-900 cursor-pointer hover:text-primary transition-colors"
+                                  onClick={() => openUserDetail(attendee.id)}
+                                >
+                                  {attendee.firstName} {attendee.lastName}
+                                </div>
+                                <div className="flex items-center space-x-2 mt-1">
+                                  {attendee.attendanceType === 'physical' ? (
+                                    <div className="flex items-center space-x-1 text-green-600">
+                                      <UserCheck className="w-4 h-4" />
+                                      <span className="text-sm font-medium">Physical</span>
+                                    </div>
+                                  ) : (
+                                    <div className="flex items-center space-x-1 text-blue-600">
+                                      <MonitorSpeaker className="w-4 h-4" />
+                                      <span className="text-sm font-medium">Remote</span>
+                                    </div>
+                                  )}
+                                </div>
+                                
+                                {/* User Notes - Prominent Display */}
+                                {attendee.notes && (
+                                  <div className="mt-3 p-3 bg-blue-50 border-l-4 border-blue-200 rounded">
+                                    <div className="text-sm font-medium text-blue-800 mb-1">Notes:</div>
+                                    <div className="text-gray-700 text-sm leading-relaxed italic">
+                                      "{attendee.notes}"
+                                    </div>
                                   </div>
                                 )}
                               </div>
                             </div>
-                          </div>
-                          <div className="flex items-center space-x-2">
-                            <div className="flex">
-                              {renderStars(parseFloat(attendee.rating) || 0)}
+                            
+                            {/* Rating - Larger and more prominent */}
+                            <div className="flex flex-col items-end ml-4">
+                              <div className="flex items-center space-x-1 mb-1">
+                                {renderStars(parseFloat(attendee.rating) || 0)}
+                              </div>
+                              <span className="text-lg font-bold text-gray-900">
+                                {attendee.rating ? `${parseFloat(attendee.rating).toFixed(1)}/5` : 'No rating'}
+                              </span>
                             </div>
-                            <span className="text-sm font-medium text-gray-900 min-w-[2rem]">
-                              {attendee.rating ? `${parseFloat(attendee.rating).toFixed(1)}/5` : 'No rating'}
-                            </span>
                           </div>
                         </div>
                       ))
@@ -202,41 +219,46 @@ export default function MeetingDetailsModal({ isOpen, onClose, meetingData }: Me
                     {nonAttendees && nonAttendees.length > 0 && (
                       <>
                         {detailedAttendees && detailedAttendees.length > 0 && (
-                          <Separator className="my-4" />
+                          <Separator className="my-6" />
                         )}
-                        <div className="text-sm font-medium text-gray-500 mb-2">Did Not Attend</div>
-                        {nonAttendees.map((nonAttendee: any, index: number) => (
-                          <div key={`non-attendee-${index}`} className="flex items-center justify-between p-3 bg-gray-100 rounded-lg opacity-60">
-                            <div className="flex items-center space-x-3">
-                              <div className="grayscale">
-                                <UserAvatar 
-                                  user={nonAttendee} 
-                                  size="md" 
-                                  onClick={() => openUserDetail(nonAttendee.id)}
-                                  className="w-10 h-10"
-                                />
-                              </div>
-                              <div>
-                                <div 
-                                  className="font-medium text-gray-500 cursor-pointer hover:text-gray-700 transition-colors"
-                                  onClick={() => openUserDetail(nonAttendee.id)}
-                                >
-                                  {nonAttendee.firstName} {nonAttendee.lastName}
-                                </div>
-                                <div className="flex items-center space-x-2 mt-1">
-                                  <div className="flex items-center space-x-1 text-gray-400">
-                                    <span className="text-xs">Did not attend</span>
+                        <div className="text-lg font-semibold text-gray-600 mb-4 flex items-center gap-2">
+                          <Users className="w-4 h-4" />
+                          Did Not Attend
+                        </div>
+                        <div className="space-y-3">
+                          {nonAttendees.map((nonAttendee: any, index: number) => (
+                            <div key={`non-attendee-${index}`} className="p-3 bg-gray-50 border border-gray-200 rounded-lg opacity-70">
+                              <div className="flex items-center justify-between">
+                                <div className="flex items-center space-x-3">
+                                  <div className="grayscale">
+                                    <UserAvatar 
+                                      user={nonAttendee} 
+                                      size="md" 
+                                      onClick={() => openUserDetail(nonAttendee.id)}
+                                      className="w-10 h-10"
+                                    />
+                                  </div>
+                                  <div>
+                                    <div 
+                                      className="font-medium text-gray-600 cursor-pointer hover:text-gray-800 transition-colors"
+                                      onClick={() => openUserDetail(nonAttendee.id)}
+                                    >
+                                      {nonAttendee.firstName} {nonAttendee.lastName}
+                                    </div>
+                                    <div className="text-sm text-gray-500 mt-1">
+                                      Did not attend this meeting
+                                    </div>
                                   </div>
                                 </div>
+                                <div className="flex items-center space-x-2">
+                                  <span className="text-sm font-medium text-gray-500">
+                                    No rating
+                                  </span>
+                                </div>
                               </div>
                             </div>
-                            <div className="flex items-center space-x-2">
-                              <span className="text-sm font-medium text-gray-400 min-w-[2rem]">
-                                No rating
-                              </span>
-                            </div>
-                          </div>
-                        ))}
+                          ))}
+                        </div>
                       </>
                     )}
 
