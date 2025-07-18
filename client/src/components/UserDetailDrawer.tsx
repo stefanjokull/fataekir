@@ -38,6 +38,7 @@ interface UserDetailDrawerProps {
 
 export function UserDetailDrawer({ userId, isOpen, onClose }: UserDetailDrawerProps) {
   const [activeTab, setActiveTab] = useState("statistics");
+  const [booksSortBy, setBooksSortBy] = useState<"date" | "rating">("date");
   
   const { data: userStats, isLoading } = useQuery({
     queryKey: ['/api/users', userId, 'stats'],
@@ -62,6 +63,20 @@ export function UserDetailDrawer({ userId, isOpen, onClose }: UserDetailDrawerPr
       attendanceType: attendance?.attendanceType || null,
     };
   }) || [];
+
+  // Sort books based on selected criteria
+  const sortedUserBooks = [...userBooks].sort((a, b) => {
+    if (booksSortBy === "rating") {
+      // Sort by rating, with non-attendees at the end
+      if (!a.userAttended && !b.userAttended) return 0;
+      if (!a.userAttended) return 1;
+      if (!b.userAttended) return -1;
+      return (b.userRating || 0) - (a.userRating || 0);
+    } else {
+      // Sort by date (default)
+      return new Date(b.meeting.meetingDate).getTime() - new Date(a.meeting.meetingDate).getTime();
+    }
+  });
 
   const renderStarRating = (rating: number) => {
     const stars = [];
@@ -344,6 +359,22 @@ export function UserDetailDrawer({ userId, isOpen, onClose }: UserDetailDrawerPr
             </TabsContent>
             
             <TabsContent value="books" className="space-y-4 mt-6">
+              {/* Sort Controls */}
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-sm font-medium text-gray-700">Books Read</h3>
+                <div className="flex items-center space-x-2">
+                  <label className="text-xs text-gray-500">Sort by:</label>
+                  <select 
+                    value={booksSortBy}
+                    onChange={(e) => setBooksSortBy(e.target.value as "date" | "rating")}
+                    className="text-xs border border-gray-300 rounded px-2 py-1"
+                  >
+                    <option value="date">Date</option>
+                    <option value="rating">Rating</option>
+                  </select>
+                </div>
+              </div>
+              
               {booksLoading ? (
                 <div className="space-y-3">
                   {[...Array(5)].map((_, i) => (
@@ -354,65 +385,75 @@ export function UserDetailDrawer({ userId, isOpen, onClose }: UserDetailDrawerPr
                 </div>
               ) : (
                 <div className="space-y-3">
-                  {userBooks.map((bookData: any) => (
+                  {sortedUserBooks.map((bookData: any) => (
                     <Card key={bookData.meeting.id} className={`${!bookData.userAttended ? 'opacity-50 grayscale' : ''}`}>
                       <CardContent className="pt-3 pb-3">
-                        <div className="flex items-start space-x-3">
-                          {/* Book Cover */}
-                          <div className="flex-shrink-0">
-                            {bookData.book.coverImageUrl ? (
-                              <img 
-                                src={bookData.book.coverImageUrl} 
-                                alt={bookData.book.title}
-                                className="w-12 h-16 object-cover rounded shadow-sm"
-                              />
-                            ) : (
-                              <div className="w-12 h-16 bg-gray-200 rounded flex items-center justify-center">
-                                <BookOpen className="h-6 w-6 text-gray-400" />
-                              </div>
-                            )}
-                          </div>
-                          
-                          {/* Book Info */}
-                          <div className="flex-1 min-w-0">
-                            <div className="font-medium text-sm truncate">{bookData.book.title}</div>
-                            <div className="text-xs text-muted-foreground truncate mt-1">
-                              {bookData.book.author} • {format(new Date(bookData.meeting.meetingDate), 'MMM yyyy')}
+                        <div className="flex items-start justify-between">
+                          <div className="flex items-start space-x-3 flex-1 min-w-0">
+                            {/* Book Cover */}
+                            <div className="flex-shrink-0">
+                              {bookData.book.coverImageUrl ? (
+                                <img 
+                                  src={bookData.book.coverImageUrl} 
+                                  alt={bookData.book.title}
+                                  className="w-12 h-16 object-cover rounded shadow-sm"
+                                />
+                              ) : (
+                                <div className="w-12 h-16 bg-gray-200 rounded flex items-center justify-center">
+                                  <BookOpen className="h-6 w-6 text-gray-400" />
+                                </div>
+                              )}
                             </div>
                             
-                            {/* User's rating and attendance */}
+                            {/* Book Info */}
+                            <div className="flex-1 min-w-0">
+                              <div className="font-medium text-sm truncate">{bookData.book.title}</div>
+                              <div className="text-xs text-muted-foreground truncate mt-1">
+                                {bookData.book.author} • {format(new Date(bookData.meeting.meetingDate), 'MMM yyyy')}
+                              </div>
+                              
+                              {/* Attendance status */}
+                              {bookData.userAttended ? (
+                                <div className="flex items-center mt-2">
+                                  <span className={`text-xs px-2 py-1 rounded-full ${
+                                    bookData.attendanceType === 'physical' 
+                                      ? 'bg-green-100 text-green-800' 
+                                      : 'bg-blue-100 text-blue-800'
+                                  }`}>
+                                    {bookData.attendanceType === 'physical' ? 'Physical' : 'Remote'}
+                                  </span>
+                                </div>
+                              ) : (
+                                <div className="text-xs text-muted-foreground mt-2">
+                                  Did not attend
+                                </div>
+                              )}
+                              
+                              {/* User's notes */}
+                              {bookData.userNotes && (
+                                <div className="text-xs text-muted-foreground mt-2 italic bg-gray-50 p-2 rounded">
+                                  "{bookData.userNotes}"
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                          
+                          {/* Rating on the right */}
+                          <div className="flex-shrink-0 ml-4">
                             {bookData.userAttended && bookData.userRating ? (
-                              <div className="flex items-center space-x-1 mt-2">
-                                {renderStarRating(bookData.userRating)}
-                                <span className="text-xs text-muted-foreground ml-1">
-                                  ({bookData.userRating.toFixed(1)})
-                                </span>
-                                {bookData.attendanceType && (
-                                  <Badge variant="outline" className="text-xs ml-2">
-                                    {bookData.attendanceType === 'physical' ? (
-                                      <><MapPin className="h-3 w-3 mr-1" />Physical</>
-                                    ) : (
-                                      <><Monitor className="h-3 w-3 mr-1" />Remote</>
-                                    )}
-                                  </Badge>
-                                )}
+                              <div className="text-right">
+                                <div className="flex items-center justify-end space-x-1">
+                                  {renderStarRating(bookData.userRating)}
+                                </div>
+                                <div className="text-xs text-muted-foreground mt-1">
+                                  {bookData.userRating.toFixed(1)}
+                                </div>
                               </div>
-                            ) : bookData.userAttended && !bookData.userRating ? (
-                              <div className="text-xs text-muted-foreground mt-2">
-                                Attended (no rating given)
+                            ) : bookData.userAttended ? (
+                              <div className="text-xs text-muted-foreground">
+                                No rating
                               </div>
-                            ) : (
-                              <div className="text-xs text-muted-foreground mt-2">
-                                Did not attend
-                              </div>
-                            )}
-                            
-                            {/* User's notes */}
-                            {bookData.userNotes && (
-                              <div className="text-xs text-muted-foreground mt-2 italic bg-gray-50 p-2 rounded">
-                                "{bookData.userNotes}"
-                              </div>
-                            )}
+                            ) : null}
                           </div>
                         </div>
                       </CardContent>
