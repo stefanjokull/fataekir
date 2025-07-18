@@ -355,15 +355,33 @@ export function UserDetailDrawer({ userId, isOpen, onClose }: UserDetailDrawerPr
               ) : (
                 <div className="space-y-3">
                   {userBooks.map((bookData: any) => (
-                    <Card key={bookData.meeting.id} className={`${!bookData.userAttended ? 'opacity-50' : ''}`}>
-                      <CardContent className="pt-4 pb-4">
-                        <div className="flex items-start justify-between">
+                    <Card key={bookData.meeting.id} className={`${!bookData.userAttended ? 'opacity-50 grayscale' : ''}`}>
+                      <CardContent className="pt-3 pb-3">
+                        <div className="flex items-start space-x-3">
+                          {/* Book Cover */}
+                          <div className="flex-shrink-0">
+                            {bookData.book.coverImageUrl ? (
+                              <img 
+                                src={bookData.book.coverImageUrl} 
+                                alt={bookData.book.title}
+                                className="w-12 h-16 object-cover rounded shadow-sm"
+                              />
+                            ) : (
+                              <div className="w-12 h-16 bg-gray-200 rounded flex items-center justify-center">
+                                <BookOpen className="h-6 w-6 text-gray-400" />
+                              </div>
+                            )}
+                          </div>
+                          
+                          {/* Book Info */}
                           <div className="flex-1 min-w-0">
                             <div className="font-medium text-sm truncate">{bookData.book.title}</div>
                             <div className="text-xs text-muted-foreground truncate mt-1">
                               {bookData.book.author} • {format(new Date(bookData.meeting.meetingDate), 'MMM yyyy')}
                             </div>
-                            {bookData.userAttended && bookData.userRating && (
+                            
+                            {/* User's rating and attendance */}
+                            {bookData.userAttended && bookData.userRating ? (
                               <div className="flex items-center space-x-1 mt-2">
                                 {renderStarRating(bookData.userRating)}
                                 <span className="text-xs text-muted-foreground ml-1">
@@ -379,15 +397,20 @@ export function UserDetailDrawer({ userId, isOpen, onClose }: UserDetailDrawerPr
                                   </Badge>
                                 )}
                               </div>
-                            )}
-                            {bookData.userNotes && (
-                              <div className="text-xs text-muted-foreground mt-2 italic">
-                                "{bookData.userNotes}"
+                            ) : bookData.userAttended && !bookData.userRating ? (
+                              <div className="text-xs text-muted-foreground mt-2">
+                                Attended (no rating given)
                               </div>
-                            )}
-                            {!bookData.userAttended && (
+                            ) : (
                               <div className="text-xs text-muted-foreground mt-2">
                                 Did not attend
+                              </div>
+                            )}
+                            
+                            {/* User's notes */}
+                            {bookData.userNotes && (
+                              <div className="text-xs text-muted-foreground mt-2 italic bg-gray-50 p-2 rounded">
+                                "{bookData.userNotes}"
                               </div>
                             )}
                           </div>
