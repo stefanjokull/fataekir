@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   Sheet,
@@ -10,6 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { UserAvatar } from "./UserAvatar";
 import { 
   User, 
@@ -23,7 +25,8 @@ import {
   Award,
   Target,
   BarChart3,
-  Heart
+  Heart,
+  Library
 } from "lucide-react";
 import { format } from "date-fns";
 
@@ -34,12 +37,52 @@ interface UserDetailDrawerProps {
 }
 
 export function UserDetailDrawer({ userId, isOpen, onClose }: UserDetailDrawerProps) {
+  const [activeTab, setActiveTab] = useState("statistics");
+  
   const { data: userStats, isLoading } = useQuery({
     queryKey: ['/api/users', userId, 'stats'],
     enabled: !!userId && isOpen,
   });
+  
+  const { data: allBooks, isLoading: booksLoading } = useQuery({
+    queryKey: ['/api/meetings/completed'],
+    enabled: isOpen && activeTab === "books",
+  });
 
   if (!userId) return null;
+
+  // Process books data to include user ratings and attendance
+  const userBooks = allBooks?.map((bookData: any) => {
+    const attendance = bookData.attendance?.find((att: any) => att.userId === userId);
+    return {
+      ...bookData,
+      userAttended: !!attendance,
+      userRating: attendance?.rating || null,
+      userNotes: attendance?.notes || null,
+      attendanceType: attendance?.attendanceType || null,
+    };
+  }) || [];
+
+  const renderStarRating = (rating: number) => {
+    const stars = [];
+    const fullStars = Math.floor(rating);
+    const hasDecimal = rating % 1 !== 0;
+    
+    for (let i = 0; i < fullStars; i++) {
+      stars.push(<Star key={i} className="w-3 h-3 fill-yellow-400 text-yellow-400" />);
+    }
+    
+    if (hasDecimal) {
+      stars.push(<Star key="decimal" className="w-3 h-3 fill-yellow-400/50 text-yellow-400" />);
+    }
+    
+    const emptyStars = 5 - Math.ceil(rating);
+    for (let i = 0; i < emptyStars; i++) {
+      stars.push(<Star key={`empty-${i}`} className="w-3 h-3 text-gray-300" />);
+    }
+    
+    return stars;
+  };
 
   return (
     <Sheet open={isOpen} onOpenChange={onClose}>
@@ -90,7 +133,19 @@ export function UserDetailDrawer({ userId, isOpen, onClose }: UserDetailDrawerPr
             ))}
           </div>
         ) : userStats ? (
-          <div className="space-y-6 mt-6">
+          <Tabs value={activeTab} onValueChange={setActiveTab} className="mt-6">
+            <TabsList className="grid w-full grid-cols-2">
+              <TabsTrigger value="statistics" className="flex items-center gap-2">
+                <BarChart3 className="h-4 w-4" />
+                Statistics
+              </TabsTrigger>
+              <TabsTrigger value="books" className="flex items-center gap-2">
+                <Library className="h-4 w-4" />
+                Read Books
+              </TabsTrigger>
+            </TabsList>
+            
+            <TabsContent value="statistics" className="space-y-6 mt-6">
             {/* Reading Overview */}
             <Card>
               <CardHeader className="pb-3">
@@ -286,7 +341,69 @@ export function UserDetailDrawer({ userId, isOpen, onClose }: UserDetailDrawerPr
                 </CardContent>
               </Card>
             )}
-          </div>
+            </TabsContent>
+            
+            <TabsContent value="books" className="space-y-4 mt-6">
+              {booksLoading ? (
+                <div className="space-y-3">
+                  {[...Array(5)].map((_, i) => (
+                    <div key={i} className="animate-pulse">
+                      <div className="h-16 bg-gray-200 rounded"></div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {userBooks.map((bookData: any) => (
+                    <Card key={bookData.meeting.id} className={`${!bookData.userAttended ? 'opacity-50' : ''}`}>
+                      <CardContent className="pt-4 pb-4">
+                        <div className="flex items-start justify-between">
+                          <div className="flex-1 min-w-0">
+                            <div className="font-medium text-sm truncate">{bookData.book.title}</div>
+                            <div className="text-xs text-muted-foreground truncate mt-1">
+                              {bookData.book.author} • {format(new Date(bookData.meeting.meetingDate), 'MMM yyyy')}
+                            </div>
+                            {bookData.userAttended && bookData.userRating && (
+                              <div className="flex items-center space-x-1 mt-2">
+                                {renderStarRating(bookData.userRating)}
+                                <span className="text-xs text-muted-foreground ml-1">
+                                  ({bookData.userRating.toFixed(1)})
+                                </span>
+                                {bookData.attendanceType && (
+                                  <Badge variant="outline" className="text-xs ml-2">
+                                    {bookData.attendanceType === 'physical' ? (
+                                      <><MapPin className="h-3 w-3 mr-1" />Physical</>
+                                    ) : (
+                                      <><Monitor className="h-3 w-3 mr-1" />Remote</>
+                                    )}
+                                  </Badge>
+                                )}
+                              </div>
+                            )}
+                            {bookData.userNotes && (
+                              <div className="text-xs text-muted-foreground mt-2 italic">
+                                "{bookData.userNotes}"
+                              </div>
+                            )}
+                            {!bookData.userAttended && (
+                              <div className="text-xs text-muted-foreground mt-2">
+                                Did not attend
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                  {userBooks.length === 0 && (
+                    <div className="text-center text-muted-foreground">
+                      No books found
+                    </div>
+                  )}
+                </div>
+              )}
+            </TabsContent>
+          </Tabs>
         ) : (
           <div className="text-center text-muted-foreground mt-8">
             Failed to load user details
