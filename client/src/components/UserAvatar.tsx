@@ -54,11 +54,16 @@ export function UserAvatar({
     </span>
   );
 
+  const handleClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    onClick?.();
+  };
+
   if (showName) {
     return (
       <div 
         className={cn("flex items-center space-x-2", className)}
-        onClick={onClick}
+        onClick={handleClick}
       >
         {avatarElement}
         {nameElement}
@@ -67,7 +72,7 @@ export function UserAvatar({
   }
 
   return (
-    <div className={className} onClick={onClick}>
+    <div className={className} onClick={handleClick}>
       {avatarElement}
     </div>
   );
