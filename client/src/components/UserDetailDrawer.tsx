@@ -54,12 +54,9 @@ export function UserDetailDrawer({ userId, isOpen, onClose }: UserDetailDrawerPr
   // Process books data to include user ratings and attendance
   const userBooks = allBooks?.map((bookData: any) => {
     const attendance = bookData.attendance?.find((att: any) => att.userId === userId);
-    console.log('Processing book:', bookData.book?.title, 'for user:', userId);
-    console.log('Attendance data:', bookData.attendance);
-    console.log('Found user attendance:', attendance);
     return {
       ...bookData,
-      userAttended: !!attendance,
+      userAttended: !!attendance?.attended,
       userRating: attendance?.rating || null,
       userNotes: attendance?.notes || null,
       attendanceType: attendance?.attendanceType || null,

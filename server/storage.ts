@@ -232,6 +232,20 @@ export class DatabaseStorage implements IStorage {
           )
           END
         ) FILTER (WHERE ${attendance.attended} = true)`,
+        attendance: sql<any[]>`ARRAY_AGG(
+          CASE WHEN ${users.id} IS NOT NULL 
+          THEN jsonb_build_object(
+            'userId', ${users.id},
+            'firstName', ${users.firstName},
+            'lastName', ${users.lastName},
+            'profileImageUrl', ${users.profileImageUrl},
+            'attended', ${attendance.attended},
+            'rating', ${attendance.rating},
+            'attendanceType', ${attendance.attendanceType},
+            'notes', ${attendance.notes}
+          )
+          END
+        ) FILTER (WHERE ${users.id} IS NOT NULL)`,
       })
       .from(meetings)
       .innerJoin(books, eq(meetings.bookId, books.id))
