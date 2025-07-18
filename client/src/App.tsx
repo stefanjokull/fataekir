@@ -4,6 +4,8 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { useAuth } from "@/hooks/useAuth";
+import { UserDetailProvider, useUserDetail } from "@/contexts/UserDetailContext";
+import { UserDetailDrawer } from "@/components/UserDetailDrawer";
 import NotFound from "@/pages/not-found";
 import Landing from "@/pages/landing";
 import Dashboard from "@/pages/dashboard";
@@ -29,12 +31,29 @@ function Router() {
   );
 }
 
+function AppContent() {
+  const { selectedUserId, isOpen, closeUserDetail } = useUserDetail();
+  
+  return (
+    <>
+      <Router />
+      <UserDetailDrawer 
+        userId={selectedUserId}
+        isOpen={isOpen}
+        onClose={closeUserDetail}
+      />
+    </>
+  );
+}
+
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
-        <Toaster />
-        <Router />
+        <UserDetailProvider>
+          <Toaster />
+          <AppContent />
+        </UserDetailProvider>
       </TooltipProvider>
     </QueryClientProvider>
   );

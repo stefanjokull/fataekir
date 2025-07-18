@@ -51,6 +51,7 @@ export interface IStorage {
   // Statistics operations
   getDashboardStats(): Promise<any>;
   getAdvancedStats(): Promise<any>;
+  getUserStats(userId: string): Promise<any>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -672,6 +673,174 @@ export class DatabaseStorage implements IStorage {
         mostPopularGenres: [],
         highestRatedGenres: []
       };
+    }
+  }
+
+  async getUserStats(userId: string): Promise<any> {
+    try {
+      // Get user basic info
+      const [user] = await db.select().from(users).where(eq(users.id, userId));
+      if (!user) {
+        throw new Error("User not found");
+      }
+
+      // Get all meetings and attendance data
+      const allMeetings = await db.select().from(meetings);
+      const userAttendance = await db.select().from(attendance).where(eq(attendance.userId, userId));
+      const allUsers = await db.select().from(users);
+      const allBooks = await db.select().from(books);
+
+      // Basic stats
+      const totalMeetings = allMeetings.filter(m => m.status === 'completed').length;
+      const totalMeetingsAttended = userAttendance.filter(a => a.attended).length;
+      const attendanceRate = totalMeetings > 0 ? (totalMeetingsAttended / totalMeetings) * 100 : 0;
+
+      // Rating stats
+      const userRatings = userAttendance.filter(a => a.rating !== null).map(a => parseFloat(a.rating || '0'));
+      const averageRating = userRatings.length > 0 
+        ? userRatings.reduce((sum, r) => sum + r, 0) / userRatings.length 
+        : 0;
+      const ratingRange = userRatings.length > 0 
+        ? { min: Math.min(...userRatings), max: Math.max(...userRatings) }
+        : { min: 0, max: 0 };
+
+      // Rating consistency (standard deviation)
+      const ratingVariance = userRatings.length > 1 
+        ? userRatings.reduce((sum, rating) => sum + Math.pow(rating - averageRating, 2), 0) / userRatings.length
+        : 0;
+      const ratingConsistency = Math.sqrt(ratingVariance);
+
+      // Pages read
+      const booksRead = userAttendance
+        .filter(a => a.attended)
+        .map(a => {
+          const meeting = allMeetings.find(m => m.id === a.meetingId);
+          return meeting ? allBooks.find(b => b.id === meeting.bookId) : null;
+        })
+        .filter(Boolean);
+      
+      const totalPagesRead = booksRead.reduce((sum, book) => sum + (book?.pages || 0), 0);
+
+      // Attendance type breakdown
+      const physicalAttendance = userAttendance.filter(a => a.attended && a.attendanceType === 'physical').length;
+      const remoteAttendance = userAttendance.filter(a => a.attended && a.attendanceType === 'remote').length;
+
+      // Favorite genres
+      const userGenres = new Map<string, number[]>();
+      userAttendance.forEach(a => {
+        const meeting = allMeetings.find(m => m.id === a.meetingId);
+        if (meeting && a.rating) {
+          const book = allBooks.find(b => b.id === meeting.bookId);
+          if (book?.categories) {
+            book.categories.forEach(category => {
+              if (!userGenres.has(category)) {
+                userGenres.set(category, []);
+              }
+              userGenres.get(category)!.push(parseFloat(a.rating || '0'));
+            });
+          }
+        }
+      });
+
+      const favoriteGenres = Array.from(userGenres.entries())
+        .map(([genre, ratings]) => ({
+          genre,
+          avgRating: ratings.reduce((sum, r) => sum + r, 0) / ratings.length,
+          count: ratings.length
+        }))
+        .filter(g => g.count >= 2) // Only genres with at least 2 books
+        .sort((a, b) => b.avgRating - a.avgRating)
+        .slice(0, 3)
+        .map(g => g.genre);
+
+      // Recent books
+      const recentBooks = userAttendance
+        .filter(a => a.attended && a.rating)
+        .map(a => {
+          const meeting = allMeetings.find(m => m.id === a.meetingId);
+          const book = meeting ? allBooks.find(b => b.id === meeting.bookId) : null;
+          return meeting && book ? {
+            title: book.title,
+            author: book.author,
+            rating: parseFloat(a.rating || '0'),
+            meetingDate: meeting.meetingDate
+          } : null;
+        })
+        .filter(Boolean)
+        .sort((a, b) => new Date(b!.meetingDate).getTime() - new Date(a!.meetingDate).getTime())
+        .slice(0, 5);
+
+      // Member ranking by attendance rate
+      const memberAttendanceRates = await Promise.all(
+        allUsers.map(async (member) => {
+          const memberAttendance = await db.select().from(attendance).where(eq(attendance.userId, member.id));
+          const memberAttendanceCount = memberAttendance.filter(a => a.attended).length;
+          return {
+            userId: member.id,
+            attendanceRate: totalMeetings > 0 ? (memberAttendanceCount / totalMeetings) * 100 : 0
+          };
+        })
+      );
+
+      memberAttendanceRates.sort((a, b) => b.attendanceRate - a.attendanceRate);
+      const memberRanking = memberAttendanceRates.findIndex(m => m.userId === userId) + 1;
+
+      // Streaks calculation
+      const sortedMeetings = allMeetings
+        .filter(m => m.status === 'completed')
+        .sort((a, b) => new Date(a.meetingDate).getTime() - new Date(b.meetingDate).getTime());
+      
+      let currentStreak = 0;
+      let longestStreak = 0;
+      let tempStreak = 0;
+      
+      for (let i = sortedMeetings.length - 1; i >= 0; i--) {
+        const meeting = sortedMeetings[i];
+        const attended = userAttendance.some(a => a.meetingId === meeting.id && a.attended);
+        
+        if (attended) {
+          tempStreak++;
+          if (i === sortedMeetings.length - 1) {
+            currentStreak = tempStreak;
+          }
+        } else {
+          if (tempStreak > longestStreak) {
+            longestStreak = tempStreak;
+          }
+          tempStreak = 0;
+          if (i === sortedMeetings.length - 1) {
+            currentStreak = 0;
+          }
+        }
+      }
+      
+      if (tempStreak > longestStreak) {
+        longestStreak = tempStreak;
+      }
+
+      return {
+        user,
+        totalBooksRead: booksRead.length,
+        totalMeetingsAttended,
+        totalMeetings,
+        attendanceRate: parseFloat(attendanceRate.toFixed(1)),
+        averageRating: parseFloat(averageRating.toFixed(1)),
+        ratingRange,
+        totalPagesRead,
+        physicalAttendance,
+        remoteAttendance,
+        ratingConsistency: parseFloat(ratingConsistency.toFixed(1)),
+        favoriteGenres,
+        recentBooks,
+        memberRanking,
+        totalMembers: allUsers.length,
+        longestStreak,
+        currentStreak
+      };
+
+    } catch (error) {
+      console.error('Error getting user stats:', error);
+      throw error;
     }
   }
 }

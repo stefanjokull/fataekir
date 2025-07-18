@@ -7,11 +7,13 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
 import { ArrowLeft, TrendingUp, TrendingDown, Users, BookOpen, Calendar, Star, Award, Target, BarChart3, Tag } from "lucide-react";
+import { useUserDetail } from "@/contexts/UserDetailContext";
 import logoImg from "@assets/ChatGPT Image Jul 10, 2025, 11_23_06 PM_1752189806199.png";
 
 export default function StatsPage() {
   const { toast } = useToast();
   const { user, isAuthenticated, isLoading } = useAuth();
+  const { openUserDetail } = useUserDetail();
 
   const { data: stats, isLoading: statsLoading } = useQuery({
     queryKey: ['/api/stats/advanced'],
@@ -113,7 +115,12 @@ export default function StatsPage() {
                   {stats?.memberRatingStats?.map((member: any) => (
                     <div key={member.userId} className="flex justify-between items-center">
                       <div className="flex items-center space-x-2">
-                        <span className="text-sm font-medium">{member.firstName}</span>
+                        <span 
+                          className="text-sm font-medium cursor-pointer hover:text-primary transition-colors"
+                          onClick={() => openUserDetail(member.userId)}
+                        >
+                          {member.firstName}
+                        </span>
                         <Badge variant={member.avgRating > 4 ? "default" : member.avgRating > 3 ? "secondary" : "destructive"}>
                           {member.avgRating > 4 ? "Easy" : member.avgRating > 3 ? "Fair" : "Tough"}
                         </Badge>
@@ -141,7 +148,12 @@ export default function StatsPage() {
                   {stats?.mostActiveMembers?.map((member: any, index: number) => (
                     <div key={member.userId} className="flex justify-between items-center">
                       <div className="flex items-center space-x-2">
-                        <span className="text-sm font-medium">{member.firstName}</span>
+                        <span 
+                          className="text-sm font-medium cursor-pointer hover:text-primary transition-colors"
+                          onClick={() => openUserDetail(member.userId)}
+                        >
+                          {member.firstName}
+                        </span>
                         {index === 0 && <Badge className="bg-yellow-100 text-yellow-800">🏆 Most Active</Badge>}
                       </div>
                       <span className="text-sm text-gray-600">{member.meetingCount} meetings</span>
@@ -164,7 +176,12 @@ export default function StatsPage() {
                   {stats?.ratingDeviations?.map((member: any) => (
                     <div key={member.userId} className="flex justify-between items-center">
                       <div className="flex items-center space-x-2">
-                        <span className="text-sm font-medium">{member.firstName}</span>
+                        <span 
+                          className="text-sm font-medium cursor-pointer hover:text-primary transition-colors"
+                          onClick={() => openUserDetail(member.userId)}
+                        >
+                          {member.firstName}
+                        </span>
                         <Badge variant={member.deviation < 0.5 ? "default" : member.deviation < 1 ? "secondary" : "destructive"}>
                           {member.deviation < 0.5 ? "Consistent" : member.deviation < 1 ? "Moderate" : "Variable"}
                         </Badge>

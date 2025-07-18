@@ -7,12 +7,15 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Edit, ArrowUpDown, Star } from "lucide-react";
+import { UserAvatar } from "@/components/UserAvatar";
+import { useUserDetail } from "@/contexts/UserDetailContext";
 
 import MeetingDetailsModal from "./MeetingDetailsModal";
 import EditBookModal from "./EditBookModal";
 
 export default function BooksTable() {
   const [sortBy, setSortBy] = useState("date");
+  const { openUserDetail } = useUserDetail();
 
   const [selectedMeeting, setSelectedMeeting] = useState<any>(null);
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
@@ -65,12 +68,14 @@ export default function BooksTable() {
       <div className="flex items-center">
         <div className="flex -space-x-2 mr-3">
           {visibleAttendees.map((attendee, index) => (
-            <Avatar key={index} className="w-8 h-8 border-2 border-white">
-              <AvatarImage src={attendee.profileImageUrl || ''} alt={attendee.firstName} />
-              <AvatarFallback>
-                {attendee.firstName?.[0]}{attendee.lastName?.[0]}
-              </AvatarFallback>
-            </Avatar>
+            <div key={index} className="border-2 border-white rounded-full">
+              <UserAvatar 
+                user={attendee} 
+                size="sm" 
+                onClick={() => openUserDetail(attendee.id)}
+                className="w-8 h-8"
+              />
+            </div>
           ))}
           {remainingCount > 0 && (
             <div className="w-8 h-8 rounded-full border-2 border-white bg-gray-100 flex items-center justify-center">

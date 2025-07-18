@@ -5,6 +5,8 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
 import { Calendar, Clock, MapPin, Star, Users, BookOpen, UserCheck, MonitorSpeaker } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
+import { UserAvatar } from "@/components/UserAvatar";
+import { useUserDetail } from "@/contexts/UserDetailContext";
 
 interface MeetingDetailsModalProps {
   isOpen: boolean;
@@ -13,6 +15,8 @@ interface MeetingDetailsModalProps {
 }
 
 export default function MeetingDetailsModal({ isOpen, onClose, meetingData }: MeetingDetailsModalProps) {
+  const { openUserDetail } = useUserDetail();
+  
   if (!meetingData) return null;
 
   const { meeting, book, avgRating, attendeeCount, attendees } = meetingData;
@@ -154,14 +158,17 @@ export default function MeetingDetailsModal({ isOpen, onClose, meetingData }: Me
                       detailedAttendees.map((attendee: any, index: number) => (
                         <div key={`attendee-${index}`} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
                           <div className="flex items-center space-x-3">
-                            <Avatar className="w-10 h-10">
-                              <AvatarImage src={attendee.profileImageUrl || ''} alt={attendee.firstName} />
-                              <AvatarFallback>
-                                {attendee.firstName?.[0]}{attendee.lastName?.[0]}
-                              </AvatarFallback>
-                            </Avatar>
+                            <UserAvatar 
+                              user={attendee} 
+                              size="md" 
+                              onClick={() => openUserDetail(attendee.id)}
+                              className="w-10 h-10"
+                            />
                             <div>
-                              <div className="font-medium text-gray-900">
+                              <div 
+                                className="font-medium text-gray-900 cursor-pointer hover:text-primary transition-colors"
+                                onClick={() => openUserDetail(attendee.id)}
+                              >
                                 {attendee.firstName} {attendee.lastName}
                               </div>
                               <div className="flex items-center space-x-2 mt-1">
@@ -201,14 +208,19 @@ export default function MeetingDetailsModal({ isOpen, onClose, meetingData }: Me
                         {nonAttendees.map((nonAttendee: any, index: number) => (
                           <div key={`non-attendee-${index}`} className="flex items-center justify-between p-3 bg-gray-100 rounded-lg opacity-60">
                             <div className="flex items-center space-x-3">
-                              <Avatar className="w-10 h-10 grayscale">
-                                <AvatarImage src={nonAttendee.profileImageUrl || ''} alt={nonAttendee.firstName} />
-                                <AvatarFallback className="bg-gray-300 text-gray-600">
-                                  {nonAttendee.firstName?.[0]}{nonAttendee.lastName?.[0]}
-                                </AvatarFallback>
-                              </Avatar>
+                              <div className="grayscale">
+                                <UserAvatar 
+                                  user={nonAttendee} 
+                                  size="md" 
+                                  onClick={() => openUserDetail(nonAttendee.id)}
+                                  className="w-10 h-10"
+                                />
+                              </div>
                               <div>
-                                <div className="font-medium text-gray-500">
+                                <div 
+                                  className="font-medium text-gray-500 cursor-pointer hover:text-gray-700 transition-colors"
+                                  onClick={() => openUserDetail(nonAttendee.id)}
+                                >
                                   {nonAttendee.firstName} {nonAttendee.lastName}
                                 </div>
                                 <div className="flex items-center space-x-2 mt-1">

@@ -96,6 +96,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // User detailed statistics
+  app.get('/api/users/:userId/stats', isAuthenticated, async (req: any, res) => {
+    try {
+      const { userId } = req.params;
+      const userStats = await storage.getUserStats(userId);
+      res.json(userStats);
+    } catch (error) {
+      console.error("Error fetching user stats:", error);
+      res.status(500).json({ message: "Failed to fetch user stats" });
+    }
+  });
+
   // Book routes
   app.get('/api/books', isAuthenticated, async (req, res) => {
     try {

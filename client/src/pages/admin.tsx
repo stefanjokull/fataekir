@@ -14,8 +14,11 @@ import { Link } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { isUnauthorizedError } from "@/lib/authUtils";
+import { UserAvatar } from "@/components/UserAvatar";
+import { useUserDetail } from "@/contexts/UserDetailContext";
 
 export default function AdminPanel() {
+  const { openUserDetail } = useUserDetail();
   const [isAddUserModalOpen, setIsAddUserModalOpen] = useState(false);
   const [editingUser, setEditingUser] = useState<any>(null);
   const [newUser, setNewUser] = useState({
@@ -491,14 +494,19 @@ export default function AdminPanel() {
                     <TableRow key={user.id}>
                       <TableCell>
                         <div className="flex items-center space-x-3">
-                          <Avatar className="w-8 h-8">
-                            <AvatarImage src={user.profileImageUrl || ''} alt={user.firstName} />
-                            <AvatarFallback>
-                              {user.firstName?.[0]}{user.lastName?.[0]}
-                            </AvatarFallback>
-                          </Avatar>
+                          <UserAvatar 
+                            user={user} 
+                            size="sm" 
+                            onClick={() => openUserDetail(user.id)}
+                            className="w-8 h-8"
+                          />
                           <div>
-                            <div className="font-medium">{user.firstName} {user.lastName}</div>
+                            <div 
+                              className="font-medium cursor-pointer hover:text-primary transition-colors"
+                              onClick={() => openUserDetail(user.id)}
+                            >
+                              {user.firstName} {user.lastName}
+                            </div>
                             <div className="text-sm text-gray-500">ID: {user.id}</div>
                           </div>
                         </div>
