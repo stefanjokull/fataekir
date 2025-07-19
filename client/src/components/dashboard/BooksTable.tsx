@@ -52,13 +52,13 @@ export default function BooksTable() {
       <div className="flex items-center">
         <div className="flex -space-x-1 mr-3">
           {visibleAttendees.map((attendee, index) => (
-            <UserAvatar 
-              key={index}
-              user={attendee} 
-              size="md"
-              onClick={() => openUserDetail(attendee.id)}
-              className="ring-1 ring-white"
-            />
+            <div key={index} className="ring-1 ring-white rounded-full">
+              <UserAvatar 
+                user={attendee} 
+                size="md"
+                onClick={() => openUserDetail(attendee.id)}
+              />
+            </div>
           ))}
           {remainingCount > 0 && (
             <div className="w-8 h-8 rounded-full ring-1 ring-white bg-gray-100 flex items-center justify-center">
