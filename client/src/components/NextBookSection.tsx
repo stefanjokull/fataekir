@@ -46,6 +46,10 @@ export default function NextBookSection() {
     queryKey: ['/api/book-suggestions'],
   });
 
+  // Debug logging
+  console.log('Suggestions data:', suggestions);
+  console.log('Filtered suggestions:', filteredSuggestions);
+
   const { data: upcomingData, isLoading: isUpcomingLoading } = useQuery({
     queryKey: ['/api/meetings/upcoming'],
   });
@@ -96,7 +100,7 @@ export default function NextBookSection() {
         }
       }
       
-      // Length filter
+      // Length filter - only apply if both filter is set AND book has page count
       if (lengthFilter !== 'all' && suggestion.pages) {
         switch (lengthFilter) {
           case 'short':
