@@ -16,11 +16,51 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
+      console.log("Fetching user for ID:", userId);
       const user = await storage.getUser(userId);
+      if (!user) {
+        console.log("User not found in database for ID:", userId);
+        return res.status(404).json({ message: "User not found" });
+      }
+      console.log("Successfully fetched user:", user.email);
       res.json(user);
     } catch (error) {
       console.error("Error fetching user:", error);
       res.status(500).json({ message: "Failed to fetch user" });
+    }
+  });
+
+  // Debug endpoint to help diagnose login issues
+  app.get('/api/debug/user/:email', async (req, res) => {
+    try {
+      const email = req.params.email;
+      console.log("Debug: Looking for user with email:", email);
+      
+      const users = await storage.getAllUsers();
+      const user = users.find(u => u.email === email);
+      
+      if (user) {
+        res.json({
+          found: true,
+          user: {
+            id: user.id,
+            email: user.email,
+            firstName: user.firstName,
+            lastName: user.lastName,
+            role: user.role,
+            createdAt: user.createdAt
+          }
+        });
+      } else {
+        res.json({
+          found: false,
+          message: "User not found in database",
+          totalUsers: users.length
+        });
+      }
+    } catch (error) {
+      console.error("Error in debug endpoint:", error);
+      res.status(500).json({ message: "Debug query failed" });
     }
   });
 

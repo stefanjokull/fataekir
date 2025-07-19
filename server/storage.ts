@@ -82,18 +82,33 @@ export class DatabaseStorage implements IStorage {
   }
 
   async upsertUser(userData: UpsertUser): Promise<User> {
-    const [user] = await db
-      .insert(users)
-      .values(userData)
-      .onConflictDoUpdate({
-        target: users.id,
-        set: {
-          ...userData,
-          updatedAt: new Date(),
-        },
-      })
-      .returning();
-    return user;
+    try {
+      console.log("DatabaseStorage: Upserting user data:", userData);
+      
+      // Validate user data structure
+      if (!userData.id) {
+        throw new Error("User ID is required for upsert operation");
+      }
+      
+      const [user] = await db
+        .insert(users)
+        .values(userData)
+        .onConflictDoUpdate({
+          target: users.id,
+          set: {
+            ...userData,
+            updatedAt: new Date(),
+          },
+        })
+        .returning();
+        
+      console.log("DatabaseStorage: Successfully upserted user:", user);
+      return user;
+    } catch (error) {
+      console.error("DatabaseStorage: Error in upsertUser:", error);
+      console.error("DatabaseStorage: User data that caused error:", userData);
+      throw error;
+    }
   }
 
   async getAllUsers(): Promise<User[]> {

@@ -57,13 +57,24 @@ function updateUserSession(
 async function upsertUser(
   claims: any,
 ) {
-  await storage.upsertUser({
-    id: claims["sub"],
-    email: claims["email"],
-    firstName: claims["first_name"],
-    lastName: claims["last_name"],
-    profileImageUrl: claims["profile_image_url"],
-  });
+  try {
+    console.log("Upserting user with claims:", claims);
+    const userData = {
+      id: claims["sub"],
+      email: claims["email"],
+      firstName: claims["first_name"],
+      lastName: claims["last_name"],
+      profileImageUrl: claims["profile_image_url"],
+    };
+    console.log("User data to upsert:", userData);
+    
+    const user = await storage.upsertUser(userData);
+    console.log("Successfully upserted user:", user);
+    return user;
+  } catch (error) {
+    console.error("Error in upsertUser:", error);
+    throw error;
+  }
 }
 
 export async function setupAuth(app: Express) {
@@ -78,10 +89,17 @@ export async function setupAuth(app: Express) {
     tokens: client.TokenEndpointResponse & client.TokenEndpointResponseHelpers,
     verified: passport.AuthenticateCallback
   ) => {
-    const user = {};
-    updateUserSession(user, tokens);
-    await upsertUser(tokens.claims());
-    verified(null, user);
+    try {
+      console.log("Starting authentication verification for user:", tokens.claims()?.email);
+      const user = {};
+      updateUserSession(user, tokens);
+      await upsertUser(tokens.claims());
+      console.log("Authentication verification completed successfully");
+      verified(null, user);
+    } catch (error) {
+      console.error("Error during authentication verification:", error);
+      verified(error, null);
+    }
   };
 
   for (const domain of process.env
@@ -109,10 +127,22 @@ export async function setupAuth(app: Express) {
   });
 
   app.get("/api/callback", (req, res, next) => {
+    console.log("Authentication callback received for hostname:", req.hostname);
+    console.log("Callback query parameters:", req.query);
+    
     passport.authenticate(`replitauth:${req.hostname}`, {
       successReturnToOrRedirect: "/",
       failureRedirect: "/api/login",
-    })(req, res, next);
+    })(req, res, (err) => {
+      if (err) {
+        console.error("Authentication callback error:", err);
+        return res.status(500).json({ 
+          message: "Internal server error during authentication",
+          error: process.env.NODE_ENV === 'development' ? err.message : 'Authentication failed'
+        });
+      }
+      next();
+    });
   });
 
   app.get("/api/logout", (req, res) => {
@@ -128,29 +158,33 @@ export async function setupAuth(app: Express) {
 }
 
 export const isAuthenticated: RequestHandler = async (req, res, next) => {
-  const user = req.user as any;
-
-  if (!req.isAuthenticated() || !user.expires_at) {
-    return res.status(401).json({ message: "Unauthorized" });
-  }
-
-  const now = Math.floor(Date.now() / 1000);
-  if (now <= user.expires_at) {
-    return next();
-  }
-
-  const refreshToken = user.refresh_token;
-  if (!refreshToken) {
-    res.status(401).json({ message: "Unauthorized" });
-    return;
-  }
-
   try {
+    const user = req.user as any;
+
+    if (!req.isAuthenticated() || !user?.expires_at) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+
+    const now = Math.floor(Date.now() / 1000);
+    if (now <= user.expires_at) {
+      return next();
+    }
+
+    const refreshToken = user.refresh_token;
+    if (!refreshToken) {
+      console.log("No refresh token available for user session");
+      res.status(401).json({ message: "Unauthorized" });
+      return;
+    }
+
+    console.log("Attempting to refresh token for user:", user.claims?.email || user.claims?.sub);
     const config = await getOidcConfig();
     const tokenResponse = await client.refreshTokenGrant(config, refreshToken);
     updateUserSession(user, tokenResponse);
+    console.log("Successfully refreshed token");
     return next();
   } catch (error) {
+    console.error("Error in isAuthenticated middleware:", error);
     res.status(401).json({ message: "Unauthorized" });
     return;
   }
