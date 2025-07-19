@@ -52,7 +52,7 @@ export default function BooksTable() {
       <div className="flex items-center">
         <div className="flex -space-x-2 mr-3">
           {visibleAttendees.map((attendee, index) => (
-            <div key={index} className="border-2 border-white rounded-full">
+            <div key={index} className="border border-white rounded-full">
               <UserAvatar 
                 user={attendee} 
                 size="sm" 
@@ -62,7 +62,7 @@ export default function BooksTable() {
             </div>
           ))}
           {remainingCount > 0 && (
-            <div className="w-8 h-8 rounded-full border-2 border-white bg-gray-100 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-full border border-white bg-gray-100 flex items-center justify-center">
               <span className="text-xs font-medium text-gray-600">+{remainingCount}</span>
             </div>
           )}
