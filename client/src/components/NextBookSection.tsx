@@ -365,7 +365,12 @@ export default function NextBookSection() {
 
         {/* Debug Info */}
         <div className="mb-4 p-2 bg-yellow-100 rounded text-sm">
-          Debug: Raw suggestions: {suggestions.length}, Filtered: {filteredSuggestions.length}
+          <div>Debug: Raw suggestions: {suggestions.length}, Filtered: {filteredSuggestions.length}</div>
+          {suggestions.length > 0 && (
+            <div className="mt-1">
+              First suggestion: {JSON.stringify(suggestions[0], null, 2)}
+            </div>
+          )}
         </div>
 
         {/* Suggestions List */}
