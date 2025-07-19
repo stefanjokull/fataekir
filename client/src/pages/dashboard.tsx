@@ -115,28 +115,6 @@ export default function Dashboard() {
           
           {/* Quick Actions Sidebar - Takes 1 column */}
           <div className="space-y-4">
-            {/* Admin Actions */}
-            {user?.role === 'admin' && (
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-lg">Quick Actions</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-3">
-                  <Button 
-                    onClick={() => {
-                      console.log('Dashboard button clicked! Setting isAddBookOpen to true');
-                      setIsAddBookOpen(true);
-                      console.log('State should now be true');
-                    }}
-                    className="w-full bg-primary hover:bg-primary/90"
-                  >
-                    <Plus className="w-4 h-4 mr-2" />
-                    Add Book & Schedule Meeting
-                  </Button>
-                </CardContent>
-              </Card>
-            )}
-
             {/* Club Members */}
             <Card>
               <CardHeader>
@@ -147,57 +125,65 @@ export default function Dashboard() {
               </CardHeader>
               <CardContent>
                 {isUsersLoading ? (
-                  <div className="grid grid-cols-2 gap-3">
-                    {[...Array(6)].map((_, i) => (
+                  <div className="grid grid-cols-2 gap-2">
+                    {[...Array(8)].map((_, i) => (
                       <div key={i} className="flex items-center space-x-2">
-                        <div className="w-8 h-8 bg-gray-200 rounded-full animate-pulse flex-shrink-0" />
+                        <div className="w-6 h-6 bg-gray-200 rounded-full animate-pulse flex-shrink-0" />
                         <div className="h-3 bg-gray-200 rounded animate-pulse flex-1" />
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <div className="grid grid-cols-2 gap-3">
-                    {users?.slice(0, 8).map((member) => (
+                  <div className="grid grid-cols-2 gap-2">
+                    {users?.map((member) => (
                       <div key={member.id} className="flex items-center space-x-2 min-w-0">
                         {member.profileImageUrl ? (
                           <img
                             src={member.profileImageUrl}
                             alt={`${member.firstName} ${member.lastName}`}
-                            className="w-8 h-8 rounded-full object-cover flex-shrink-0"
+                            className="w-6 h-6 rounded-full object-cover flex-shrink-0"
                           />
                         ) : (
-                          <div className="w-8 h-8 bg-gray-300 rounded-full flex items-center justify-center flex-shrink-0">
-                            <User className="h-4 w-4 text-gray-600" />
+                          <div className="w-6 h-6 bg-gray-300 rounded-full flex items-center justify-center flex-shrink-0">
+                            <User className="h-3 w-3 text-gray-600" />
                           </div>
                         )}
                         <div className="min-w-0 flex-1">
-                          <p className="text-xs font-medium text-gray-900 truncate">
+                          <div className="text-xs font-medium text-gray-900 truncate flex items-center">
                             {member.firstName}
                             {member.role === 'admin' && (
-                              <Badge variant="secondary" className="text-xs ml-1 px-1">
+                              <span className="text-xs ml-1 px-1 bg-gray-200 rounded text-gray-600">
                                 A
-                              </Badge>
+                              </span>
                             )}
-                          </p>
+                          </div>
                         </div>
                       </div>
                     ))}
-                    {users && users.length > 8 && (
-                      <div className="col-span-2 text-xs text-gray-500 text-center pt-1 border-t">
-                        +{users.length - 8} more
-                      </div>
-                    )}
                   </div>
                 )}
               </CardContent>
             </Card>
 
-            {/* Navigation Links */}
+            {/* Combined Actions & Explore */}
             <Card>
               <CardHeader>
-                <CardTitle className="text-lg">Explore</CardTitle>
+                <CardTitle className="text-lg">Actions & Explore</CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
+                {user?.role === 'admin' && (
+                  <Button 
+                    onClick={() => {
+                      console.log('Dashboard button clicked! Setting isAddBookOpen to true');
+                      setIsAddBookOpen(true);
+                      console.log('State should now be true');
+                    }}
+                    className="w-full bg-primary hover:bg-primary/90 text-sm"
+                  >
+                    <Plus className="w-4 h-4 mr-2" />
+                    Add Book & Schedule Meeting
+                  </Button>
+                )}
                 <Link href="/suggestions" className="block">
                   <Button variant="outline" className="w-full text-sm">
                     <Heart className="h-4 w-4 mr-2" />
