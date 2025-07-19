@@ -305,15 +305,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Search query is required" });
       }
 
-      // Search for books using Google Books API
+      console.log(`Book search-replace request for book ${bookId}, query: "${searchQuery}", author: "${authorQuery}"`);
+      
+      // First, search existing database for matches (excluding current book)
+      const existingBooks = await storage.searchBooks(searchQuery, authorQuery);
+      const filteredExistingBooks = existingBooks.filter(book => book.id !== bookId);
+      console.log("Found", filteredExistingBooks.length, "existing books in database (excluding current)");
+
+      // Then search Google Books API with enhanced search
       const searchResults = await googleBooksService.searchBooks(searchQuery, authorQuery);
       
       if (!searchResults.items || searchResults.items.length === 0) {
+        console.log("No books found in Google Books API for query:", searchQuery);
+        // Return existing books if Google Books has no results
+        if (filteredExistingBooks.length > 0) {
+          const mappedExisting = filteredExistingBooks.map(book => ({
+            id: book.googleBooksId || `existing-${book.id}`,
+            title: book.title,
+            author: book.author,
+            isbn: book.isbn,
+            imageUrl: book.coverImageUrl,
+            description: book.description,
+            pageCount: book.pages,
+            categories: book.categories,
+            isExisting: true,
+            existingBookId: book.id
+          }));
+          return res.json(mappedExisting);
+        }
         return res.status(404).json({ message: "No books found" });
       }
 
       // Convert Google Books API results to our format
-      const convertedResults = searchResults.items.map(item => ({
+      const googleResults = searchResults.items.map(item => ({
         id: item.id,
         title: item.volumeInfo.title || "Unknown Title",
         author: item.volumeInfo.authors?.join(", ") || "Unknown Author",
@@ -325,9 +349,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
         description: item.volumeInfo.description || null,
         pageCount: item.volumeInfo.pageCount || null,
         categories: item.volumeInfo.categories || null,
+        isExisting: false
       }));
 
-      res.json(convertedResults);
+      // Combine results, prioritizing existing books
+      const combinedResults = [
+        ...filteredExistingBooks.map(book => ({
+          id: book.googleBooksId || `existing-${book.id}`,
+          title: book.title,
+          author: book.author,
+          isbn: book.isbn,
+          imageUrl: book.coverImageUrl,
+          description: book.description,
+          pageCount: book.pages,
+          categories: book.categories,
+          isExisting: true,
+          existingBookId: book.id
+        })),
+        ...googleResults
+      ];
+
+      console.log("Returning", combinedResults.length, "books total (", filteredExistingBooks.length, "existing +", googleResults.length, "from Google Books)");
+      res.json(combinedResults);
     } catch (error) {
       console.error("Error searching books:", error);
       res.status(500).json({ message: "Failed to search books" });
