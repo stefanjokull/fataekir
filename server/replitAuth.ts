@@ -83,7 +83,16 @@ export async function setupAuth(app: Express) {
   app.use(passport.initialize());
   app.use(passport.session());
 
+  // Ensure ppbc.replit.app domain is included for authentication
+  const originalDomains = process.env.REPLIT_DOMAINS || '';
+  const additionalDomain = 'ppbc.replit.app';
+  if (!originalDomains.includes(additionalDomain)) {
+    process.env.REPLIT_DOMAINS = originalDomains ? `${originalDomains},${additionalDomain}` : additionalDomain;
+  }
+  
+  console.log("Setting up authentication with domains:", process.env.REPLIT_DOMAINS);
   const config = await getOidcConfig();
+  console.log("OIDC configuration loaded successfully");
 
   const verify: VerifyFunction = async (
     tokens: client.TokenEndpointResponse & client.TokenEndpointResponseHelpers,
@@ -129,6 +138,8 @@ export async function setupAuth(app: Express) {
   app.get("/api/callback", (req, res, next) => {
     console.log("Authentication callback received for hostname:", req.hostname);
     console.log("Callback query parameters:", req.query);
+    console.log("Available domains:", process.env.REPLIT_DOMAINS);
+    console.log("Strategy name will be:", `replitauth:${req.hostname}`);
     
     passport.authenticate(`replitauth:${req.hostname}`, {
       successReturnToOrRedirect: "/",
@@ -136,11 +147,15 @@ export async function setupAuth(app: Express) {
     })(req, res, (err) => {
       if (err) {
         console.error("Authentication callback error:", err);
+        console.error("Error stack:", err.stack);
         return res.status(500).json({ 
           message: "Internal server error during authentication",
-          error: process.env.NODE_ENV === 'development' ? err.message : 'Authentication failed'
+          error: process.env.NODE_ENV === 'development' ? err.message : 'Authentication failed',
+          hostname: req.hostname,
+          strategy: `replitauth:${req.hostname}`
         });
       }
+      console.log("Authentication callback completed successfully");
       next();
     });
   });
