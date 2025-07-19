@@ -242,3 +242,12 @@ Preferred communication style: Simple, everyday language.
 - **Visual Data Presentation**: Clean card-based layout with icons, badges, and color-coded metrics for easy interpretation
 - **Advanced Statistics API**: New `/api/stats/advanced` endpoint providing comprehensive analytics data for all statistical calculations
 - **Dashboard Integration**: "View Advanced Statistics" button prominently placed on main dashboard for easy access to detailed analytics
+
+### January 2025 - Standalone Book Suggestion System Rebuild
+- **Complete System Redesign**: Removed suggestion functionality from NextBookSection and created dedicated standalone suggestions page
+- **Dedicated Suggestions Page**: Built comprehensive `/suggestions` route with clean, Reddit-style voting interface
+- **Enhanced Next Book Display**: Restored NextBookSection to show rich book details including cover image, description, categories, and meeting information
+- **Voting System**: Implemented upvote/downvote functionality with immediate visual feedback and vote counting
+- **Filtering & Sorting**: Added category filtering, multiple sorting options (votes, newest, oldest, title), and search capabilities
+- **Dashboard Integration**: Added prominent "Book Suggestions & Voting" button on main dashboard for easy access
+- **Clean Separation**: Completely separated suggestion voting from next book scheduling for better user experience and clarity

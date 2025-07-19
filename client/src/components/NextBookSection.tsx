@@ -52,48 +52,100 @@ export default function NextBookSection() {
       </CardHeader>
       <CardContent>
         {upcomingMeeting && book ? (
-          <div className="space-y-4">
-            <div className="flex space-x-4">
-              {book.coverImageUrl && (
+          <div className="space-y-6">
+            {/* Book Cover and Basic Info */}
+            <div className="flex space-x-6">
+              {book.coverImageUrl ? (
                 <img
                   src={book.coverImageUrl}
                   alt={book.title}
-                  className="w-16 h-24 object-cover rounded shadow"
+                  className="w-24 h-36 object-cover rounded-lg shadow-lg flex-shrink-0"
                 />
+              ) : (
+                <div className="w-24 h-36 bg-gray-200 rounded-lg flex items-center justify-center flex-shrink-0">
+                  <BookOpen className="h-8 w-8 text-gray-400" />
+                </div>
               )}
-              <div className="flex-1">
-                <h3 className="font-semibold text-lg">{book.title}</h3>
-                <p className="text-gray-600">{book.author}</p>
-                {book.pages && (
-                  <p className="text-sm text-gray-500 mt-1">{book.pages} pages</p>
+              
+              <div className="flex-1 min-w-0">
+                <h3 className="text-xl font-bold text-gray-900 mb-2">{book.title}</h3>
+                <p className="text-lg text-gray-700 mb-3">{book.author}</p>
+                
+                <div className="flex flex-wrap gap-4 text-sm text-gray-600">
+                  {book.pages && (
+                    <div className="flex items-center space-x-1">
+                      <BookOpen className="h-4 w-4" />
+                      <span>{book.pages} pages</span>
+                    </div>
+                  )}
+                  {book.isbn && (
+                    <div>
+                      <span className="font-medium">ISBN:</span> {book.isbn}
+                    </div>
+                  )}
+                </div>
+
+                {book.categories && book.categories.length > 0 && (
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {book.categories.slice(0, 3).map(category => (
+                      <Badge key={category} variant="secondary" className="text-xs">
+                        {category}
+                      </Badge>
+                    ))}
+                  </div>
                 )}
               </div>
             </div>
 
-            <div className="space-y-2 text-sm">
-              <div className="flex items-center space-x-2">
-                <Calendar className="h-4 w-4 text-gray-500" />
-                <span>{new Date(upcomingMeeting.meetingDate).toLocaleDateString('en-GB', {
-                  weekday: 'long',
-                  day: 'numeric',
-                  month: 'long',
-                  year: 'numeric'
-                })}</span>
-                <span className="text-gray-500">at {upcomingMeeting.meetingTime}</span>
+            {/* Description */}
+            {book.description && (
+              <div className="bg-gray-50 p-4 rounded-lg">
+                <h4 className="font-semibold text-gray-900 mb-2">About this book</h4>
+                <p className="text-sm text-gray-700 leading-relaxed">
+                  {book.description.length > 300 
+                    ? book.description.substring(0, 300) + '...'
+                    : book.description
+                  }
+                </p>
               </div>
-              {upcomingMeeting.location && (
-                <div className="flex items-center space-x-2">
-                  <MapPin className="h-4 w-4 text-gray-500" />
-                  <span>{upcomingMeeting.location}</span>
+            )}
+
+            {/* Meeting Details */}
+            <div className="bg-blue-50 p-4 rounded-lg">
+              <h4 className="font-semibold text-blue-900 mb-3 flex items-center">
+                <Calendar className="h-4 w-4 mr-2" />
+                Meeting Details
+              </h4>
+              <div className="space-y-2 text-sm">
+                <div className="flex items-center space-x-2 text-blue-800">
+                  <Calendar className="h-4 w-4" />
+                  <span className="font-medium">
+                    {new Date(upcomingMeeting.meetingDate).toLocaleDateString('en-GB', {
+                      weekday: 'long',
+                      day: 'numeric',
+                      month: 'long',
+                      year: 'numeric'
+                    })}
+                  </span>
+                  <span>at {upcomingMeeting.meetingTime}</span>
                 </div>
-              )}
+                {upcomingMeeting.location && (
+                  <div className="flex items-center space-x-2 text-blue-800">
+                    <MapPin className="h-4 w-4" />
+                    <span>{upcomingMeeting.location}</span>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         ) : (
-          <div className="text-center py-8">
-            <BookOpen className="h-12 w-12 mx-auto text-gray-400 mb-4" />
-            <p className="text-gray-600 mb-2">No upcoming book scheduled</p>
-            <p className="text-sm text-gray-500">The next book will be announced soon!</p>
+          <div className="text-center py-12">
+            <BookOpen className="h-16 w-16 mx-auto text-gray-400 mb-4" />
+            <h3 className="text-lg font-semibold text-gray-900 mb-2">No upcoming book scheduled</h3>
+            <p className="text-gray-600 mb-4">The next book will be announced soon!</p>
+            <p className="text-sm text-gray-500">
+              Check the suggestions page to vote on books for future meetings.
+            </p>
           </div>
         )}
       </CardContent>
