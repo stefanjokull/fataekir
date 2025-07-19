@@ -110,7 +110,25 @@ export default function AddBookSuggestionModal({ isOpen, onClose }: AddBookSugge
     try {
       const response = await fetch(`/api/google-books/search?q=${encodeURIComponent(searchQuery)}&maxResults=8`);
       const data = await response.json();
-      setSearchResults(data.items || []);
+      
+      if (Array.isArray(data)) {
+        // API returns array of processed books
+        setSearchResults(data.map(book => ({
+          id: book.googleBooksId,
+          volumeInfo: {
+            title: book.title,
+            authors: book.author ? [book.author] : [],
+            description: book.description,
+            pageCount: book.pageCount,
+            categories: book.categories || [],
+            imageLinks: book.imageUrl ? { thumbnail: book.imageUrl } : undefined,
+            industryIdentifiers: book.isbn ? [{ type: 'ISBN_13', identifier: book.isbn }] : []
+          }
+        })));
+      } else {
+        // Fallback for original Google Books format
+        setSearchResults(data.items || []);
+      }
     } catch (error) {
       toast({
         title: "Search Error",

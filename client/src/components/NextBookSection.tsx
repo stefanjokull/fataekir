@@ -6,7 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Input } from '@/components/ui/input';
-import { BookOpen, ChevronUp, ChevronDown, Plus, Calendar, Trash2, Filter } from 'lucide-react';
+import { BookOpen, ChevronUp, ChevronDown, Plus, Calendar, Trash2, Filter, MapPin } from 'lucide-react';
 import { apiRequest } from '@/lib/queryClient';
 import { useAuth } from '@/hooks/useAuth';
 import AddBookSuggestionModal from './AddBookSuggestionModal';
@@ -44,6 +44,10 @@ export default function NextBookSection() {
 
   const { data: suggestions = [], isLoading } = useQuery({
     queryKey: ['/api/book-suggestions'],
+  });
+
+  const { data: upcomingData, isLoading: isUpcomingLoading } = useQuery({
+    queryKey: ['/api/meetings/upcoming'],
   });
 
   const voteMutation = useMutation({
@@ -169,11 +173,11 @@ export default function NextBookSection() {
     return <Badge variant={variant} className="text-xs">{label}</Badge>;
   };
 
-  if (isLoading) {
+  if (isLoading || isUpcomingLoading) {
     return (
       <Card className="mb-6">
         <CardHeader>
-          <CardTitle>Next Book Suggestions</CardTitle>
+          <CardTitle>Next Book</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="animate-pulse space-y-4">
@@ -186,13 +190,89 @@ export default function NextBookSection() {
     );
   }
 
+  // Show upcoming book if one is scheduled
+  if (upcomingData?.meeting && upcomingData?.book) {
+    const { meeting, book } = upcomingData;
+    return (
+      <Card className="mb-6 border-l-4 border-l-green-500">
+        <CardHeader>
+          <CardTitle className="flex items-center">
+            <BookOpen className="h-5 w-5 mr-2 text-green-600" />
+            Next Book: {book.title}
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="flex items-start space-x-4">
+            <div className="flex-shrink-0">
+              {book.coverImageUrl ? (
+                <img 
+                  src={book.coverImageUrl} 
+                  alt={book.title}
+                  className="w-20 h-28 object-cover rounded shadow-sm"
+                />
+              ) : (
+                <div className="w-20 h-28 bg-gray-200 rounded flex items-center justify-center">
+                  <BookOpen className="h-10 w-10 text-gray-400" />
+                </div>
+              )}
+            </div>
+            
+            <div className="flex-1">
+              <h3 className="font-semibold text-xl text-gray-900 mb-1">
+                {book.title}
+              </h3>
+              <p className="text-gray-600 mb-3">by {book.author}</p>
+              
+              <div className="flex items-center text-sm text-gray-500 space-x-4 mb-3">
+                <div className="flex items-center">
+                  <Calendar className="h-4 w-4 mr-1" />
+                  {new Date(meeting.meetingDate).toLocaleDateString('en-US', {
+                    weekday: 'long',
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                  })}
+                </div>
+                <div className="flex items-center">
+                  <MapPin className="h-4 w-4 mr-1" />
+                  {meeting.location}
+                </div>
+              </div>
+              
+              {book.pages && (
+                <Badge variant="secondary" className="mr-2">
+                  {book.pages} pages
+                </Badge>
+              )}
+              
+              {book.categories?.slice(0, 3).map(category => (
+                <Badge key={category} variant="outline" className="mr-2 text-xs">
+                  {category}
+                </Badge>
+              ))}
+            </div>
+          </div>
+          
+          {book.description && (
+            <p className="text-sm text-gray-700 mt-4 line-clamp-3">
+              {book.description}
+            </p>
+          )}
+        </CardContent>
+      </Card>
+    );
+  }
+
+  // Only show suggestions section if no upcoming book is scheduled
   return (
     <Card className="mb-6">
       <CardHeader>
         <div className="flex items-center justify-between">
           <CardTitle className="flex items-center">
             <BookOpen className="h-5 w-5 mr-2 text-blue-600" />
-            Next Book Suggestions
+            Suggest Next Book
           </CardTitle>
           <Button onClick={() => setIsAddModalOpen(true)} size="sm">
             <Plus className="h-4 w-4 mr-2" />
