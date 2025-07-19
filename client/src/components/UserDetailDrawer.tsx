@@ -84,16 +84,16 @@ export function UserDetailDrawer({ userId, isOpen, onClose }: UserDetailDrawerPr
     const hasDecimal = rating % 1 !== 0;
     
     for (let i = 0; i < fullStars; i++) {
-      stars.push(<Star key={i} className="w-3 h-3 fill-yellow-400 text-yellow-400" />);
+      stars.push(<Star key={i} className="w-4 h-4 fill-yellow-400 text-yellow-400" />);
     }
     
     if (hasDecimal) {
-      stars.push(<Star key="decimal" className="w-3 h-3 fill-yellow-400/50 text-yellow-400" />);
+      stars.push(<Star key="decimal" className="w-4 h-4 fill-yellow-400/50 text-yellow-400" />);
     }
     
     const emptyStars = 5 - Math.ceil(rating);
     for (let i = 0; i < emptyStars; i++) {
-      stars.push(<Star key={`empty-${i}`} className="w-3 h-3 text-gray-300" />);
+      stars.push(<Star key={`empty-${i}`} className="w-4 h-4 text-gray-300" />);
     }
     
     return stars;
@@ -442,10 +442,10 @@ export function UserDetailDrawer({ userId, isOpen, onClose }: UserDetailDrawerPr
                           <div className="flex-shrink-0 ml-4">
                             {bookData.userAttended && bookData.userRating ? (
                               <div className="text-right">
-                                <div className="flex items-center justify-end space-x-1">
+                                <div className="flex items-center justify-end space-x-1 mb-1">
                                   {renderStarRating(bookData.userRating)}
                                 </div>
-                                <div className="text-xs text-muted-foreground mt-1">
+                                <div className="text-sm font-bold text-gray-900 bg-yellow-50 px-2 py-1 rounded">
                                   {bookData.userRating.toFixed(1)}
                                 </div>
                               </div>

@@ -6,7 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { Edit, ArrowUpDown, Star } from "lucide-react";
+import { Edit, ArrowUpDown, Star, BookOpen } from "lucide-react";
 import { UserAvatar } from "@/components/UserAvatar";
 import { useUserDetail } from "@/contexts/UserDetailContext";
 
@@ -187,11 +187,17 @@ export default function BooksTable() {
                       <TableCell>
                         <div className="flex items-center space-x-4">
                           <div className="flex-shrink-0">
-                            <img 
-                              src={meeting.book.coverImageUrl || '/placeholder-book.jpg'} 
-                              alt={meeting.book.title} 
-                              className="w-10 h-14 rounded object-cover shadow-sm"
-                            />
+                            {meeting.book.coverImageUrl ? (
+                              <img 
+                                src={meeting.book.coverImageUrl} 
+                                alt={meeting.book.title} 
+                                className="w-10 h-14 rounded object-cover shadow-sm"
+                              />
+                            ) : (
+                              <div className="w-10 h-14 bg-gray-200 rounded flex items-center justify-center">
+                                <BookOpen className="h-5 w-5 text-gray-400" />
+                              </div>
+                            )}
                           </div>
                           <div>
                             <div className="text-sm font-medium text-gray-900">{meeting.book.title}</div>
