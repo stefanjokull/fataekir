@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { useQuery } from "@tanstack/react-query";
+import { useUserDetail } from "@/contexts/UserDetailContext";
 import { BookOpen, Bell, Settings, LogOut, Plus, BarChart3, Heart, Users, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -18,6 +19,7 @@ export default function Dashboard() {
   const [isAddBookOpen, setIsAddBookOpen] = useState(false);
   const { toast } = useToast();
   const { user, isAuthenticated, isLoading } = useAuth();
+  const { openUserDetail } = useUserDetail();
 
   // Fetch users for the members section
   const { data: users, isLoading: isUsersLoading } = useQuery({
@@ -140,7 +142,7 @@ export default function Dashboard() {
                         key={member.id}
                         className="flex items-center space-x-2 min-w-0 p-1 rounded hover:bg-gray-100 transition-colors cursor-pointer text-left"
                         onClick={() => {
-                          window.location.href = `/users/${member.id}`;
+                          openUserDetail(member.id);
                         }}
                       >
                         {member.profileImageUrl ? (
