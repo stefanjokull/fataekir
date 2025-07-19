@@ -90,7 +90,8 @@ export default function MeetingDetailsModal({ isOpen, onClose, meetingData }: Me
                       <Clock className="w-4 h-4 mr-1" />
                       <span>{new Date(meeting.meetingDate).toLocaleTimeString('en-GB', { 
                         hour: '2-digit', 
-                        minute: '2-digit' 
+                        minute: '2-digit',
+                        hour12: false
                       })}</span>
                     </div>
                     {meeting.location && (

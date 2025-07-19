@@ -158,8 +158,8 @@ export default function NextBookSection() {
     setIsSelectModalOpen(true);
   };
 
-  const getVoteScore = (suggestion: BookSuggestion) => {
-    return suggestion.upVotes - suggestion.downVotes;
+  const getVoteScore = (suggestion: any) => {
+    return (parseInt(suggestion.upVotes) || 0) - (parseInt(suggestion.downVotes) || 0);
   };
 
   const getPagesBadge = (pages?: number) => {
@@ -235,13 +235,15 @@ export default function NextBookSection() {
               <div className="flex items-center text-sm text-gray-500 space-x-4 mb-3">
                 <div className="flex items-center">
                   <Calendar className="h-4 w-4 mr-1" />
-                  {new Date(meeting.meetingDate).toLocaleDateString('en-US', {
+                  {new Date(meeting.meetingDate).toLocaleDateString('en-GB', {
                     weekday: 'long',
                     year: 'numeric',
                     month: 'long',
-                    day: 'numeric',
+                    day: 'numeric'
+                  })} at {new Date(meeting.meetingDate).toLocaleTimeString('en-GB', {
                     hour: '2-digit',
-                    minute: '2-digit'
+                    minute: '2-digit',
+                    hour12: false
                   })}
                 </div>
                 <div className="flex items-center">
@@ -271,13 +273,31 @@ export default function NextBookSection() {
           )}
           
           <div className="mt-4 pt-4 border-t border-gray-200">
-            <p className="text-sm text-gray-600 mb-2">
-              Want to suggest a book for future meetings?
-            </p>
-            <Button onClick={() => setIsAddModalOpen(true)} variant="outline" size="sm">
-              <Plus className="h-4 w-4 mr-2" />
-              Suggest a Book
-            </Button>
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-gray-600 mb-2">
+                  Want to suggest a book for future meetings?
+                </p>
+                <Button onClick={() => setIsAddModalOpen(true)} variant="outline" size="sm">
+                  <Plus className="h-4 w-4 mr-2" />
+                  Suggest a Book
+                </Button>
+              </div>
+              {user?.role === 'admin' && (
+                <div className="flex space-x-2">
+                  <Button 
+                    onClick={() => {
+                      // Open edit modal for this book/meeting
+                      window.location.href = `/`; // Navigate to main page where edit functionality exists
+                    }}
+                    variant="default" 
+                    size="sm"
+                  >
+                    Edit Meeting Details
+                  </Button>
+                </div>
+              )}
+            </div>
           </div>
         </CardContent>
         
@@ -370,13 +390,20 @@ export default function NextBookSection() {
           </p>
         </div>
 
-        {/* Debug Info */}
-        <div className="mb-4 p-2 bg-yellow-100 rounded text-sm">
-          <div>Debug: Raw suggestions: {suggestions.length}, Filtered: {filteredSuggestions.length}</div>
+
+
+        {/* Debug Info - temporary */}
+        <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded">
+          <p className="text-sm text-blue-800">
+            Debug: Found {suggestions.length} total suggestions, {filteredSuggestions.length} after filtering
+          </p>
           {suggestions.length > 0 && (
-            <div className="mt-1">
-              First suggestion: {JSON.stringify(suggestions[0], null, 2)}
-            </div>
+            <details className="mt-2">
+              <summary className="text-xs text-blue-600 cursor-pointer">Show raw data</summary>
+              <pre className="text-xs mt-2 bg-white p-2 rounded overflow-auto max-h-32">
+                {JSON.stringify(suggestions.slice(0,2), null, 2)}
+              </pre>
+            </details>
           )}
         </div>
 
@@ -402,7 +429,7 @@ export default function NextBookSection() {
           </div>
         ) : (
           <div className="space-y-4">
-            {filteredSuggestions.map((suggestion: BookSuggestion) => (
+            {filteredSuggestions.map((suggestion: any) => (
               <Card key={suggestion.id} className="border-l-4 border-l-blue-500">
                 <CardContent className="pt-4">
                   <div className="flex items-start space-x-4">
