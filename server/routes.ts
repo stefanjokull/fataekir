@@ -848,7 +848,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
             }
             
             // Extract the book info
-            const bookInfo = googleBooksService.extractBookInfo(bestMatch);
+            if (!bestMatch) {
+              console.log(`No suitable match found for ${book.title}`);
+              continue;
+            }
+            
+            const bookInfo = googleBooksService.extractBookInfo(bestMatch.volumeInfo);
+            console.log(`✓ Found match for ${book.title}: ${bestMatch.volumeInfo.title} by ${bestMatch.volumeInfo.authors?.join(', ')}`);
+            console.log(`  Image URL: ${bookInfo.imageUrl ? 'Found' : 'None'}`);
+            console.log(`  Pages: ${bookInfo.pageCount || 'Unknown'}`);
+            console.log(`  Categories: ${bookInfo.categories?.length || 0} found`);
             
             // Update the book with Google Books data
             await storage.updateBookWithGoogleData(book.id, {
