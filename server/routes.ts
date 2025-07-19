@@ -891,6 +891,147 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Book suggestions routes
+  app.get('/api/book-suggestions', async (req, res) => {
+    try {
+      const suggestions = await storage.getAllBookSuggestions();
+      res.json(suggestions);
+    } catch (error) {
+      console.error("Error fetching book suggestions:", error);
+      res.status(500).json({ message: "Failed to fetch book suggestions" });
+    }
+  });
+
+  app.post('/api/book-suggestions', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const suggestionData = { ...req.body, suggestedBy: userId };
+      
+      const suggestion = await storage.createBookSuggestion(suggestionData);
+      res.json(suggestion);
+    } catch (error) {
+      console.error("Error creating book suggestion:", error);
+      res.status(500).json({ message: "Failed to create book suggestion" });
+    }
+  });
+
+  app.post('/api/book-suggestions/:id/vote', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const suggestionId = parseInt(req.params.id);
+      const { vote } = req.body; // 'up' or 'down'
+      
+      if (!['up', 'down'].includes(vote)) {
+        return res.status(400).json({ message: "Vote must be 'up' or 'down'" });
+      }
+      
+      const voteData = { suggestionId, userId, vote };
+      const newVote = await storage.voteOnSuggestion(voteData);
+      res.json(newVote);
+    } catch (error) {
+      console.error("Error voting on suggestion:", error);
+      res.status(500).json({ message: "Failed to vote on suggestion" });
+    }
+  });
+
+  app.delete('/api/book-suggestions/:id/vote', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const suggestionId = parseInt(req.params.id);
+      
+      const success = await storage.removeVote(suggestionId, userId);
+      if (success) {
+        res.json({ message: "Vote removed successfully" });
+      } else {
+        res.status(404).json({ message: "Vote not found" });
+      }
+    } catch (error) {
+      console.error("Error removing vote:", error);
+      res.status(500).json({ message: "Failed to remove vote" });
+    }
+  });
+
+  app.post('/api/book-suggestions/:id/select', isAuthenticated, async (req: any, res) => {
+    try {
+      const user = await storage.getUser(req.user.claims.sub);
+      if (user?.role !== 'admin') {
+        return res.status(403).json({ message: "Only admins can select books" });
+      }
+      
+      const suggestionId = parseInt(req.params.id);
+      const { meetingDate, location } = req.body;
+      
+      // Get the suggestion details
+      const suggestions = await storage.getAllBookSuggestions();
+      const suggestion = suggestions.find(s => s.id === suggestionId);
+      
+      if (!suggestion) {
+        return res.status(404).json({ message: "Suggestion not found" });
+      }
+      
+      // Create the book first
+      const bookData = {
+        title: suggestion.title,
+        author: suggestion.author,
+        isbn: suggestion.isbn,
+        googleBooksId: suggestion.googleBooksId,
+        coverImageUrl: suggestion.coverImageUrl,
+        description: suggestion.description,
+        pages: suggestion.pages,
+        categories: suggestion.categories,
+      };
+      
+      const book = await storage.createBook(bookData);
+      
+      // Create the meeting
+      const meetingData = {
+        bookId: book.id,
+        meetingDate: new Date(meetingDate),
+        location,
+        status: 'upcoming' as const,
+      };
+      
+      const meeting = await storage.createMeeting(meetingData);
+      
+      // Mark suggestion as selected
+      await storage.updateBookSuggestionStatus(suggestionId, 'selected');
+      
+      res.json({ book, meeting });
+    } catch (error) {
+      console.error("Error selecting book suggestion:", error);
+      res.status(500).json({ message: "Failed to select book suggestion" });
+    }
+  });
+
+  app.delete('/api/book-suggestions/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const user = await storage.getUser(req.user.claims.sub);
+      const suggestionId = parseInt(req.params.id);
+      
+      // Check if user is admin or the person who suggested the book
+      const suggestions = await storage.getAllBookSuggestions();
+      const suggestion = suggestions.find(s => s.id === suggestionId);
+      
+      if (!suggestion) {
+        return res.status(404).json({ message: "Suggestion not found" });
+      }
+      
+      if (user?.role !== 'admin' && suggestion.suggestedBy !== req.user.claims.sub) {
+        return res.status(403).json({ message: "You can only delete your own suggestions" });
+      }
+      
+      const success = await storage.deleteBookSuggestion(suggestionId);
+      if (success) {
+        res.json({ message: "Suggestion deleted successfully" });
+      } else {
+        res.status(404).json({ message: "Suggestion not found" });
+      }
+    } catch (error) {
+      console.error("Error deleting book suggestion:", error);
+      res.status(500).json({ message: "Failed to delete book suggestion" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

@@ -3,6 +3,8 @@ import {
   books,
   meetings,
   attendance,
+  bookSuggestions,
+  bookVotes,
   type User,
   type UpsertUser,
   type Book,
@@ -11,6 +13,10 @@ import {
   type InsertMeeting,
   type Attendance,
   type InsertAttendance,
+  type BookSuggestion,
+  type InsertBookSuggestion,
+  type BookVote,
+  type InsertBookVote,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, asc, and, sql } from "drizzle-orm";
@@ -54,6 +60,17 @@ export interface IStorage {
   getDashboardStats(): Promise<any>;
   getAdvancedStats(): Promise<any>;
   getUserStats(userId: string): Promise<any>;
+  
+  // Book suggestions operations
+  getAllBookSuggestions(): Promise<any[]>;
+  createBookSuggestion(suggestion: InsertBookSuggestion): Promise<BookSuggestion>;
+  updateBookSuggestionStatus(id: number, status: string): Promise<BookSuggestion | undefined>;
+  deleteBookSuggestion(id: number): Promise<boolean>;
+  
+  // Book votes operations
+  voteOnSuggestion(vote: InsertBookVote): Promise<BookVote>;
+  removeVote(suggestionId: number, userId: string): Promise<boolean>;
+  getUserVoteForSuggestion(suggestionId: number, userId: string): Promise<BookVote | undefined>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -707,6 +724,102 @@ export class DatabaseStorage implements IStorage {
         highestRatedGenres: []
       };
     }
+  }
+
+  // Book suggestions operations
+  async getAllBookSuggestions(): Promise<any[]> {
+    const suggestions = await db
+      .select({
+        id: bookSuggestions.id,
+        title: bookSuggestions.title,
+        author: bookSuggestions.author,
+        isbn: bookSuggestions.isbn,
+        googleBooksId: bookSuggestions.googleBooksId,
+        coverImageUrl: bookSuggestions.coverImageUrl,
+        description: bookSuggestions.description,
+        pages: bookSuggestions.pages,
+        categories: bookSuggestions.categories,
+        status: bookSuggestions.status,
+        createdAt: bookSuggestions.createdAt,
+        suggestedBy: bookSuggestions.suggestedBy,
+        suggestedByName: sql<string>`${users.firstName} || ' ' || ${users.lastName}`.as('suggestedByName'),
+        upVotes: sql<number>`COUNT(CASE WHEN ${bookVotes.vote} = 'up' THEN 1 END)`.as('upVotes'),
+        downVotes: sql<number>`COUNT(CASE WHEN ${bookVotes.vote} = 'down' THEN 1 END)`.as('downVotes'),
+        totalVotes: sql<number>`COUNT(${bookVotes.id})`.as('totalVotes'),
+      })
+      .from(bookSuggestions)
+      .leftJoin(users, eq(bookSuggestions.suggestedBy, users.id))
+      .leftJoin(bookVotes, eq(bookSuggestions.id, bookVotes.suggestionId))
+      .where(eq(bookSuggestions.status, 'active'))
+      .groupBy(bookSuggestions.id, users.firstName, users.lastName)
+      .orderBy(desc(sql`COUNT(CASE WHEN ${bookVotes.vote} = 'up' THEN 1 END) - COUNT(CASE WHEN ${bookVotes.vote} = 'down' THEN 1 END)`));
+
+    return suggestions;
+  }
+
+  async createBookSuggestion(suggestion: InsertBookSuggestion): Promise<BookSuggestion> {
+    const [newSuggestion] = await db
+      .insert(bookSuggestions)
+      .values(suggestion)
+      .returning();
+    return newSuggestion;
+  }
+
+  async updateBookSuggestionStatus(id: number, status: string): Promise<BookSuggestion | undefined> {
+    const [updated] = await db
+      .update(bookSuggestions)
+      .set({ status: status as any, updatedAt: new Date() })
+      .where(eq(bookSuggestions.id, id))
+      .returning();
+    return updated;
+  }
+
+  async deleteBookSuggestion(id: number): Promise<boolean> {
+    // First delete all votes for this suggestion
+    await db.delete(bookVotes).where(eq(bookVotes.suggestionId, id));
+    
+    // Then delete the suggestion
+    const result = await db.delete(bookSuggestions).where(eq(bookSuggestions.id, id));
+    return result.rowCount > 0;
+  }
+
+  // Book votes operations
+  async voteOnSuggestion(vote: InsertBookVote): Promise<BookVote> {
+    // First remove any existing vote from this user for this suggestion
+    await db
+      .delete(bookVotes)
+      .where(and(
+        eq(bookVotes.suggestionId, vote.suggestionId),
+        eq(bookVotes.userId, vote.userId)
+      ));
+
+    // Then insert the new vote
+    const [newVote] = await db
+      .insert(bookVotes)
+      .values(vote)
+      .returning();
+    return newVote;
+  }
+
+  async removeVote(suggestionId: number, userId: string): Promise<boolean> {
+    const result = await db
+      .delete(bookVotes)
+      .where(and(
+        eq(bookVotes.suggestionId, suggestionId),
+        eq(bookVotes.userId, userId)
+      ));
+    return result.rowCount > 0;
+  }
+
+  async getUserVoteForSuggestion(suggestionId: number, userId: string): Promise<BookVote | undefined> {
+    const [vote] = await db
+      .select()
+      .from(bookVotes)
+      .where(and(
+        eq(bookVotes.suggestionId, suggestionId),
+        eq(bookVotes.userId, userId)
+      ));
+    return vote;
   }
 
   async getUserStats(userId: string): Promise<any> {

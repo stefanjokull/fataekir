@@ -5,7 +5,7 @@ import { BookOpen, Bell, Settings, LogOut, Plus, BarChart3 } from "lucide-react"
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import NextBookSection from "@/components/dashboard/NextBookSection";
+import NextBookSection from "@/components/NextBookSection";
 import BooksTable from "@/components/dashboard/BooksTable";
 import SimpleAddBookModal from "@/components/dashboard/SimpleAddBookModal";
 import BookClubStats from "@/components/dashboard/BookClubStats";

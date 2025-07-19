@@ -78,6 +78,33 @@ export const attendance = pgTable("attendance", {
   attendanceUnique: index("attendance_meeting_user_idx").on(table.meetingId, table.userId),
 }));
 
+export const bookSuggestions = pgTable("book_suggestions", {
+  id: serial("id").primaryKey(),
+  title: varchar("title").notNull(),
+  author: varchar("author").notNull(),
+  isbn: varchar("isbn"),
+  googleBooksId: varchar("google_books_id"),
+  coverImageUrl: varchar("cover_image_url"),
+  description: text("description"),
+  pages: integer("pages"),
+  categories: text("categories").array(),
+  suggestedBy: varchar("suggested_by").references(() => users.id).notNull(),
+  status: varchar("status", { enum: ["active", "selected", "rejected"] }).default("active").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const bookVotes = pgTable("book_votes", {
+  id: serial("id").primaryKey(),
+  suggestionId: integer("suggestion_id").references(() => bookSuggestions.id).notNull(),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  vote: varchar("vote", { enum: ["up", "down"] }).notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => ({
+  // Ensure one vote per user per suggestion
+  voteUnique: index("book_votes_suggestion_user_idx").on(table.suggestionId, table.userId),
+}));
+
 // Relations
 export const usersRelations = relations(users, ({ many }) => ({
   attendance: many(attendance),
@@ -102,6 +129,25 @@ export const attendanceRelations = relations(attendance, ({ one }) => ({
   }),
   user: one(users, {
     fields: [attendance.userId],
+    references: [users.id],
+  }),
+}));
+
+export const bookSuggestionsRelations = relations(bookSuggestions, ({ one, many }) => ({
+  suggestedByUser: one(users, {
+    fields: [bookSuggestions.suggestedBy],
+    references: [users.id],
+  }),
+  votes: many(bookVotes),
+}));
+
+export const bookVotesRelations = relations(bookVotes, ({ one }) => ({
+  suggestion: one(bookSuggestions, {
+    fields: [bookVotes.suggestionId],
+    references: [bookSuggestions.id],
+  }),
+  user: one(users, {
+    fields: [bookVotes.userId],
     references: [users.id],
   }),
 }));
@@ -133,6 +179,17 @@ export const upsertUserSchema = createInsertSchema(users).omit({
   updatedAt: true,
 });
 
+export const insertBookSuggestionSchema = createInsertSchema(bookSuggestions).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertBookVoteSchema = createInsertSchema(bookVotes).omit({
+  id: true,
+  createdAt: true,
+});
+
 // Types
 export type UpsertUser = z.infer<typeof upsertUserSchema>;
 export type User = typeof users.$inferSelect;
@@ -142,3 +199,7 @@ export type Meeting = typeof meetings.$inferSelect;
 export type InsertMeeting = z.infer<typeof insertMeetingSchema>;
 export type Attendance = typeof attendance.$inferSelect;
 export type InsertAttendance = z.infer<typeof insertAttendanceSchema>;
+export type BookSuggestion = typeof bookSuggestions.$inferSelect;
+export type InsertBookSuggestion = z.infer<typeof insertBookSuggestionSchema>;
+export type BookVote = typeof bookVotes.$inferSelect;
+export type InsertBookVote = z.infer<typeof insertBookVoteSchema>;
