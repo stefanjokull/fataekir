@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
 import { Calendar, Clock, MapPin, Star, Users, BookOpen, UserCheck, MonitorSpeaker } from "lucide-react";
+import { renderHeatColoredStars } from "@/lib/ratingUtils";
 import { useQuery } from "@tanstack/react-query";
 import { UserAvatar } from "@/components/UserAvatar";
 import { useUserDetail } from "@/contexts/UserDetailContext";
@@ -32,24 +33,7 @@ export default function MeetingDetailsModal({ isOpen, onClose, meetingData }: Me
   const nonAttendees = allAttendanceData?.filter((person: any) => !person.attended) || [];
 
   const renderStars = (rating: number) => {
-    const stars = [];
-    const fullStars = Math.floor(rating);
-    const hasHalfStar = rating % 1 !== 0;
-
-    for (let i = 0; i < fullStars; i++) {
-      stars.push(<Star key={i} className="w-4 h-4 fill-yellow-400 text-yellow-400" />);
-    }
-
-    if (hasHalfStar) {
-      stars.push(<Star key="half" className="w-4 h-4 fill-yellow-400 text-yellow-400 opacity-50" />);
-    }
-
-    const remainingStars = 5 - stars.length;
-    for (let i = 0; i < remainingStars; i++) {
-      stars.push(<Star key={`empty-${i}`} className="w-4 h-4 text-gray-300" />);
-    }
-
-    return stars;
+    return renderHeatColoredStars(rating, "w-4 h-4");
   };
 
   return (

@@ -77,9 +77,12 @@ export default function BookClubStats() {
 
   const getRatingColor = (rating: number) => {
     if (rating >= 4.5) return "text-green-600";
-    if (rating >= 4.0) return "text-blue-600";
+    if (rating >= 4.0) return "text-green-500";
     if (rating >= 3.5) return "text-yellow-600";
-    return "text-gray-600";
+    if (rating >= 3.0) return "text-orange-600";
+    if (rating >= 2.5) return "text-orange-700";
+    if (rating >= 2.0) return "text-red-500";
+    return "text-red-600";
   };
 
   const getStarDisplay = (rating: number) => {
