@@ -122,48 +122,64 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/books/search', isAuthenticated, async (req, res) => {
     try {
       const query = req.query.q as string;
+      const author = req.query.author as string;
+      
       if (!query) {
         return res.status(400).json({ message: "Query parameter 'q' is required" });
       }
 
-      console.log("Book search request for query:", query);
+      console.log("Book search request for query:", query, "author:", author);
       
-      // Check if this is a specific book search that might need manual handling
-      const isAbundanceSearch = query.toLowerCase().includes('abundance') && 
-                               query.toLowerCase().includes('ezra');
-      
-      if (isAbundanceSearch) {
-        console.log("Detected search for 'Abundance' by Ezra Klein, trying specific search");
-        try {
-          // Try specific search for this book
-          const specificSearch = await googleBooksService.searchBooks("Abundance Ezra Klein");
-          if (specificSearch.items && specificSearch.items.length > 0) {
-            const books = specificSearch.items.map(item => ({
-              googleBooksId: item.id,
-              ...googleBooksService.extractBookInfo(item.volumeInfo)
-            }));
-            console.log("Found", books.length, "books with specific search");
-            return res.json(books);
-          }
-        } catch (error) {
-          console.error("Specific search failed:", error);
-        }
-      }
-      
-      const searchResults = await googleBooksService.searchBooks(query);
+      // First, search existing database for matches
+      const existingBooks = await storage.searchBooks(query, author);
+      console.log("Found", existingBooks.length, "existing books in database");
+
+      // Then search Google Books API with enhanced search
+      const searchResults = await googleBooksService.searchBooks(query, author);
       
       if (!searchResults.items || searchResults.items.length === 0) {
-        console.log("No books found for query:", query);
+        console.log("No books found in Google Books API for query:", query);
+        // Return existing books if Google Books has no results
+        if (existingBooks.length > 0) {
+          const mappedExisting = existingBooks.map(book => ({
+            googleBooksId: book.googleBooksId || null,
+            title: book.title,
+            author: book.author,
+            isbn: book.isbn,
+            imageUrl: book.coverImageUrl,
+            description: book.description,
+            pageCount: book.pages,
+            categories: book.categories,
+            isExisting: true,
+            existingBookId: book.id
+          }));
+          return res.json(mappedExisting);
+        }
         return res.json([]);
       }
 
-      const books = searchResults.items.map(item => ({
+      const googleBooks = searchResults.items.map(item => ({
         googleBooksId: item.id,
+        isExisting: false,
         ...googleBooksService.extractBookInfo(item.volumeInfo)
       }));
 
-      console.log("Returning", books.length, "books for query:", query);
-      res.json(books);
+      // Combine results, prioritizing existing books
+      const combinedResults = [...existingBooks.map(book => ({
+        googleBooksId: book.googleBooksId || null,
+        title: book.title,
+        author: book.author,
+        isbn: book.isbn,
+        imageUrl: book.coverImageUrl,
+        description: book.description,
+        pageCount: book.pages,
+        categories: book.categories,
+        isExisting: true,
+        existingBookId: book.id
+      })), ...googleBooks];
+
+      console.log("Returning", combinedResults.length, "books total (", existingBooks.length, "existing +", googleBooks.length, "from Google Books )");
+      res.json(combinedResults);
     } catch (error) {
       console.error("Error searching books:", error);
       res.status(500).json({ message: "Failed to search books" });

@@ -31,79 +31,79 @@ export class GoogleBooksService {
   }
 
   async searchBooks(query: string, authorQuery?: string, maxResults: number = 20): Promise<GoogleBooksResponse> {
-    // Try a more specific search first
-    let enhancedQuery = query.includes(' ') ? `"${query}"` : query;
+    const searchStrategies = [];
     
-    // Add author query if provided
+    // Strategy 1: Exact phrase with author (if provided)
     if (authorQuery) {
-      enhancedQuery += ` inauthor:"${authorQuery}"`;
+      const exactWithAuthor = `"${query}" inauthor:"${authorQuery}"`;
+      searchStrategies.push({ query: exactWithAuthor, description: "exact title with author" });
     }
     
-    const url = `${this.baseUrl}?q=${encodeURIComponent(enhancedQuery)}&maxResults=${maxResults}&key=${this.apiKey}`;
+    // Strategy 2: Exact phrase without author
+    const exactTitle = query.includes(' ') ? `"${query}"` : query;
+    searchStrategies.push({ query: exactTitle, description: "exact title" });
     
-    try {
-      console.log("Searching Google Books with enhanced query:", enhancedQuery);
-      console.log("Google Books API URL:", url.replace(this.apiKey, 'HIDDEN_API_KEY'));
-      
-      const response = await fetch(url);
-      if (!response.ok) {
-        throw new Error(`Google Books API error: ${response.status}`);
-      }
-      
-      const data = await response.json();
-      console.log("Google Books API response:", { 
-        totalItems: data.totalItems, 
-        returnedItems: data.items?.length || 0 
-      });
-      
-      // If exact phrase search didn't work well, try multiple fallback strategies
-      if (!data.items || data.items.length < 3) {
-        console.log("Trying fallback search strategies");
-        
-        // Strategy 1: Search without quotes
-        const fallbackUrl1 = `${this.baseUrl}?q=${encodeURIComponent(query)}&maxResults=${maxResults}&key=${this.apiKey}`;
-        const fallbackResponse1 = await fetch(fallbackUrl1);
-        if (fallbackResponse1.ok) {
-          const fallbackData1 = await fallbackResponse1.json();
-          if (fallbackData1.items && fallbackData1.items.length > (data.items?.length || 0)) {
-            console.log("Using fallback results (no quotes)");
-            return fallbackData1;
-          }
-        }
-        
-        // Strategy 2: Search with only author if provided
-        if (authorQuery) {
-          const fallbackUrl2 = `${this.baseUrl}?q=${encodeURIComponent(`inauthor:"${authorQuery}"`)}&maxResults=${maxResults}&key=${this.apiKey}`;
-          const fallbackResponse2 = await fetch(fallbackUrl2);
-          if (fallbackResponse2.ok) {
-            const fallbackData2 = await fallbackResponse2.json();
-            if (fallbackData2.items && fallbackData2.items.length > (data.items?.length || 0)) {
-              console.log("Using fallback results (author only)");
-              return fallbackData2;
-            }
-          }
-        }
-        
-        // Strategy 3: Search with individual words from the title
-        const words = query.split(' ').filter(word => word.length > 2);
-        if (words.length > 1) {
-          const fallbackUrl3 = `${this.baseUrl}?q=${encodeURIComponent(words.join(' OR '))}&maxResults=${maxResults}&key=${this.apiKey}`;
-          const fallbackResponse3 = await fetch(fallbackUrl3);
-          if (fallbackResponse3.ok) {
-            const fallbackData3 = await fallbackResponse3.json();
-            if (fallbackData3.items && fallbackData3.items.length > (data.items?.length || 0)) {
-              console.log("Using fallback results (word search)");
-              return fallbackData3;
-            }
-          }
-        }
-      }
-      
-      return data;
-    } catch (error) {
-      console.error("Error fetching from Google Books API:", error);
-      throw error;
+    // Strategy 3: Title words + author (if provided)
+    if (authorQuery) {
+      const titleWordsWithAuthor = `${query} inauthor:"${authorQuery}"`;
+      searchStrategies.push({ query: titleWordsWithAuthor, description: "title words with author" });
     }
+    
+    // Strategy 4: Just the title words
+    searchStrategies.push({ query: query, description: "title words only" });
+    
+    // Strategy 5: Individual words with OR
+    const words = query.split(' ').filter(word => word.length > 2);
+    if (words.length > 1) {
+      searchStrategies.push({ query: words.join(' OR '), description: "individual words with OR" });
+    }
+    
+    // Strategy 6: Author only (if provided)
+    if (authorQuery) {
+      searchStrategies.push({ query: `inauthor:"${authorQuery}"`, description: "author only" });
+    }
+    
+    // Strategy 7: Combined title and author without quotes
+    if (authorQuery) {
+      searchStrategies.push({ query: `${query} ${authorQuery}`, description: "title and author combined" });
+    }
+    
+    // Try each strategy until we get good results
+    for (const strategy of searchStrategies) {
+      try {
+        const url = `${this.baseUrl}?q=${encodeURIComponent(strategy.query)}&maxResults=${maxResults}&key=${this.apiKey}`;
+        
+        console.log(`Trying search strategy: ${strategy.description}`);
+        console.log("Query:", strategy.query);
+        console.log("URL:", url.replace(this.apiKey, 'HIDDEN_API_KEY'));
+        
+        const response = await fetch(url);
+        if (!response.ok) {
+          console.log(`Strategy "${strategy.description}" failed with status: ${response.status}`);
+          continue;
+        }
+        
+        const data = await response.json();
+        console.log("Google Books API response:", { 
+          strategy: strategy.description,
+          totalItems: data.totalItems, 
+          returnedItems: data.items?.length || 0 
+        });
+        
+        // Return results if we have a decent number of items
+        if (data.items && data.items.length >= 1) {
+          console.log(`Using results from strategy: ${strategy.description}`);
+          return data;
+        }
+      } catch (error) {
+        console.error(`Error with strategy "${strategy.description}":`, error);
+        continue;
+      }
+    }
+    
+    // If all strategies failed, return empty result
+    console.log("All search strategies failed");
+    return { items: [], totalItems: 0 };
   }
 
   async getBookById(googleBooksId: string): Promise<GoogleBookInfo | null> {

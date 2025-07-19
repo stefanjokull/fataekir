@@ -19,7 +19,7 @@ import {
   type InsertBookVote,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc, asc, and, sql } from "drizzle-orm";
+import { eq, desc, asc, and, sql, or, ilike } from "drizzle-orm";
 
 // Interface for storage operations
 export interface IStorage {
@@ -40,6 +40,7 @@ export interface IStorage {
   deleteBook(id: number): Promise<boolean>;
   getBooksWithoutGoogleData(): Promise<Book[]>;
   updateBookWithGoogleData(id: number, data: Partial<Book>): Promise<Book | undefined>;
+  searchBooks(query: string, author?: string): Promise<Book[]>;
   
   // Meeting operations
   getAllMeetings(): Promise<Meeting[]>;
@@ -202,6 +203,30 @@ export class DatabaseStorage implements IStorage {
       .where(eq(books.id, id))
       .returning();
     return updatedBook;
+  }
+
+  async searchBooks(query: string, author?: string): Promise<Book[]> {
+    const queryLower = query.toLowerCase();
+    const authorLower = author?.toLowerCase();
+    
+    let whereConditions = [
+      or(
+        ilike(books.title, `%${queryLower}%`),
+        ilike(books.author, `%${queryLower}%`)
+      )
+    ];
+    
+    if (authorLower) {
+      whereConditions.push(ilike(books.author, `%${authorLower}%`));
+    }
+    
+    const matchingBooks = await db
+      .select()
+      .from(books)
+      .where(and(...whereConditions))
+      .limit(10);
+    
+    return matchingBooks;
   }
 
   // Meeting operations
