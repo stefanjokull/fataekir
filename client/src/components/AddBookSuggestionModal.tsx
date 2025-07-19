@@ -108,16 +108,16 @@ export default function AddBookSuggestionModal({ isOpen, onClose }: AddBookSugge
     
     setIsSearching(true);
     try {
-      const response = await fetch(`/api/google-books/search?q=${encodeURIComponent(searchQuery)}&maxResults=8`);
+      const response = await fetch(`/api/books/search?q=${encodeURIComponent(searchQuery)}&maxResults=8`);
       const data = await response.json();
       
       if (Array.isArray(data)) {
-        // API returns array of processed books
+        // API returns array of processed books from our backend
         setSearchResults(data.map(book => ({
           id: book.googleBooksId,
           volumeInfo: {
             title: book.title,
-            authors: book.author ? [book.author] : [],
+            authors: book.author ? book.author.split(', ') : [],
             description: book.description,
             pageCount: book.pageCount,
             categories: book.categories || [],
@@ -126,10 +126,10 @@ export default function AddBookSuggestionModal({ isOpen, onClose }: AddBookSugge
           }
         })));
       } else {
-        // Fallback for original Google Books format
-        setSearchResults(data.items || []);
+        setSearchResults([]);
       }
     } catch (error) {
+      console.error('Search error:', error);
       toast({
         title: "Search Error",
         description: "Failed to search books. Please try again.",
