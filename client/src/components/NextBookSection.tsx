@@ -42,8 +42,10 @@ export default function NextBookSection() {
   const [lengthFilter, setLengthFilter] = useState<string>('all');
   const [sortBy, setSortBy] = useState<string>('votes');
 
-  const { data: suggestions = [], isLoading } = useQuery({
+  const { data: suggestions = [], isLoading, refetch: refetchSuggestions } = useQuery({
     queryKey: ['/api/book-suggestions'],
+    staleTime: 0, // Always consider data stale
+    cacheTime: 0, // Don't cache data
   });
 
   const { data: upcomingData, isLoading: isUpcomingLoading } = useQuery({
@@ -278,7 +280,14 @@ export default function NextBookSection() {
                 <p className="text-sm text-gray-600 mb-2">
                   Want to suggest a book for future meetings?
                 </p>
-                <Button onClick={() => setIsAddModalOpen(true)} variant="outline" size="sm">
+                <Button 
+                  onClick={() => {
+                    console.log('Opening add modal from upcoming book section');
+                    setIsAddModalOpen(true);
+                  }} 
+                  variant="outline" 
+                  size="sm"
+                >
                   <Plus className="h-4 w-4 mr-2" />
                   Suggest a Book
                 </Button>
@@ -394,9 +403,21 @@ export default function NextBookSection() {
 
         {/* Debug Info - temporary */}
         <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded">
-          <p className="text-sm text-blue-800">
-            Debug: Found {suggestions.length} total suggestions, {filteredSuggestions.length} after filtering
-          </p>
+          <div className="flex items-center justify-between">
+            <p className="text-sm text-blue-800">
+              Debug: Found {suggestions.length} total suggestions, {filteredSuggestions.length} after filtering
+            </p>
+            <Button 
+              size="sm" 
+              variant="outline"
+              onClick={() => {
+                console.log('Manual refresh triggered');
+                refetchSuggestions();
+              }}
+            >
+              Refresh Data
+            </Button>
+          </div>
           {suggestions.length > 0 && (
             <details className="mt-2">
               <summary className="text-xs text-blue-600 cursor-pointer">Show raw data</summary>

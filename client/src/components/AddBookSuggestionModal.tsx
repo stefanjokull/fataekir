@@ -70,18 +70,26 @@ export default function AddBookSuggestionModal({ isOpen, onClose }: AddBookSugge
 
   const createMutation = useMutation({
     mutationFn: async (data: any) => {
-      return apiRequest('POST', '/api/book-suggestions', data);
+      console.log('Creating suggestion with data:', data);
+      const response = await apiRequest('POST', '/api/book-suggestions', data);
+      console.log('Suggestion created successfully:', response);
+      return response;
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
+      console.log('Mutation success, invalidating cache');
+      // Force refresh the suggestions data immediately
+      queryClient.invalidateQueries({ queryKey: ['/api/book-suggestions'] });
+      queryClient.refetchQueries({ queryKey: ['/api/book-suggestions'] });
+      
       toast({
         title: "Success",
         description: "Book suggestion added successfully!",
       });
-      queryClient.invalidateQueries({ queryKey: ['/api/book-suggestions'] });
       onClose();
       resetForm();
     },
     onError: (error) => {
+      console.error('Error creating suggestion:', error);
       toast({
         title: "Error",
         description: "Failed to add book suggestion. Please try again.",
