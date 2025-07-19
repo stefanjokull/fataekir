@@ -147,44 +147,44 @@ export default function Dashboard() {
               </CardHeader>
               <CardContent>
                 {isUsersLoading ? (
-                  <div className="space-y-3">
-                    {[...Array(4)].map((_, i) => (
-                      <div key={i} className="flex items-center space-x-3">
-                        <div className="w-8 h-8 bg-gray-200 rounded-full animate-pulse" />
-                        <div className="h-4 bg-gray-200 rounded animate-pulse flex-1" />
+                  <div className="grid grid-cols-2 gap-3">
+                    {[...Array(6)].map((_, i) => (
+                      <div key={i} className="flex items-center space-x-2">
+                        <div className="w-8 h-8 bg-gray-200 rounded-full animate-pulse flex-shrink-0" />
+                        <div className="h-3 bg-gray-200 rounded animate-pulse flex-1" />
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <div className="space-y-3">
-                    {users?.slice(0, 5).map((member) => (
-                      <div key={member.id} className="flex items-center space-x-3">
+                  <div className="grid grid-cols-2 gap-3">
+                    {users?.slice(0, 8).map((member) => (
+                      <div key={member.id} className="flex items-center space-x-2 min-w-0">
                         {member.profileImageUrl ? (
                           <img
                             src={member.profileImageUrl}
                             alt={`${member.firstName} ${member.lastName}`}
-                            className="w-8 h-8 rounded-full object-cover"
+                            className="w-8 h-8 rounded-full object-cover flex-shrink-0"
                           />
                         ) : (
-                          <div className="w-8 h-8 bg-gray-300 rounded-full flex items-center justify-center">
+                          <div className="w-8 h-8 bg-gray-300 rounded-full flex items-center justify-center flex-shrink-0">
                             <User className="h-4 w-4 text-gray-600" />
                           </div>
                         )}
-                        <div className="flex-1 min-w-0">
-                          <p className="text-sm font-medium text-gray-900 truncate">
-                            {member.firstName} {member.lastName}
+                        <div className="min-w-0 flex-1">
+                          <p className="text-xs font-medium text-gray-900 truncate">
+                            {member.firstName}
+                            {member.role === 'admin' && (
+                              <Badge variant="secondary" className="text-xs ml-1 px-1">
+                                A
+                              </Badge>
+                            )}
                           </p>
-                          {member.role === 'admin' && (
-                            <Badge variant="secondary" className="text-xs mt-1">
-                              Admin
-                            </Badge>
-                          )}
                         </div>
                       </div>
                     ))}
-                    {users && users.length > 5 && (
-                      <div className="text-xs text-gray-500 text-center pt-2 border-t">
-                        +{users.length - 5} more members
+                    {users && users.length > 8 && (
+                      <div className="col-span-2 text-xs text-gray-500 text-center pt-1 border-t">
+                        +{users.length - 8} more
                       </div>
                     )}
                   </div>
