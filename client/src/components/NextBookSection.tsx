@@ -88,7 +88,13 @@ export default function NextBookSection() {
 
   // Filter and sort suggestions
   const filteredSuggestions = suggestions
-    .filter((suggestion: BookSuggestion) => {
+    .filter((suggestion: any) => {
+      // Basic data validation
+      if (!suggestion || !suggestion.id || !suggestion.title) {
+        console.log('Invalid suggestion data:', suggestion);
+        return false;
+      }
+
       // Category filter
       if (categoryFilter !== 'all') {
         if (!suggestion.categories?.includes(categoryFilter)) {
@@ -98,31 +104,32 @@ export default function NextBookSection() {
       
       // Length filter - only apply if both filter is set AND book has page count
       if (lengthFilter !== 'all' && suggestion.pages) {
+        const pages = parseInt(suggestion.pages) || 0;
         switch (lengthFilter) {
           case 'short':
-            if (suggestion.pages > 250) return false;
+            if (pages > 250) return false;
             break;
           case 'medium':
-            if (suggestion.pages <= 250 || suggestion.pages > 400) return false;
+            if (pages <= 250 || pages > 400) return false;
             break;
           case 'long':
-            if (suggestion.pages <= 400) return false;
+            if (pages <= 400) return false;
             break;
         }
       }
       
       return true;
     })
-    .sort((a: BookSuggestion, b: BookSuggestion) => {
+    .sort((a: any, b: any) => {
       switch (sortBy) {
         case 'votes':
-          const aNet = a.upVotes - a.downVotes;
-          const bNet = b.upVotes - b.downVotes;
+          const aNet = (parseInt(a.upVotes) || 0) - (parseInt(a.downVotes) || 0);
+          const bNet = (parseInt(b.upVotes) || 0) - (parseInt(b.downVotes) || 0);
           return bNet - aNet;
         case 'recent':
           return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
         case 'pages':
-          return (a.pages || 0) - (b.pages || 0);
+          return (parseInt(a.pages) || 0) - (parseInt(b.pages) || 0);
         case 'title':
           return a.title.localeCompare(b.title);
         default:
