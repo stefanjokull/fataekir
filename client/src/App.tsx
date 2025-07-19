@@ -11,6 +11,7 @@ import Landing from "@/pages/landing";
 import Dashboard from "@/pages/dashboard";
 import AdminPanel from "@/pages/admin";
 import StatsPage from "@/pages/stats";
+import Suggestions from "@/pages/suggestions";
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -24,6 +25,7 @@ function Router() {
           <Route path="/" component={Dashboard} />
           <Route path="/admin" component={AdminPanel} />
           <Route path="/stats" component={StatsPage} />
+          <Route path="/suggestions" component={Suggestions} />
         </>
       )}
       <Route component={NotFound} />

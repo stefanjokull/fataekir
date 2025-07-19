@@ -260,12 +260,28 @@ export default function NextBookSection() {
               {book.description}
             </p>
           )}
+          
+          <div className="mt-4 pt-4 border-t border-gray-200">
+            <p className="text-sm text-gray-600 mb-2">
+              Want to suggest a book for future meetings?
+            </p>
+            <Button onClick={() => setIsAddModalOpen(true)} variant="outline" size="sm">
+              <Plus className="h-4 w-4 mr-2" />
+              Suggest a Book
+            </Button>
+          </div>
         </CardContent>
+        
+        {/* Modals for upcoming book view */}
+        <AddBookSuggestionModal 
+          isOpen={isAddModalOpen}
+          onClose={() => setIsAddModalOpen(false)}
+        />
       </Card>
     );
   }
 
-  // Only show suggestions section if no upcoming book is scheduled
+  // Always show suggestions section
   return (
     <Card className="mb-6">
       <CardHeader>

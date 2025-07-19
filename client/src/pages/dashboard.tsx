@@ -121,8 +121,14 @@ export default function Dashboard() {
         {/* Book Club Statistics */}
         <BookClubStats />
 
-        {/* Advanced Stats Link */}
-        <div className="mb-6 text-center">
+        {/* Navigation Links */}
+        <div className="mb-6 text-center space-x-4">
+          <Link href="/suggestions">
+            <Button variant="outline" size="sm" className="text-sm">
+              <BookOpen className="h-4 w-4 mr-2" />
+              Book Suggestions & Voting
+            </Button>
+          </Link>
           <Link href="/stats">
             <Button variant="outline" size="sm" className="text-sm">
               <BarChart3 className="h-4 w-4 mr-2" />
