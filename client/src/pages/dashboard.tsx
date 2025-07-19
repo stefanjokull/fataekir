@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
-import { BookOpen, Bell, Settings, LogOut, Plus, BarChart3 } from "lucide-react";
+import { BookOpen, Bell, Settings, LogOut, Plus, BarChart3, Heart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -125,7 +125,7 @@ export default function Dashboard() {
         <div className="mb-6 text-center space-x-4">
           <Link href="/suggestions">
             <Button variant="outline" size="sm" className="text-sm">
-              <BookOpen className="h-4 w-4 mr-2" />
+              <Heart className="h-4 w-4 mr-2" />
               Book Suggestions & Voting
             </Button>
           </Link>

@@ -4,7 +4,8 @@ import { useToast } from "@/hooks/use-toast";
 import { BookOpen, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
-import NextBookSection from "@/components/NextBookSection";
+import SuggestionsPage from "@/components/SuggestionsPage";
+import logoImg from "@assets/ChatGPT Image Jul 10, 2025, 11_23_06 PM_1752189806199.png";
 
 export default function Suggestions() {
   const { toast } = useToast();
@@ -51,7 +52,7 @@ export default function Suggestions() {
                 </Button>
               </Link>
               <div className="flex items-center space-x-3">
-                <BookOpen className="h-8 w-8 text-blue-600" />
+                <img src={logoImg} alt="Logo" className="h-8 w-8" />
                 <div>
                   <h1 className="text-2xl font-bold text-gray-900">Book Suggestions</h1>
                   <p className="text-sm text-gray-600">Vote on and suggest books for future meetings</p>
@@ -64,7 +65,7 @@ export default function Suggestions() {
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <NextBookSection />
+        <SuggestionsPage />
       </main>
     </div>
   );
