@@ -203,10 +203,18 @@ export default function BooksTable() {
                       </TableCell>
                       <TableCell>
                         <div className="text-sm text-gray-900">
-                          {new Date(meeting.meeting.meetingDate).toLocaleDateString()}
+                          {new Date(meeting.meeting.meetingDate).toLocaleDateString('en-GB', {
+                            day: 'numeric',
+                            month: 'short',
+                            year: 'numeric'
+                          })}
                         </div>
                         <div className="text-sm text-gray-500">
-                          {new Date(meeting.meeting.meetingDate).toLocaleTimeString()}
+                          {new Date(meeting.meeting.meetingDate).toLocaleTimeString('en-GB', {
+                            hour: '2-digit',
+                            minute: '2-digit',
+                            hour12: false
+                          })}
                         </div>
                       </TableCell>
                       <TableCell>
