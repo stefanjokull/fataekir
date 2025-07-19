@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
-import { BookOpen, Bell, Settings, LogOut, Plus, BarChart3, Heart } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { BookOpen, Bell, Settings, LogOut, Plus, BarChart3, Heart, Users, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -17,6 +18,12 @@ export default function Dashboard() {
   const [isAddBookOpen, setIsAddBookOpen] = useState(false);
   const { toast } = useToast();
   const { user, isAuthenticated, isLoading } = useAuth();
+
+  // Fetch users for the members section
+  const { data: users, isLoading: isUsersLoading } = useQuery({
+    queryKey: ['/api/users'],
+    enabled: isAuthenticated,
+  });
 
   // Redirect to login if not authenticated
   useEffect(() => {
@@ -129,6 +136,61 @@ export default function Dashboard() {
                 </CardContent>
               </Card>
             )}
+
+            {/* Club Members */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg flex items-center">
+                  <Users className="h-5 w-5 mr-2" />
+                  Club Members
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                {isUsersLoading ? (
+                  <div className="space-y-3">
+                    {[...Array(4)].map((_, i) => (
+                      <div key={i} className="flex items-center space-x-3">
+                        <div className="w-8 h-8 bg-gray-200 rounded-full animate-pulse" />
+                        <div className="h-4 bg-gray-200 rounded animate-pulse flex-1" />
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    {users?.slice(0, 5).map((member) => (
+                      <div key={member.id} className="flex items-center space-x-3">
+                        {member.profileImageUrl ? (
+                          <img
+                            src={member.profileImageUrl}
+                            alt={`${member.firstName} ${member.lastName}`}
+                            className="w-8 h-8 rounded-full object-cover"
+                          />
+                        ) : (
+                          <div className="w-8 h-8 bg-gray-300 rounded-full flex items-center justify-center">
+                            <User className="h-4 w-4 text-gray-600" />
+                          </div>
+                        )}
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-medium text-gray-900 truncate">
+                            {member.firstName} {member.lastName}
+                          </p>
+                          {member.role === 'admin' && (
+                            <Badge variant="secondary" className="text-xs mt-1">
+                              Admin
+                            </Badge>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                    {users && users.length > 5 && (
+                      <div className="text-xs text-gray-500 text-center pt-2 border-t">
+                        +{users.length - 5} more members
+                      </div>
+                    )}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
 
             {/* Navigation Links */}
             <Card>
