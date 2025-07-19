@@ -127,9 +127,9 @@ export class GoogleBooksService {
     title: string;
     author: string;
     isbn: string | null;
-    coverImageUrl: string | null;
+    imageUrl: string | null;
     description: string | null;
-    pages: number | null;
+    pageCount: number | null;
     categories: string[] | null;
   } {
     // Force HTTPS for Google Books image URLs to avoid mixed content warnings
@@ -142,9 +142,9 @@ export class GoogleBooksService {
       isbn: volumeInfo.industryIdentifiers?.find(id => id.type === "ISBN_13")?.identifier || 
             volumeInfo.industryIdentifiers?.find(id => id.type === "ISBN_10")?.identifier || 
             null,
-      coverImageUrl: secureImageUrl,
+      imageUrl: secureImageUrl,
       description: volumeInfo.description || null,
-      pages: volumeInfo.pageCount || null,
+      pageCount: volumeInfo.pageCount || null,
       categories: volumeInfo.categories || null,
     };
   }

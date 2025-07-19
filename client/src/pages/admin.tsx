@@ -201,6 +201,40 @@ export default function AdminPanel() {
     },
   });
 
+  const autoPopulateGoogleDataMutation = useMutation({
+    mutationFn: async () => {
+      const response = await apiRequest('POST', '/api/books/auto-populate-google-data');
+      return response;
+    },
+    onSuccess: (data) => {
+      toast({
+        title: "Success",
+        description: `Updated ${data.updatedCount} of ${data.totalBooksProcessed} books with Google Books data!`,
+      });
+      queryClient.invalidateQueries({ queryKey: ['/api/meetings/completed'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/stats/dashboard'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/stats/advanced'] });
+    },
+    onError: (error) => {
+      if (isUnauthorizedError(error)) {
+        toast({
+          title: "Unauthorized",
+          description: "You are logged out. Logging in again...",
+          variant: "destructive",
+        });
+        setTimeout(() => {
+          window.location.href = "/api/login";
+        }, 500);
+        return;
+      }
+      toast({
+        title: "Error",
+        description: "Failed to auto-populate Google Books data. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
   const resetForm = () => {
     setNewUser({
       id: '',
@@ -335,6 +369,15 @@ export default function AdminPanel() {
             <p className="text-gray-600">Manage users and system settings</p>
           </div>
           <div className="flex items-center gap-3">
+            <Button 
+              onClick={() => autoPopulateGoogleDataMutation.mutate()} 
+              disabled={autoPopulateGoogleDataMutation.isPending}
+              variant="outline"
+              className="flex items-center gap-2"
+            >
+              <BookOpen className="w-4 h-4" />
+              {autoPopulateGoogleDataMutation.isPending ? "Auto-Populating..." : "Auto-Populate Books"}
+            </Button>
             <Button 
               onClick={() => updatePagesMutation.mutate()} 
               disabled={updatePagesMutation.isPending}

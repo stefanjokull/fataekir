@@ -32,6 +32,8 @@ export interface IStorage {
   createBook(book: InsertBook): Promise<Book>;
   updateBook(id: number, book: Partial<InsertBook>): Promise<Book | undefined>;
   deleteBook(id: number): Promise<boolean>;
+  getBooksWithoutGoogleData(): Promise<Book[]>;
+  updateBookWithGoogleData(id: number, data: Partial<Book>): Promise<Book | undefined>;
   
   // Meeting operations
   getAllMeetings(): Promise<Meeting[]>;
@@ -166,6 +168,23 @@ export class DatabaseStorage implements IStorage {
       console.error('Error in deleteBook:', error);
       throw error;
     }
+  }
+
+  async getBooksWithoutGoogleData(): Promise<Book[]> {
+    return await db
+      .select()
+      .from(books)
+      .where(sql`${books.googleBooksId} IS NULL OR ${books.coverImageUrl} IS NULL`)
+      .orderBy(asc(books.title));
+  }
+
+  async updateBookWithGoogleData(id: number, data: Partial<Book>): Promise<Book | undefined> {
+    const [updatedBook] = await db
+      .update(books)
+      .set({ ...data, updatedAt: new Date() })
+      .where(eq(books.id, id))
+      .returning();
+    return updatedBook;
   }
 
   // Meeting operations

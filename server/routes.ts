@@ -797,6 +797,99 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Auto-populate missing Google Books data (admin only)
+  app.post('/api/books/auto-populate-google-data', isAuthenticated, requireAdmin, async (req: any, res) => {
+    try {
+      console.log("Starting auto-population of Google Books data...");
+      
+      // Get books missing Google Books data
+      const booksNeedingData = await storage.getBooksWithoutGoogleData();
+      console.log(`Found ${booksNeedingData.length} books needing Google Books data`);
+      
+      let updatedCount = 0;
+      let errorCount = 0;
+      const errors: string[] = [];
+      
+      for (const book of booksNeedingData) {
+        try {
+          console.log(`Processing: ${book.title} by ${book.author}`);
+          
+          // Search Google Books API
+          const searchResults = await googleBooksService.searchBooks(book.title, book.author, 5);
+          
+          if (searchResults.items && searchResults.items.length > 0) {
+            // Find the best match
+            let bestMatch = searchResults.items[0];
+            
+            // Try to find exact title match or close match
+            for (const item of searchResults.items) {
+              const bookTitle = item.volumeInfo.title.toLowerCase();
+              const targetTitle = book.title.toLowerCase();
+              const bookAuthor = item.volumeInfo.authors?.[0]?.toLowerCase() || '';
+              const targetAuthor = book.author.toLowerCase();
+              
+              // Exact title match
+              if (bookTitle === targetTitle) {
+                bestMatch = item;
+                break;
+              }
+              
+              // Title contains target title and author matches
+              if (bookTitle.includes(targetTitle) && bookAuthor.includes(targetAuthor)) {
+                bestMatch = item;
+                break;
+              }
+              
+              // Author matches exactly
+              if (bookAuthor === targetAuthor) {
+                bestMatch = item;
+                break;
+              }
+            }
+            
+            // Extract the book info
+            const bookInfo = googleBooksService.extractBookInfo(bestMatch);
+            
+            // Update the book with Google Books data
+            await storage.updateBookWithGoogleData(book.id, {
+              googleBooksId: bestMatch.id,
+              coverImageUrl: bookInfo.imageUrl || book.coverImageUrl,
+              description: bookInfo.description || book.description,
+              pages: bookInfo.pageCount || book.pages,
+              categories: bookInfo.categories || book.categories,
+              isbn: bookInfo.isbn || book.isbn
+            });
+            
+            updatedCount++;
+            console.log(`✓ Updated: ${book.title} - found Google Books data`);
+          } else {
+            console.log(`✗ No results found for: ${book.title} by ${book.author}`);
+            errors.push(`No Google Books results for: ${book.title} by ${book.author}`);
+          }
+        } catch (error) {
+          errorCount++;
+          const errorMsg = `Error processing ${book.title}: ${error instanceof Error ? error.message : 'Unknown error'}`;
+          errors.push(errorMsg);
+          console.error(errorMsg);
+        }
+        
+        // Add a small delay to avoid rate limiting
+        await new Promise(resolve => setTimeout(resolve, 200));
+      }
+      
+      res.json({
+        message: "Auto-population completed",
+        totalBooksProcessed: booksNeedingData.length,
+        updatedCount,
+        errorCount,
+        errors: errors.length > 0 ? errors.slice(0, 10) : [] // Limit errors to avoid large responses
+      });
+    } catch (error) {
+      console.error("Error in auto-populate:", error);
+      res.status(500).json({ message: "Failed to auto-populate Google Books data" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
