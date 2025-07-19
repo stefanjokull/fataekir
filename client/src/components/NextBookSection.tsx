@@ -46,10 +46,6 @@ export default function NextBookSection() {
     queryKey: ['/api/book-suggestions'],
   });
 
-  // Debug logging
-  console.log('Suggestions data:', suggestions);
-  console.log('Filtered suggestions:', filteredSuggestions);
-
   const { data: upcomingData, isLoading: isUpcomingLoading } = useQuery({
     queryKey: ['/api/meetings/upcoming'],
   });
@@ -133,6 +129,10 @@ export default function NextBookSection() {
           return 0;
       }
     });
+
+  // Debug logging after filteredSuggestions is calculated
+  console.log('Suggestions data:', suggestions);
+  console.log('Filtered suggestions:', filteredSuggestions);
 
   const handleVote = (suggestionId: number, vote: 'up' | 'down') => {
     voteMutation.mutate({ suggestionId, vote });
