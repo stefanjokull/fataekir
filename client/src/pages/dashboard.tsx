@@ -136,7 +136,14 @@ export default function Dashboard() {
                 ) : (
                   <div className="grid grid-cols-2 gap-2">
                     {users?.map((member) => (
-                      <div key={member.id} className="flex items-center space-x-2 min-w-0">
+                      <button
+                        key={member.id}
+                        className="flex items-center space-x-2 min-w-0 p-1 rounded hover:bg-gray-100 transition-colors cursor-pointer text-left"
+                        onClick={() => {
+                          // You can add member detail functionality here
+                          console.log('Clicked member:', member.firstName, member.lastName);
+                        }}
+                      >
                         {member.profileImageUrl ? (
                           <img
                             src={member.profileImageUrl}
@@ -158,7 +165,7 @@ export default function Dashboard() {
                             )}
                           </div>
                         </div>
-                      </div>
+                      </button>
                     ))}
                   </div>
                 )}
