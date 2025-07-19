@@ -5,7 +5,9 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { BookOpen, ChevronUp, ChevronDown, Plus, Search, ThumbsUp, Trash2 } from 'lucide-react';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { BookOpen, ChevronUp, ChevronDown, Plus, Search, ThumbsUp, Trash2, Users } from 'lucide-react';
 import { apiRequest } from '@/lib/queryClient';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
@@ -28,6 +30,12 @@ interface BookSuggestion {
   createdAt: string;
   hasUserVoted?: boolean;
   userVoteType?: 'up' | 'down';
+  voters?: Array<{
+    userId: string;
+    userName: string;
+    profileImage?: string;
+    voteType: 'up' | 'down';
+  }>;
 }
 
 export default function SuggestionsPage() {
@@ -44,9 +52,6 @@ export default function SuggestionsPage() {
 
   const { data: suggestions = [], isLoading } = useQuery({
     queryKey: ['/api/book-suggestions'],
-    onSuccess: (data) => {
-      setLocalSuggestions(data);
-    }
   });
 
   // Use local suggestions for immediate updates
@@ -259,26 +264,62 @@ export default function SuggestionsPage() {
                       {/* Actions */}
                       <div className="flex items-center space-x-2">
                         {/* Voting */}
-                        <div className="flex items-center space-x-1">
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => handleVote(suggestion.id, 'up')}
-                            className="p-2"
-                          >
-                            <ChevronUp className="h-4 w-4" />
-                          </Button>
-                          <span className="text-sm font-medium min-w-[2rem] text-center">
-                            {suggestion.upVotes - suggestion.downVotes}
-                          </span>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => handleVote(suggestion.id, 'down')}
-                            className="p-2"
-                          >
-                            <ChevronDown className="h-4 w-4" />
-                          </Button>
+                        <div className="flex flex-col items-center space-y-3">
+                          {/* Vote buttons */}
+                          <div className="flex items-center space-x-1">
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => handleVote(suggestion.id, 'up')}
+                              className="p-2"
+                            >
+                              <ChevronUp className="h-4 w-4" />
+                            </Button>
+                            <span className="text-sm font-medium min-w-[2rem] text-center">
+                              {suggestion.upVotes - suggestion.downVotes}
+                            </span>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => handleVote(suggestion.id, 'down')}
+                              className="p-2"
+                            >
+                              <ChevronDown className="h-4 w-4" />
+                            </Button>
+                          </div>
+
+                          {/* Voter profile pictures */}
+                          {suggestion.voters && suggestion.voters.length > 0 && (
+                            <TooltipProvider>
+                              <div className="flex items-center space-x-1">
+                                <Users className="h-3 w-3 text-gray-400" />
+                                <div className="flex -space-x-1">
+                                  {suggestion.voters.slice(0, 5).map((voter, index) => (
+                                    <Tooltip key={voter.userId}>
+                                      <TooltipTrigger>
+                                        <Avatar className="h-6 w-6 border border-white">
+                                          <AvatarImage src={voter.profileImage || ''} alt={voter.userName} />
+                                          <AvatarFallback className="text-xs">
+                                            {voter.userName.split(' ').map(n => n[0]).join('').slice(0, 2)}
+                                          </AvatarFallback>
+                                        </Avatar>
+                                      </TooltipTrigger>
+                                      <TooltipContent side="bottom">
+                                        <p className="text-xs">
+                                          {voter.userName} {voter.voteType === 'up' ? '👍' : '👎'}
+                                        </p>
+                                      </TooltipContent>
+                                    </Tooltip>
+                                  ))}
+                                  {suggestion.voters.length > 5 && (
+                                    <div className="h-6 w-6 rounded-full bg-gray-200 border border-white flex items-center justify-center">
+                                      <span className="text-xs text-gray-600">+{suggestion.voters.length - 5}</span>
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
+                            </TooltipProvider>
+                          )}
                         </div>
 
                         {/* Delete for admin or owner */}

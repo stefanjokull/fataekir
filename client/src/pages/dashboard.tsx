@@ -5,6 +5,7 @@ import { BookOpen, Bell, Settings, LogOut, Plus, BarChart3, Heart } from "lucide
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import NextBookSection from "@/components/NextBookSection";
 import BooksTable from "@/components/dashboard/BooksTable";
 import SimpleAddBookModal from "@/components/dashboard/SimpleAddBookModal";
@@ -99,43 +100,61 @@ export default function Dashboard() {
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <NextBookSection />
-        
-        {/* Add Book Section */}
-        {user?.role === 'admin' && (
-          <div className="mb-6">
-            <Button 
-              onClick={() => {
-                console.log('Dashboard button clicked! Setting isAddBookOpen to true');
-                setIsAddBookOpen(true);
-                console.log('State should now be true');
-              }}
-              className="bg-primary hover:bg-primary/90"
-            >
-              <Plus className="w-4 h-4 mr-2" />
-              Add Book & Schedule Meeting
-            </Button>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
+          {/* Next Book Section - Takes 2 columns */}
+          <div className="lg:col-span-2">
+            <NextBookSection />
           </div>
-        )}
+          
+          {/* Quick Actions Sidebar - Takes 1 column */}
+          <div className="space-y-4">
+            {/* Admin Actions */}
+            {user?.role === 'admin' && (
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-lg">Quick Actions</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  <Button 
+                    onClick={() => {
+                      console.log('Dashboard button clicked! Setting isAddBookOpen to true');
+                      setIsAddBookOpen(true);
+                      console.log('State should now be true');
+                    }}
+                    className="w-full bg-primary hover:bg-primary/90"
+                  >
+                    <Plus className="w-4 h-4 mr-2" />
+                    Add Book & Schedule Meeting
+                  </Button>
+                </CardContent>
+              </Card>
+            )}
+
+            {/* Navigation Links */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg">Explore</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <Link href="/suggestions" className="block">
+                  <Button variant="outline" className="w-full text-sm">
+                    <Heart className="h-4 w-4 mr-2" />
+                    Book Suggestions & Voting
+                  </Button>
+                </Link>
+                <Link href="/stats" className="block">
+                  <Button variant="outline" className="w-full text-sm">
+                    <BarChart3 className="h-4 w-4 mr-2" />
+                    View Advanced Statistics
+                  </Button>
+                </Link>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
 
         {/* Book Club Statistics */}
         <BookClubStats />
-
-        {/* Navigation Links */}
-        <div className="mb-6 text-center space-x-4">
-          <Link href="/suggestions">
-            <Button variant="outline" size="sm" className="text-sm">
-              <Heart className="h-4 w-4 mr-2" />
-              Book Suggestions & Voting
-            </Button>
-          </Link>
-          <Link href="/stats">
-            <Button variant="outline" size="sm" className="text-sm">
-              <BarChart3 className="h-4 w-4 mr-2" />
-              View Advanced Statistics
-            </Button>
-          </Link>
-        </div>
 
         <BooksTable />
         

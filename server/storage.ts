@@ -754,7 +754,28 @@ export class DatabaseStorage implements IStorage {
       .groupBy(bookSuggestions.id, users.firstName, users.lastName)
       .orderBy(desc(sql`COUNT(CASE WHEN ${bookVotes.vote} = 'up' THEN 1 END) - COUNT(CASE WHEN ${bookVotes.vote} = 'down' THEN 1 END)`));
 
-    return suggestions;
+    // Get voter information for each suggestion
+    const suggestionsWithVoters = await Promise.all(
+      suggestions.map(async (suggestion) => {
+        const voters = await db
+          .select({
+            userId: bookVotes.userId,
+            userName: sql<string>`${users.firstName} || ' ' || ${users.lastName}`.as('userName'),
+            profileImage: users.profileImageUrl,
+            voteType: bookVotes.vote,
+          })
+          .from(bookVotes)
+          .leftJoin(users, eq(bookVotes.userId, users.id))
+          .where(eq(bookVotes.suggestionId, suggestion.id));
+
+        return {
+          ...suggestion,
+          voters
+        };
+      })
+    );
+
+    return suggestionsWithVoters;
   }
 
   async createBookSuggestion(suggestion: InsertBookSuggestion): Promise<BookSuggestion> {

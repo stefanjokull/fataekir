@@ -1,12 +1,15 @@
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { BookOpen, Calendar, MapPin, Edit } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
+import EditBookModal from './dashboard/EditBookModal';
 
 export default function NextBookSection() {
   const { user } = useAuth();
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   
   const { data: upcomingData, isLoading: isUpcomingLoading } = useQuery({
     queryKey: ['/api/meetings/upcoming'],
@@ -43,7 +46,11 @@ export default function NextBookSection() {
             <span>Next Book</span>
           </div>
           {user?.id === "44529746" && upcomingMeeting && (
-            <Button variant="outline" size="sm">
+            <Button 
+              variant="outline" 
+              size="sm"
+              onClick={() => setIsEditModalOpen(true)}
+            >
               <Edit className="h-4 w-4 mr-2" />
               Edit Meeting
             </Button>
@@ -149,6 +156,25 @@ export default function NextBookSection() {
           </div>
         )}
       </CardContent>
+      
+      {/* Edit Modal */}
+      {upcomingMeeting && book && (
+        <EditBookModal
+          isOpen={isEditModalOpen}
+          onClose={() => setIsEditModalOpen(false)}
+          book={{
+            id: book.id,
+            title: book.title,
+            author: book.author,
+            isbn: book.isbn,
+            coverImageUrl: book.coverImageUrl,
+            description: book.description,
+            pages: book.pages,
+            categories: book.categories
+          }}
+          meeting={upcomingMeeting}
+        />
+      )}
     </Card>
   );
 }
