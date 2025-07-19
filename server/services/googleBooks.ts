@@ -123,6 +123,44 @@ export class GoogleBooksService {
     }
   }
 
+  // Calculate match score between our book and Google Books result
+  calculateMatchScore(ourBook: { title: string; author: string }, googleBook: GoogleBookInfo): number {
+    let score = 0;
+    
+    const ourTitle = ourBook.title.toLowerCase().trim();
+    const googleTitle = googleBook.title.toLowerCase().trim();
+    const ourAuthor = ourBook.author.toLowerCase().trim();
+    const googleAuthor = (googleBook.authors?.[0] || '').toLowerCase().trim();
+    
+    // Title matching (60% of score)
+    if (ourTitle === googleTitle) {
+      score += 60; // Exact match
+    } else if (googleTitle.includes(ourTitle) || ourTitle.includes(googleTitle)) {
+      const similarity = Math.min(ourTitle.length, googleTitle.length) / Math.max(ourTitle.length, googleTitle.length);
+      score += 60 * similarity; // Partial match based on similarity
+    }
+    
+    // Author matching (40% of score)
+    if (ourAuthor === googleAuthor) {
+      score += 40; // Exact match
+    } else if (googleAuthor.includes(ourAuthor) || ourAuthor.includes(googleAuthor)) {
+      const similarity = Math.min(ourAuthor.length, googleAuthor.length) / Math.max(ourAuthor.length, googleAuthor.length);
+      score += 40 * similarity; // Partial match based on similarity
+    }
+    
+    // Bonus points for having multiple authors match
+    if (googleBook.authors && googleBook.authors.length > 1) {
+      for (const author of googleBook.authors) {
+        if (author.toLowerCase().includes(ourAuthor) || ourAuthor.includes(author.toLowerCase())) {
+          score += 10;
+          break;
+        }
+      }
+    }
+    
+    return Math.min(score, 100); // Cap at 100
+  }
+
   extractBookInfo(volumeInfo: GoogleBookInfo): {
     title: string;
     author: string;

@@ -818,33 +818,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
           const searchResults = await googleBooksService.searchBooks(book.title, book.author, 5);
           
           if (searchResults.items && searchResults.items.length > 0) {
-            // Find the best match
-            let bestMatch = searchResults.items[0];
+            // Find the best match using scoring algorithm
+            let bestMatch = null;
+            let bestScore = 0;
             
-            // Try to find exact title match or close match
             for (const item of searchResults.items) {
-              const bookTitle = item.volumeInfo.title.toLowerCase();
-              const targetTitle = book.title.toLowerCase();
-              const bookAuthor = item.volumeInfo.authors?.[0]?.toLowerCase() || '';
-              const targetAuthor = book.author.toLowerCase();
+              const score = googleBooksService.calculateMatchScore(book, item.volumeInfo);
+              console.log(`  Candidate: "${item.volumeInfo.title}" by ${item.volumeInfo.authors?.join(', ') || 'Unknown'} - Score: ${score.toFixed(1)}`);
               
-              // Exact title match
-              if (bookTitle === targetTitle) {
+              if (score > bestScore) {
+                bestScore = score;
                 bestMatch = item;
-                break;
               }
-              
-              // Title contains target title and author matches
-              if (bookTitle.includes(targetTitle) && bookAuthor.includes(targetAuthor)) {
-                bestMatch = item;
-                break;
-              }
-              
-              // Author matches exactly
-              if (bookAuthor === targetAuthor) {
-                bestMatch = item;
-                break;
-              }
+            }
+            
+            // Only proceed if we have a good enough match (at least 70% confidence)
+            if (bestScore < 70) {
+              console.log(`⚠️  Best match score (${bestScore.toFixed(1)}) below threshold (70) for "${book.title}" - skipping to prevent incorrect match`);
+              errors.push(`Low confidence match for "${book.title}" (score: ${bestScore.toFixed(1)})`);
+              continue;
             }
             
             // Extract the book info
@@ -854,10 +846,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
             }
             
             const bookInfo = googleBooksService.extractBookInfo(bestMatch.volumeInfo);
-            console.log(`✓ Found match for ${book.title}: ${bestMatch.volumeInfo.title} by ${bestMatch.volumeInfo.authors?.join(', ')}`);
-            console.log(`  Image URL: ${bookInfo.imageUrl ? 'Found' : 'None'}`);
-            console.log(`  Pages: ${bookInfo.pageCount || 'Unknown'}`);
-            console.log(`  Categories: ${bookInfo.categories?.length || 0} found`);
+            console.log(`✅ GOOD MATCH (${bestScore.toFixed(1)}) for "${book.title}": "${bestMatch.volumeInfo.title}" by ${bestMatch.volumeInfo.authors?.join(', ')}`);
+            console.log(`  📸 Cover: ${bookInfo.imageUrl ? 'Found' : 'None'} | 📖 Pages: ${bookInfo.pageCount || 'Unknown'} | 🏷️ Categories: ${bookInfo.categories?.length || 0}`);
             
             // Update the book with Google Books data
             await storage.updateBookWithGoogleData(book.id, {
