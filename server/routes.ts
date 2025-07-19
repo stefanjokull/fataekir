@@ -802,15 +802,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       console.log("Starting auto-population of Google Books data...");
       
-      // Get books missing Google Books data
+      // Get books missing Google Books data (but preserve manually set covers)
       const booksNeedingData = await storage.getBooksWithoutGoogleData();
-      console.log(`Found ${booksNeedingData.length} books needing Google Books data`);
+      // Filter out books that already have covers (manually set)
+      const booksWithoutCovers = booksNeedingData.filter(book => !book.coverImageUrl || book.coverImageUrl.trim() === '');
+      console.log(`Found ${booksNeedingData.length} books total, ${booksWithoutCovers.length} without covers`);
       
       let updatedCount = 0;
       let errorCount = 0;
       const errors: string[] = [];
       
-      for (const book of booksNeedingData) {
+      for (const book of booksWithoutCovers) {
         try {
           console.log(`Processing: ${book.title} by ${book.author}`);
           
