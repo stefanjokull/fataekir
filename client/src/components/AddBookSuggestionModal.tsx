@@ -45,9 +45,10 @@ interface GoogleBookResult {
 interface AddBookSuggestionModalProps {
   isOpen: boolean;
   onClose: () => void;
+  onSuggestionAdded?: (suggestion: any) => void;
 }
 
-export default function AddBookSuggestionModal({ isOpen, onClose }: AddBookSuggestionModalProps) {
+export default function AddBookSuggestionModal({ isOpen, onClose, onSuggestionAdded }: AddBookSuggestionModalProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   
@@ -76,10 +77,22 @@ export default function AddBookSuggestionModal({ isOpen, onClose }: AddBookSugge
       return response;
     },
     onSuccess: (data) => {
-      console.log('Mutation success, invalidating cache');
-      // Force refresh the suggestions data immediately
+      console.log('Mutation success, adding to UI immediately');
+      
+      // Add to local state immediately
+      if (onSuggestionAdded) {
+        onSuggestionAdded({
+          ...data,
+          suggestedByName: 'You', // Temporary until we get user data
+          upVotes: 0,
+          downVotes: 0,
+          totalVotes: 0,
+          createdAt: new Date().toISOString()
+        });
+      }
+      
+      // Also refresh the cache
       queryClient.invalidateQueries({ queryKey: ['/api/book-suggestions'] });
-      queryClient.refetchQueries({ queryKey: ['/api/book-suggestions'] });
       
       toast({
         title: "Success",

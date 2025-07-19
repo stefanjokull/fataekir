@@ -42,10 +42,13 @@ export default function NextBookSection() {
   const [lengthFilter, setLengthFilter] = useState<string>('all');
   const [sortBy, setSortBy] = useState<string>('votes');
 
+  const [localSuggestions, setLocalSuggestions] = useState<any[]>([]);
+  
   const { data: suggestions = [], isLoading, refetch: refetchSuggestions } = useQuery({
     queryKey: ['/api/book-suggestions'],
-    staleTime: 0, // Always consider data stale
-    cacheTime: 0, // Don't cache data
+    onSuccess: (data) => {
+      setLocalSuggestions(data);
+    }
   });
 
   const { data: upcomingData, isLoading: isUpcomingLoading } = useQuery({
@@ -79,17 +82,20 @@ export default function NextBookSection() {
     },
   });
 
+  // Use local suggestions that update immediately
+  const allSuggestions = localSuggestions.length > 0 ? localSuggestions : suggestions;
+  
   // Get unique categories for filtering
   const allCategories = Array.from(
     new Set(
-      suggestions
-        .flatMap((s: BookSuggestion) => s.categories || [])
+      allSuggestions
+        .flatMap((s: any) => s.categories || [])
         .filter(Boolean)
     )
   ).sort();
-
+  
   // Filter and sort suggestions
-  const filteredSuggestions = suggestions
+  const filteredSuggestions = allSuggestions
     .filter((suggestion: any) => {
       // Basic data validation
       if (!suggestion || !suggestion.id || !suggestion.title) {
@@ -314,6 +320,10 @@ export default function NextBookSection() {
         <AddBookSuggestionModal 
           isOpen={isAddModalOpen}
           onClose={() => setIsAddModalOpen(false)}
+          onSuggestionAdded={(newSuggestion: any) => {
+            // Add new suggestion immediately to local state
+            setLocalSuggestions(prev => [newSuggestion, ...prev]);
+          }}
         />
       </Card>
     );
@@ -405,7 +415,7 @@ export default function NextBookSection() {
         <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded">
           <div className="flex items-center justify-between">
             <p className="text-sm text-blue-800">
-              Debug: Found {suggestions.length} total suggestions, {filteredSuggestions.length} after filtering
+              Debug: Found {allSuggestions.length} total suggestions, {filteredSuggestions.length} after filtering
             </p>
             <Button 
               size="sm" 
@@ -418,11 +428,11 @@ export default function NextBookSection() {
               Refresh Data
             </Button>
           </div>
-          {suggestions.length > 0 && (
+          {allSuggestions.length > 0 && (
             <details className="mt-2">
               <summary className="text-xs text-blue-600 cursor-pointer">Show raw data</summary>
               <pre className="text-xs mt-2 bg-white p-2 rounded overflow-auto max-h-32">
-                {JSON.stringify(suggestions.slice(0,2), null, 2)}
+                {JSON.stringify(allSuggestions.slice(0,2), null, 2)}
               </pre>
             </details>
           )}
@@ -433,15 +443,15 @@ export default function NextBookSection() {
           <div className="text-center py-8">
             <BookOpen className="h-12 w-12 mx-auto text-gray-400 mb-4" />
             <p className="text-gray-600 mb-2">
-              {suggestions.length === 0 ? 'No book suggestions yet.' : 'No suggestions match your filters.'}
+              {allSuggestions.length === 0 ? 'No book suggestions yet.' : 'No suggestions match your filters.'}
             </p>
             <p className="text-sm text-gray-500 mb-4">
-              {suggestions.length === 0 
+              {allSuggestions.length === 0 
                 ? 'Be the first to suggest a book for the club to read!'
                 : 'Try adjusting your filters to see more suggestions.'
               }
             </p>
-            {suggestions.length === 0 && (
+            {allSuggestions.length === 0 && (
               <Button onClick={() => setIsAddModalOpen(true)}>
                 <Plus className="h-4 w-4 mr-2" />
                 Suggest First Book
