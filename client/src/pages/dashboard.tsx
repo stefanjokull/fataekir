@@ -140,8 +140,7 @@ export default function Dashboard() {
                         key={member.id}
                         className="flex items-center space-x-2 min-w-0 p-1 rounded hover:bg-gray-100 transition-colors cursor-pointer text-left"
                         onClick={() => {
-                          // You can add member detail functionality here
-                          console.log('Clicked member:', member.firstName, member.lastName);
+                          window.location.href = `/users/${member.id}`;
                         }}
                       >
                         {member.profileImageUrl ? (

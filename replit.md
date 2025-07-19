@@ -251,3 +251,12 @@ Preferred communication style: Simple, everyday language.
 - **Filtering & Sorting**: Added category filtering, multiple sorting options (votes, newest, oldest, title), and search capabilities
 - **Dashboard Integration**: Added prominent "Book Suggestions & Voting" button on main dashboard for easy access
 - **Clean Separation**: Completely separated suggestion voting from next book scheduling for better user experience and clarity
+
+### January 2025 - Dashboard Optimization & Member Profile System
+- **Sidebar Layout Optimization**: Combined Quick Actions and Explore sections into single "Actions & Explore" box for better vertical space utilization
+- **Club Members Section**: Added compact 2-column grid displaying all club members with profile photos, first names, and admin badges
+- **Clickable Member Profiles**: Implemented clickable member functionality linking to dedicated user profile pages at `/users/:id` route
+- **User Profile Pages**: Created comprehensive user profile system with detailed statistics, recent activity, and member information
+- **Enhanced User API**: Added individual user endpoint `/api/users/:id` for fetching specific user details
+- **Profile Statistics**: Display user reading statistics including books read, meetings attended, average ratings, and attendance rates
+- **Responsive Design**: Optimized member display with smaller avatars and compact spacing to show all members without height restrictions

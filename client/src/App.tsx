@@ -12,6 +12,7 @@ import Dashboard from "@/pages/dashboard";
 import AdminPanel from "@/pages/admin";
 import StatsPage from "@/pages/stats";
 import Suggestions from "@/pages/suggestions";
+import UserProfile from "@/pages/user-profile";
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -26,6 +27,7 @@ function Router() {
           <Route path="/admin" component={AdminPanel} />
           <Route path="/stats" component={StatsPage} />
           <Route path="/suggestions" component={Suggestions} />
+          <Route path="/users/:id" component={UserProfile} />
         </>
       )}
       <Route component={NotFound} />
