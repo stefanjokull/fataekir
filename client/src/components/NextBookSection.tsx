@@ -130,9 +130,7 @@ export default function NextBookSection() {
       }
     });
 
-  // Debug logging after filteredSuggestions is calculated
-  console.log('Suggestions data:', suggestions);
-  console.log('Filtered suggestions:', filteredSuggestions);
+
 
   const handleVote = (suggestionId: number, vote: 'up' | 'down') => {
     voteMutation.mutate({ suggestionId, vote });
@@ -363,6 +361,11 @@ export default function NextBookSection() {
           <p className="text-sm text-gray-600">
             Showing {filteredSuggestions.length} of {suggestions.length} suggestions
           </p>
+        </div>
+
+        {/* Debug Info */}
+        <div className="mb-4 p-2 bg-yellow-100 rounded text-sm">
+          Debug: Raw suggestions: {suggestions.length}, Filtered: {filteredSuggestions.length}
         </div>
 
         {/* Suggestions List */}
