@@ -45,7 +45,7 @@ export default function NextBookSection() {
             <BookOpen className="h-5 w-5" />
             <span>Next Book</span>
           </div>
-          {user?.id === "44529746" && upcomingMeeting && (
+          {user?.role === "admin" && upcomingMeeting && (
             <Button 
               variant="outline" 
               size="sm"

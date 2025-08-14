@@ -70,15 +70,15 @@ export default function Dashboard() {
             <div className="flex items-center space-x-4">
               <div className="flex items-center space-x-3">
                 <span className="text-sm font-medium text-gray-700">
-                  {user.firstName} {user.lastName}
+                  {user?.firstName} {user?.lastName}
                 </span>
-                <Badge variant={user.role === 'admin' ? 'default' : 'secondary'}>
-                  {user.role === 'admin' ? 'Admin' : 'Reader'}
+                <Badge variant={user?.role === 'admin' ? 'default' : 'secondary'}>
+                  {user?.role === 'admin' ? 'Admin' : 'Reader'}
                 </Badge>
                 <Avatar className="h-8 w-8">
-                  <AvatarImage src={user.profileImageUrl || ''} alt="Profile" />
+                  <AvatarImage src={user?.profileImageUrl || ''} alt="Profile" />
                   <AvatarFallback>
-                    {user.firstName?.[0]}{user.lastName?.[0]}
+                    {user?.firstName?.[0]}{user?.lastName?.[0]}
                   </AvatarFallback>
                 </Avatar>
               </div>
@@ -87,7 +87,7 @@ export default function Dashboard() {
                 <Button variant="ghost" size="sm">
                   <Bell className="h-4 w-4" />
                 </Button>
-                {user.role === 'admin' && (
+                {user?.role === 'admin' && (
                   <Link href="/admin">
                     <Button variant="ghost" size="sm">
                       <Settings className="h-4 w-4" />

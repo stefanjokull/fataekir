@@ -27,7 +27,7 @@ export function getSession() {
   const pgStore = connectPg(session);
   const sessionStore = new pgStore({
     conString: process.env.DATABASE_URL,
-    createTableIfMissing: false,
+    createTableIfMissing: true,
     ttl: sessionTtl,
     tableName: "sessions",
   });
@@ -174,9 +174,15 @@ export async function setupAuth(app: Express) {
 
 export const isAuthenticated: RequestHandler = async (req, res, next) => {
   try {
+    console.log("Checking authentication for request to:", req.path);
+    console.log("Session ID:", req.sessionID);
+    console.log("Is authenticated:", req.isAuthenticated());
+    console.log("User from session:", req.user);
+    
     const user = req.user as any;
 
     if (!req.isAuthenticated() || !user?.expires_at) {
+      console.log("Authentication failed - no user or token expired");
       return res.status(401).json({ message: "Unauthorized" });
     }
 
