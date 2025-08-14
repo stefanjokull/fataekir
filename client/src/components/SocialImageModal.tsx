@@ -99,36 +99,56 @@ export function SocialImageModal({ isOpen, onClose, bookId, bookTitle }: SocialI
   const handleNativeShare = async () => {
     if (navigator.share) {
       try {
-        // First, fetch the image as a blob
         const response = await fetch(imageUrl);
-        const blob = await response.blob();
-        const file = new File([blob], `${bookTitle}_review.png`, { type: 'image/png' });
         
-        await navigator.share({
-          title: `Book Review: ${bookTitle}`,
-          text: shareText,
-          files: [file],
-          url: shareUrl,
-        });
-        
-        toast({
-          title: "Shared Successfully",
-          description: "Content has been shared!",
-        });
-      } catch (error) {
-        // Fallback to URL sharing if file sharing fails
-        try {
+        if (response.ok && response.headers.get('content-type')?.includes('image/png')) {
+          // Try to share the actual image file
+          const blob = await response.blob();
+          const file = new File([blob], `${bookTitle}_review.png`, { type: 'image/png' });
+          
           await navigator.share({
             title: `Book Review: ${bookTitle}`,
             text: shareText,
+            files: [file],
+          });
+          
+          toast({
+            title: "Shared Successfully",
+            description: "Image shared successfully!",
+          });
+        } else {
+          // Image generation failed, share text with HTML preview link
+          const htmlPreviewUrl = `${window.location.origin}/api/books/${bookId}/social-image?format=html`;
+          await navigator.share({
+            title: `Book Review: ${bookTitle}`,
+            text: `${shareText}\n\nView our review: ${htmlPreviewUrl}`,
             url: shareUrl,
           });
-        } catch (fallbackError) {
-          handleCopyImageUrl();
+          
+          toast({
+            title: "Shared Successfully",
+            description: "Shared text with preview link!",
+          });
         }
+      } catch (error) {
+        // Final fallback - open HTML preview for manual sharing
+        const htmlPreviewUrl = `/api/books/${bookId}/social-image?format=html`;
+        window.open(htmlPreviewUrl, '_blank');
+        
+        toast({
+          title: "Preview Opened",
+          description: "Opened preview - you can screenshot and share manually.",
+        });
       }
     } else {
-      handleCopyImageUrl();
+      // No native sharing support - open HTML preview
+      const htmlPreviewUrl = `/api/books/${bookId}/social-image?format=html`;
+      window.open(htmlPreviewUrl, '_blank');
+      
+      toast({
+        title: "Preview Opened",
+        description: "Opened preview in new tab for manual sharing.",
+      });
     }
   };
 
@@ -179,7 +199,7 @@ export function SocialImageModal({ isOpen, onClose, bookId, bookTitle }: SocialI
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Button onClick={handleDownload} disabled={isLoading} className="w-full">
               <Download className="h-4 w-4 mr-2" />
-              Download Image
+              Download / Preview
             </Button>
 
             <Button onClick={handleNativeShare} variant="outline" className="w-full">
@@ -187,12 +207,28 @@ export function SocialImageModal({ isOpen, onClose, bookId, bookTitle }: SocialI
               {navigator.share ? 'Share' : 'Copy Link'}
             </Button>
 
-            <Button onClick={handleShareFacebook} variant="outline" className="w-full">
+            <Button 
+              onClick={() => {
+                const htmlPreviewUrl = `/api/books/${bookId}/social-image?format=html`;
+                window.open(htmlPreviewUrl, '_blank');
+                toast({
+                  title: "Preview Opened",
+                  description: "Screenshot this page to save the image on mobile!",
+                });
+              }} 
+              variant="outline" 
+              className="w-full sm:hidden"
+            >
+              <Share2 className="h-4 w-4 mr-2" />
+              Open for Screenshot
+            </Button>
+
+            <Button onClick={handleShareFacebook} variant="outline" className="w-full hidden sm:flex">
               <Facebook className="h-4 w-4 mr-2" />
               Share on Facebook
             </Button>
 
-            <Button onClick={handleShareTwitter} variant="outline" className="w-full">
+            <Button onClick={handleShareTwitter} variant="outline" className="w-full hidden sm:flex">
               <Twitter className="h-4 w-4 mr-2" />
               Share on Twitter
             </Button>
