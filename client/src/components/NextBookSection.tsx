@@ -3,13 +3,15 @@ import { useQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { BookOpen, Calendar, MapPin, Edit } from 'lucide-react';
+import { BookOpen, Calendar, MapPin, Edit, CheckCircle } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import EditBookModal from './dashboard/EditBookModal';
+import AddDetailsModal from './dashboard/AddDetailsModal';
 
 export default function NextBookSection() {
   const { user } = useAuth();
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [isCompleteModalOpen, setIsCompleteModalOpen] = useState(false);
   
   const { data: upcomingData, isLoading: isUpcomingLoading } = useQuery({
     queryKey: ['/api/meetings/upcoming'],
@@ -46,14 +48,25 @@ export default function NextBookSection() {
             <span>Next Book</span>
           </div>
           {user?.role === "admin" && upcomingMeeting && (
-            <Button 
-              variant="outline" 
-              size="sm"
-              onClick={() => setIsEditModalOpen(true)}
-            >
-              <Edit className="h-4 w-4 mr-2" />
-              Edit Meeting
-            </Button>
+            <div className="flex space-x-2">
+              <Button 
+                variant="default" 
+                size="sm"
+                onClick={() => setIsCompleteModalOpen(true)}
+                className="bg-green-600 hover:bg-green-700"
+              >
+                <CheckCircle className="h-4 w-4 mr-2" />
+                Mark as Completed
+              </Button>
+              <Button 
+                variant="outline" 
+                size="sm"
+                onClick={() => setIsEditModalOpen(true)}
+              >
+                <Edit className="h-4 w-4 mr-2" />
+                Edit Meeting
+              </Button>
+            </div>
           )}
         </CardTitle>
       </CardHeader>
@@ -173,6 +186,16 @@ export default function NextBookSection() {
             categories: book.categories
           }}
           meeting={upcomingMeeting}
+        />
+      )}
+
+      {/* Complete Meeting Modal */}
+      {upcomingMeeting && book && (
+        <AddDetailsModal
+          isOpen={isCompleteModalOpen}
+          onClose={() => setIsCompleteModalOpen(false)}
+          meeting={upcomingMeeting}
+          book={book}
         />
       )}
     </Card>
