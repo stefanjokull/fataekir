@@ -333,10 +333,23 @@ export default function EditBookModal({ isOpen, onClose, book, meeting }: EditBo
   const saveAttendanceMutation = useMutation({
     mutationFn: async (attendanceList: any[]) => {
       if (meeting?.meeting?.id) {
-        const attendedUsers = attendanceList.filter(att => att.attended);
+        // Include both attended and non-attended users so we can update/remove attendance
+        const processedAttendance = attendanceList.map(att => ({
+          userId: att.userId,
+          attended: att.attended,
+          attendanceType: att.attendanceType || 'physical',
+          rating: att.attended ? att.rating : null,
+          notes: att.attended ? att.notes : null
+        }));
+        
+        console.log('Saving attendance data:', {
+          meetingId: meeting.meeting.id,
+          attendanceList: processedAttendance
+        });
+        
         await apiRequest('POST', `/api/attendance/bulk`, {
           meetingId: meeting.meeting.id,
-          attendanceList: attendedUsers
+          attendanceList: processedAttendance
         });
       }
     },

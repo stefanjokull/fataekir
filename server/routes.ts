@@ -730,16 +730,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Meeting ID and attendance list are required" });
       }
 
+      console.log('Bulk attendance update request:', { meetingId, attendanceList });
+      
       await storage.bulkUpsertAttendance(
         attendanceList.map((attendance: any) => ({
           meetingId,
           userId: attendance.userId,
           attended: attendance.attended,
-          attendanceType: attendance.attendanceType,
+          attendanceType: attendance.attendanceType || 'physical',
           rating: attendance.rating,
           notes: attendance.notes
         }))
       );
+      
+      console.log('Bulk attendance update completed successfully');
 
       res.json({ message: "Attendance updated successfully" });
     } catch (error) {
@@ -1267,7 +1271,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
         
         const page = await browser.newPage();
-        await page.setViewport({ width: 1200, height: 630 });
+        await page.setViewport({ width: 640, height: 1136 });
         await page.setContent(htmlContent);
         
         const imageBuffer = await page.screenshot({

@@ -7,7 +7,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Download, Share2, Copy, Facebook, Twitter, X } from "lucide-react";
+import { Download, Share2, Copy } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 interface SocialImageModalProps {
@@ -166,80 +166,47 @@ export function SocialImageModal({ isOpen, onClose, bookId, bookTitle }: SocialI
         </DialogHeader>
 
         <div className="space-y-6">
-          {/* Image Preview */}
-          <div className="flex justify-center">
-            <div className="relative">
-              <img
-                src={imageUrl}
-                alt={`Social media image for ${bookTitle}`}
-                className="max-w-full h-auto rounded-lg shadow-lg border"
-                style={{ maxHeight: '300px' }}
-                onError={(e) => {
-                  // If image fails to load, show HTML preview
-                  const target = e.target as HTMLImageElement;
-                  target.style.display = 'none';
-                  const iframe = document.createElement('iframe');
-                  iframe.src = imageUrl;
-                  iframe.style.width = '600px';
-                  iframe.style.height = '315px';
-                  iframe.style.border = '1px solid #ccc';
-                  iframe.style.borderRadius = '8px';
-                  target.parentNode?.appendChild(iframe);
-                }}
-              />
-              {isLoading && (
-                <div className="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center rounded-lg">
-                  <div className="text-white">Loading...</div>
-                </div>
-              )}
+          {/* Simple Instructions */}
+          <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+            <h4 className="font-semibold text-blue-900 mb-2">📱 Perfect for Mobile Screenshots!</h4>
+            <p className="text-blue-800 text-sm mb-3">
+              Your book review image is optimized for iOS mobile format. Click "Open Preview" below to see the full image in a new tab, then take a screenshot to save and share!
+            </p>
+            <div className="flex gap-2 text-xs text-blue-700">
+              <span>✓ Mobile-friendly format</span>
+              <span>✓ Ready for Instagram Stories</span>
+              <span>✓ Optimized for sharing</span>
             </div>
           </div>
 
-          {/* Action Buttons */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <Button onClick={handleDownload} disabled={isLoading} className="w-full">
-              <Download className="h-4 w-4 mr-2" />
-              Download / Preview
-            </Button>
-
-            <Button onClick={handleNativeShare} variant="outline" className="w-full">
-              <Share2 className="h-4 w-4 mr-2" />
-              {typeof navigator !== 'undefined' && navigator.share ? 'Share' : 'Copy Link'}
-            </Button>
-
+          {/* Main Action Button */}
+          <div className="space-y-3">
             <Button 
               onClick={() => {
                 const htmlPreviewUrl = `/api/books/${bookId}/social-image?format=html`;
                 window.open(htmlPreviewUrl, '_blank');
                 toast({
-                  title: "Preview Opened",
-                  description: "Screenshot this page to save the image on mobile!",
+                  title: "Preview Opened! 📱",
+                  description: "Perfect! Now take a screenshot of the opened page to save your image.",
                 });
               }} 
-              variant="outline" 
-              className="w-full sm:hidden"
+              className="w-full h-12 text-lg"
             >
-              <Share2 className="h-4 w-4 mr-2" />
-              Open for Screenshot
+              <Share2 className="h-5 w-5 mr-2" />
+              Open Preview for Screenshot
             </Button>
+            
+            <div className="grid grid-cols-2 gap-2">
+              <Button onClick={handleDownload} disabled={isLoading} variant="outline" size="sm">
+                <Download className="h-4 w-4 mr-1" />
+                Try Download
+              </Button>
 
-            <Button onClick={handleShareFacebook} variant="outline" className="w-full hidden sm:flex">
-              <Facebook className="h-4 w-4 mr-2" />
-              Share on Facebook
-            </Button>
-
-            <Button onClick={handleShareTwitter} variant="outline" className="w-full hidden sm:flex">
-              <Twitter className="h-4 w-4 mr-2" />
-              Share on Twitter
-            </Button>
-          </div>
-
-          {/* Additional Actions */}
-          <div className="border-t pt-4">
-            <Button onClick={handleCopyImageUrl} variant="ghost" size="sm" className="w-full">
-              <Copy className="h-4 w-4 mr-2" />
-              Copy Image URL
-            </Button>
+              <Button onClick={handleCopyImageUrl} variant="outline" size="sm">
+                <Copy className="h-4 w-4 mr-1" />
+                Copy Link
+              </Button>
+            </div>
           </div>
         </div>
       </DialogContent>
