@@ -5,7 +5,9 @@ import { setupAuth, isAuthenticated } from "./replitAuth";
 import { generateBookSocialImageHtml } from "./social-image-generator";
 import puppeteer from 'puppeteer';
 import { googleBooksService } from "./services/googleBooks";
-import { insertBookSchema, insertMeetingSchema, insertAttendanceSchema, upsertUserSchema } from "@shared/schema";
+import { insertBookSchema, insertMeetingSchema, insertAttendanceSchema, upsertUserSchema, books as booksTable, meetings as meetingsTable, attendance as attendanceTable, users } from "@shared/schema";
+import { db } from "./db";
+import { eq, desc, and, inArray } from "drizzle-orm";
 import { z } from "zod";
 import multer from "multer";
 import * as XLSX from "xlsx";
@@ -1152,28 +1154,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/books/:bookId/social-image", isAuthenticated, async (req, res) => {
     try {
       const bookId = parseInt(req.params.bookId);
-      const book = await storage.getBook(bookId);
+      const [book] = await db
+        .select()
+        .from(booksTable)
+        .where(eq(booksTable.id, bookId));
       
       if (!book) {
         return res.status(404).json({ message: "Book not found" });
       }
 
-      // Get book statistics
-      const meetings = await storage.getMeetingsByBookId(bookId);
-      const completedMeetings = meetings.filter(m => m.status === 'completed');
+      // Get book statistics using direct database queries
+      const completedMeetings = await db
+        .select()
+        .from(meetingsTable)
+        .where(and(
+          eq(meetingsTable.bookId, bookId),
+          eq(meetingsTable.status, 'completed')
+        ));
       
       let avgRating = 0;
       let totalRatings = 0;
       
       if (completedMeetings.length > 0) {
-        const attendanceRecords = await Promise.all(
-          completedMeetings.map(m => storage.getAttendanceByMeetingId(m.id))
-        );
+        const meetingIds = completedMeetings.map(m => m.id);
         
-        const allRatings = attendanceRecords
-          .flat()
-          .map(a => a.rating)
-          .filter(r => r !== null && r !== undefined);
+        const allRatings = await db
+          .select({
+            rating: attendanceTable.rating
+          })
+          .from(attendanceTable)
+          .where(inArray(attendanceTable.meetingId, meetingIds))
+          .then(records => records
+            .map(r => r.rating)
+            .filter(r => r !== null && r !== undefined)
+          );
         
         if (allRatings.length > 0) {
           avgRating = allRatings.reduce((sum, rating) => sum + Number(rating), 0) / allRatings.length;
