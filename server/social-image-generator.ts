@@ -262,17 +262,17 @@ export function generateSocialImageHTML(data: any): string {
         }
         
         .attendees-list {
-          padding: 16px;
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 12px;
+          padding: 12px;
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
         }
         
         .attendee-card {
           display: flex;
           justify-content: space-between;
-          align-items: flex-start;
-          padding: 12px;
+          align-items: center;
+          padding: 8px 12px;
           background: var(--card);
           border: 1px solid #e5e7eb;
           border-radius: var(--radius);
@@ -286,14 +286,14 @@ export function generateSocialImageHTML(data: any): string {
         
         .attendee-info {
           display: flex;
-          gap: 12px;
-          align-items: flex-start;
+          gap: 10px;
+          align-items: center;
           flex: 1;
         }
         
         .attendee-avatar {
-          width: 40px;
-          height: 40px;
+          width: 32px;
+          height: 32px;
           border-radius: 50%;
           background: var(--primary);
           display: flex;
@@ -301,7 +301,7 @@ export function generateSocialImageHTML(data: any): string {
           justify-content: center;
           color: var(--primary-foreground);
           font-weight: 700;
-          font-size: 14px;
+          font-size: 12px;
           flex-shrink: 0;
           overflow: hidden;
         }
@@ -319,53 +319,55 @@ export function generateSocialImageHTML(data: any): string {
         
         .attendee-details {
           flex: 1;
+          display: flex;
+          align-items: center;
+          gap: 8px;
         }
         
         .attendee-name {
-          font-size: 14px;
+          font-size: 13px;
           font-weight: 600;
           color: #111827;
-          margin-bottom: 2px;
         }
         
         .attendee-type {
-          font-size: 11px;
+          font-size: 10px;
           color: #059669;
           font-weight: 500;
-          margin-bottom: 4px;
         }
         
         .absent-text {
-          font-size: 11px;
+          font-size: 10px;
           color: #6b7280;
-          margin-bottom: 4px;
         }
         
         .attendee-notes {
-          font-size: 10px;
+          font-size: 9px;
           color: #374151;
           font-style: italic;
           background: #eff6ff;
-          padding: 6px;
+          padding: 3px 5px;
           border-radius: 3px;
           border-left: 2px solid #3b82f6;
+          margin-left: 8px;
         }
         
         .attendee-rating {
           display: flex;
-          flex-direction: column;
-          align-items: flex-end;
+          align-items: center;
           gap: 4px;
+          min-width: 80px;
+          justify-content: flex-end;
         }
         
         .rating-number {
-          font-size: 14px;
+          font-size: 12px;
           font-weight: 700;
           color: #111827;
         }
         
         .no-rating {
-          font-size: 12px;
+          font-size: 11px;
           font-weight: 500;
           color: #6b7280;
         }
