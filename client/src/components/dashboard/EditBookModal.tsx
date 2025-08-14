@@ -108,7 +108,7 @@ export default function EditBookModal({ isOpen, onClose, book, meeting }: EditBo
   }, [meeting]);
 
   useEffect(() => {
-    if (existingAttendance) {
+    if (existingAttendance && Array.isArray(existingAttendance)) {
       console.log('Existing attendance data:', existingAttendance);
       setAttendanceData(existingAttendance.map((att: any) => ({
         userId: att.userId,
@@ -145,13 +145,14 @@ export default function EditBookModal({ isOpen, onClose, book, meeting }: EditBo
       console.error("Error searching books:", error);
       
       // Handle specific error cases
-      if (error.message.includes("404")) {
+      const errorMessage = error instanceof Error ? error.message : String(error);
+      if (errorMessage.includes("404")) {
         toast({
           title: "No Books Found",
           description: "Try searching with different terms or just the author name.",
           variant: "destructive",
         });
-      } else if (error.message.includes("401")) {
+      } else if (errorMessage.includes("401")) {
         toast({
           title: "Unauthorized",
           description: "Please log in again to search books.",

@@ -18,19 +18,19 @@ interface MeetingDetailsModalProps {
 export default function MeetingDetailsModal({ isOpen, onClose, meetingData }: MeetingDetailsModalProps) {
   const { openUserDetail } = useUserDetail();
   
-  if (!meetingData) return null;
+  if (!meetingData || !meetingData.meeting) return null;
 
   const { meeting, book, avgRating, attendeeCount, attendees } = meetingData;
 
   // Fetch detailed attendance data including non-attendees
   const { data: allAttendanceData, isLoading: isLoadingAttendance } = useQuery({
     queryKey: [`/api/meetings/${meeting.id}/attendance-details`],
-    enabled: isOpen && !!meeting.id,
+    enabled: isOpen && !!meeting?.id,
   });
 
   // Separate attendees and non-attendees from the detailed data
-  const detailedAttendees = allAttendanceData?.filter((person: any) => person.attended) || [];
-  const nonAttendees = allAttendanceData?.filter((person: any) => !person.attended) || [];
+  const detailedAttendees = Array.isArray(allAttendanceData) ? allAttendanceData.filter((person: any) => person.attended) : [];
+  const nonAttendees = Array.isArray(allAttendanceData) ? allAttendanceData.filter((person: any) => !person.attended) : [];
 
   const renderStars = (rating: number) => {
     return renderHeatColoredStars(rating, "w-4 h-4");
