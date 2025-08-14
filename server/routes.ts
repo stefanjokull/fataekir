@@ -2,6 +2,8 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
+import { generateBookSocialImageHtml } from "./social-image-generator";
+import puppeteer from 'puppeteer';
 import { googleBooksService } from "./services/googleBooks";
 import { insertBookSchema, insertMeetingSchema, insertAttendanceSchema, upsertUserSchema } from "@shared/schema";
 import { z } from "zod";
@@ -1143,6 +1145,87 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error deleting book suggestion:", error);
       res.status(500).json({ message: "Failed to delete book suggestion" });
+    }
+  });
+
+  // Social media image generation
+  app.get("/api/books/:bookId/social-image", isAuthenticated, async (req, res) => {
+    try {
+      const bookId = parseInt(req.params.bookId);
+      const book = await storage.getBook(bookId);
+      
+      if (!book) {
+        return res.status(404).json({ message: "Book not found" });
+      }
+
+      // Get book statistics
+      const meetings = await storage.getMeetingsByBookId(bookId);
+      const completedMeetings = meetings.filter(m => m.status === 'completed');
+      
+      let avgRating = 0;
+      let totalRatings = 0;
+      
+      if (completedMeetings.length > 0) {
+        const attendanceRecords = await Promise.all(
+          completedMeetings.map(m => storage.getAttendanceByMeetingId(m.id))
+        );
+        
+        const allRatings = attendanceRecords
+          .flat()
+          .map(a => a.rating)
+          .filter(r => r !== null && r !== undefined);
+        
+        if (allRatings.length > 0) {
+          avgRating = allRatings.reduce((sum, rating) => sum + Number(rating), 0) / allRatings.length;
+          totalRatings = allRatings.length;
+        }
+      }
+
+      const htmlContent = await generateBookSocialImageHtml({
+        title: book.title,
+        author: book.author,
+        rating: avgRating,
+        coverImageUrl: book.coverImageUrl || undefined,
+        totalRatings: totalRatings || undefined
+      });
+
+      try {
+        // Generate image using Puppeteer
+        const browser = await puppeteer.launch({
+          headless: true,
+          args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-gpu', '--disable-dev-shm-usage']
+        });
+        
+        const page = await browser.newPage();
+        await page.setViewport({ width: 1200, height: 630 });
+        await page.setContent(htmlContent);
+        
+        const imageBuffer = await page.screenshot({
+          type: 'png',
+          fullPage: false
+        });
+        
+        await browser.close();
+        
+        res.set({
+          'Content-Type': 'image/png',
+          'Content-Length': imageBuffer.length,
+          'Cache-Control': 'public, max-age=3600' // Cache for 1 hour
+        });
+        
+        res.send(imageBuffer);
+      } catch (error) {
+        console.error('Error generating social image:', error);
+        // Fallback to HTML content
+        res.set({
+          'Content-Type': 'text/html',
+          'Cache-Control': 'public, max-age=3600'
+        });
+        res.send(htmlContent);
+      }
+    } catch (error) {
+      console.error("Error generating social image:", error);
+      res.status(500).json({ message: "Failed to generate social image" });
     }
   });
 

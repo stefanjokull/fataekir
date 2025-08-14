@@ -6,13 +6,14 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { Edit, ArrowUpDown, Star, BookOpen } from "lucide-react";
+import { Edit, ArrowUpDown, Star, BookOpen, Share2 } from "lucide-react";
 import { renderHeatColoredStars } from "@/lib/ratingUtils";
 import { UserAvatar } from "@/components/UserAvatar";
 import { useUserDetail } from "@/contexts/UserDetailContext";
 
 import MeetingDetailsModal from "./MeetingDetailsModal";
 import EditBookModal from "./EditBookModal";
+import { SocialImageModal } from "../SocialImageModal";
 
 export default function BooksTable() {
   const [sortBy, setSortBy] = useState("date");
@@ -22,6 +23,8 @@ export default function BooksTable() {
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
   const [selectedBook, setSelectedBook] = useState<any>(null);
   const [isEditBookOpen, setIsEditBookOpen] = useState(false);
+  const [isSocialImageOpen, setIsSocialImageOpen] = useState(false);
+  const [selectedBookForShare, setSelectedBookForShare] = useState<any>(null);
 
   const { data: completedMeetings, isLoading } = useQuery({
     queryKey: ['/api/meetings/completed'],
@@ -36,6 +39,11 @@ export default function BooksTable() {
     setSelectedBook(book);
     setSelectedMeeting(meeting);
     setIsEditBookOpen(true);
+  };
+
+  const handleShareBook = (book: any, meeting?: any) => {
+    setSelectedBookForShare({ ...book, meeting });
+    setIsSocialImageOpen(true);
   };
 
   const renderStars = (rating: number) => {
@@ -168,14 +176,28 @@ export default function BooksTable() {
                           <span className="text-xs text-gray-500">
                             {new Date(item.meeting.meetingDate).toLocaleDateString()}
                           </span>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => handleViewDetails(item.meeting)}
-                            className="text-xs px-2 py-1"
-                          >
-                            Details
-                          </Button>
+                          <div className="flex gap-1">
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => handleViewDetails(item.meeting)}
+                              className="text-xs px-2 py-1"
+                            >
+                              Details
+                            </Button>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleShareBook(item.book, item.meeting);
+                              }}
+                              className="text-xs px-1 py-1"
+                              title="Share on Social Media"
+                            >
+                              <Share2 className="h-3 w-3" />
+                            </Button>
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -261,18 +283,31 @@ export default function BooksTable() {
                         </div>
                       </TableCell>
                       <TableCell>
-                        <Button 
-                          variant="ghost" 
-                          size="sm"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleEditBook(meeting.book, meeting);
-                          }}
-                          title="Edit Event"
-                        >
-                          <Edit className="w-4 h-4 mr-2" />
-                          Edit Event
-                        </Button>
+                        <div className="flex gap-2">
+                          <Button 
+                            variant="ghost" 
+                            size="sm"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleEditBook(meeting.book, meeting);
+                            }}
+                            title="Edit Event"
+                          >
+                            <Edit className="w-4 h-4 mr-2" />
+                            Edit Event
+                          </Button>
+                          <Button 
+                            variant="ghost" 
+                            size="sm"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleShareBook(meeting.book, meeting.meeting);
+                            }}
+                            title="Share on Social Media"
+                          >
+                            <Share2 className="w-4 h-4" />
+                          </Button>
+                        </div>
                       </TableCell>
                     </TableRow>
                   ))}
@@ -297,6 +332,13 @@ export default function BooksTable() {
         onClose={() => setIsEditBookOpen(false)}
         book={selectedBook}
         meeting={selectedMeeting}
+      />
+      
+      <SocialImageModal
+        isOpen={isSocialImageOpen}
+        onClose={() => setIsSocialImageOpen(false)}
+        bookId={selectedBookForShare?.id}
+        bookTitle={selectedBookForShare?.title || ''}
       />
     </>
   );
