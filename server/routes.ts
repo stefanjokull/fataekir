@@ -1181,12 +1181,47 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
 
+      // Get meeting and attendees data
+      const bookMeetings = await db
+        .select({
+          id: meetingsTable.id,
+          meetingDate: meetingsTable.meetingDate,
+        })
+        .from(meetingsTable)
+        .where(eq(meetingsTable.bookId, book.id))
+        .orderBy(desc(meetingsTable.meetingDate))
+        .limit(1);
+
+      const meeting = bookMeetings[0];
+      let attendeesData: Array<{firstName: string, lastName: string, rating?: number}> = [];
+      
+      if (meeting) {
+        // Get attendees for this meeting
+        const attendeesResult = await db
+          .select({
+            firstName: users.firstName,
+            lastName: users.lastName,
+            rating: attendanceTable.rating,
+          })
+          .from(attendanceTable)
+          .innerJoin(users, eq(attendanceTable.userId, users.id))
+          .where(eq(attendanceTable.meetingId, meeting.id));
+        
+        attendeesData = attendeesResult.map(a => ({
+          firstName: a.firstName || 'Unknown',
+          lastName: a.lastName || 'User',
+          rating: a.rating || undefined
+        }));
+      }
+
       const htmlContent = await generateBookSocialImageHtml({
         title: book.title,
         author: book.author,
         rating: avgRating,
         coverImageUrl: book.coverImageUrl || undefined,
-        totalRatings: totalRatings || undefined
+        totalRatings: totalRatings || undefined,
+        meetingDate: meeting?.meetingDate?.toISOString(),
+        attendees: attendeesData
       });
 
       try {

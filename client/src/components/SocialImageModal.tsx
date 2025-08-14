@@ -140,6 +140,18 @@ export function SocialImageModal({ isOpen, onClose, bookId, bookTitle }: SocialI
                 alt={`Social media image for ${bookTitle}`}
                 className="max-w-full h-auto rounded-lg shadow-lg border"
                 style={{ maxHeight: '300px' }}
+                onError={(e) => {
+                  // If image fails to load, show HTML preview
+                  const target = e.target as HTMLImageElement;
+                  target.style.display = 'none';
+                  const iframe = document.createElement('iframe');
+                  iframe.src = imageUrl;
+                  iframe.style.width = '600px';
+                  iframe.style.height = '315px';
+                  iframe.style.border = '1px solid #ccc';
+                  iframe.style.borderRadius = '8px';
+                  target.parentNode?.appendChild(iframe);
+                }}
               />
               {isLoading && (
                 <div className="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center rounded-lg">

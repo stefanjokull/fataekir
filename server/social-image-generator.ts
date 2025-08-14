@@ -4,6 +4,12 @@ interface BookSocialImageData {
   rating: number;
   coverImageUrl?: string;
   totalRatings?: number;
+  meetingDate?: string;
+  attendees?: Array<{
+    firstName: string;
+    lastName: string;
+    rating?: number;
+  }>;
 }
 
 export async function generateBookSocialImageHtml(data: BookSocialImageData): Promise<string> {
@@ -19,8 +25,37 @@ export async function generateBookSocialImageHtml(data: BookSocialImageData): Pr
     return starsHtml;
   };
 
-  const title = data.title.length > 40 ? data.title.substring(0, 40) + '...' : data.title;
-  const author = data.author.length > 30 ? data.author.substring(0, 30) + '...' : data.author;
+  const title = data.title.length > 35 ? data.title.substring(0, 35) + '...' : data.title;
+  const author = data.author.length > 25 ? data.author.substring(0, 25) + '...' : data.author;
+  
+  const formatDate = (dateString: string) => {
+    const date = new Date(dateString);
+    return date.toLocaleDateString('en-GB', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric'
+    });
+  };
+  
+  const generateAttendeesList = () => {
+    if (!data.attendees || data.attendees.length === 0) return '';
+    
+    const attendeeNames = data.attendees.map(attendee => 
+      `${attendee.firstName} ${attendee.lastName}`
+    ).slice(0, 4); // Show max 4 attendees
+    
+    const displayNames = attendeeNames.join(', ');
+    const remaining = data.attendees.length - attendeeNames.length;
+    
+    return `
+      <div class="attendees">
+        <div class="attendees-title">📚 Attended by:</div>
+        <div class="attendees-list">
+          ${displayNames}${remaining > 0 ? ` and ${remaining} more` : ''}
+        </div>
+      </div>
+    `;
+  };
 
   return `
     <!DOCTYPE html>
@@ -89,16 +124,23 @@ export async function generateBookSocialImageHtml(data: BookSocialImageData): Pr
         }
         
         .title {
-          font-size: 48px;
+          font-size: 42px;
           font-weight: bold;
-          margin-bottom: 20px;
+          margin-bottom: 15px;
           line-height: 1.2;
         }
         
         .author {
-          font-size: 32px;
+          font-size: 28px;
           color: #e5e7eb;
-          margin-bottom: 40px;
+          margin-bottom: 25px;
+        }
+        
+        .meeting-date {
+          font-size: 24px;
+          color: #fbbf24;
+          margin-bottom: 30px;
+          font-weight: bold;
         }
         
         .rating-section {
@@ -123,6 +165,23 @@ export async function generateBookSocialImageHtml(data: BookSocialImageData): Pr
           color: #d1d5db;
         }
         
+        .attendees {
+          margin-top: 25px;
+        }
+        
+        .attendees-title {
+          font-size: 22px;
+          color: #fbbf24;
+          font-weight: bold;
+          margin-bottom: 8px;
+        }
+        
+        .attendees-list {
+          font-size: 20px;
+          color: #e5e7eb;
+          line-height: 1.3;
+        }
+        
         .branding {
           position: absolute;
           bottom: 50px;
@@ -145,11 +204,13 @@ export async function generateBookSocialImageHtml(data: BookSocialImageData): Pr
         <div class="content">
           <div class="title">${title}</div>
           <div class="author">by ${author}</div>
+          ${data.meetingDate ? `<div class="meeting-date">📅 ${formatDate(data.meetingDate)}</div>` : ''}
           <div class="rating-section">
             <div class="stars">${generateStars(data.rating)}</div>
             <div class="rating-text">${data.rating.toFixed(1)}/5.0</div>
           </div>
           ${data.totalRatings ? `<div class="rating-count">(${data.totalRatings} ratings)</div>` : ''}
+          ${generateAttendeesList()}
         </div>
       </div>
       <div class="branding">Bókaklúbburinn</div>

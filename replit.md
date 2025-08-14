@@ -37,6 +37,7 @@ Preferred communication style: Simple, everyday language.
 - **Book Suggestions System**: Dedicated page with Reddit-style voting (upvote/downvote), category filtering, sorting, and search capabilities.
 - **User Profiles**: Dedicated pages for club members displaying individual statistics and activity.
 - **Data Import**: System for parsing Excel templates to import historical meeting data, including books, attendance, and member ratings.
+- **Social Media Sharing**: Professional social media image generation for book reviews with cover art, ratings, meeting details, attendees list, and Bókaklúbburinn branding. Uses Puppeteer for HTML-to-image conversion with fallback to HTML preview.
 
 ## External Dependencies
 
