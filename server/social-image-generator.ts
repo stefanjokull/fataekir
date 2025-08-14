@@ -47,21 +47,19 @@ export async function generateBookSocialImageHtml(data: BookSocialImageData): Pr
     
     const generateMemberHtml = (member: any, isAttended: boolean) => {
       const initials = `${member.firstName.charAt(0)}${member.lastName.charAt(0)}`.toUpperCase();
-      const ratingStars = member.rating ? generateStars(member.rating) : '';
+      const shortName = member.firstName.length > 8 ? member.firstName.substring(0, 8) + '...' : member.firstName;
       
       return `
         <div class="attendee-item ${isAttended ? '' : 'absent'}">
-          <div class="attendee-avatar ${isAttended ? '' : 'absent-avatar'}">
+          <div class="attendee-avatar">
             ${member.profileImageUrl ? 
-              `<img src="${member.profileImageUrl}" alt="${member.firstName} ${member.lastName}" class="profile-pic" />` :
-              `<div class="profile-initials">${initials}</div>`
+              `<img src="${member.profileImageUrl}" alt="${member.firstName}" />` :
+              initials
             }
           </div>
-          <div class="attendee-info">
-            <div class="attendee-name">${member.firstName} ${member.lastName}</div>
-            ${member.rating && isAttended ? `<div class="attendee-rating">${ratingStars} <span class="rating-number">${member.rating.toFixed(1)}</span></div>` : ''}
-            ${!isAttended ? '<div class="absent-label">Absent</div>' : ''}
-          </div>
+          <div class="attendee-name">${shortName}</div>
+          ${member.rating && isAttended ? `<div class="attendee-rating">⭐ ${member.rating.toFixed(1)}</div>` : ''}
+          ${!isAttended ? '<div class="absent-label">Absent</div>' : ''}
         </div>
       `;
     };
@@ -78,7 +76,7 @@ export async function generateBookSocialImageHtml(data: BookSocialImageData): Pr
         <div class="attendees-title">📚 Club Members (${attendedMembers.length}/${data.attendees.length} attended)</div>
         <div class="attendees-grid">
           ${membersHtml}
-          ${remaining > 0 ? `<div class="attendee-more">+${remaining} more</div>` : ''}
+          ${remaining > 0 ? `<div class="attendee-more">+${remaining} more members</div>` : ''}
         </div>
       </div>
     `;
@@ -90,6 +88,22 @@ export async function generateBookSocialImageHtml(data: BookSocialImageData): Pr
     <head>
       <meta charset="utf-8">
       <style>
+        /* App's exact CSS variables */
+        :root {
+          --background: hsl(0, 0%, 100%);
+          --foreground: hsl(20, 14.3%, 4.1%);
+          --muted: hsl(60, 4.8%, 95.9%);
+          --muted-foreground: hsl(25, 5.3%, 44.7%);
+          --card: hsl(0, 0%, 100%);
+          --card-foreground: hsl(20, 14.3%, 4.1%);
+          --border: hsl(20, 5.9%, 90%);
+          --primary: hsl(207, 90%, 54%);
+          --primary-foreground: hsl(211, 100%, 99%);
+          --secondary: hsl(60, 4.8%, 95.9%);
+          --secondary-foreground: hsl(24, 9.8%, 10%);
+          --radius: 0.5rem;
+        }
+        
         * { box-sizing: border-box; }
         
         body {
@@ -97,17 +111,17 @@ export async function generateBookSocialImageHtml(data: BookSocialImageData): Pr
           padding: 20px;
           width: 600px;
           height: 800px;
-          background: white;
-          color: #1a1a1a;
+          background: var(--background);
+          color: var(--foreground);
           font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
         }
         
         .main-container {
           width: 100%;
           height: 100%;
-          background: #f8f9fa;
-          border: 3px solid #3b82f6;
-          border-radius: 16px;
+          background: hsl(249, 10%, 97%);
+          border: 1px solid var(--border);
+          border-radius: var(--radius);
           padding: 24px;
           display: flex;
           flex-direction: column;
@@ -115,109 +129,169 @@ export async function generateBookSocialImageHtml(data: BookSocialImageData): Pr
         
         .header {
           text-align: center;
-          margin-bottom: 20px;
+          margin-bottom: 24px;
+          padding-bottom: 16px;
+          border-bottom: 1px solid var(--border);
         }
         
         .app-title {
           font-size: 24px;
-          font-weight: bold;
-          color: #3b82f6;
+          font-weight: 700;
+          color: var(--primary);
           margin-bottom: 4px;
+          letter-spacing: -0.025em;
         }
         
         .app-subtitle {
           font-size: 14px;
-          color: #6b7280;
+          color: var(--muted-foreground);
+          font-weight: 500;
         }
         
         .book-info {
-          background: white;
+          background: var(--card);
           padding: 20px;
-          margin: 20px 0;
-          border-radius: 12px;
-          border: 2px solid #e5e7eb;
+          margin: 0 0 24px 0;
+          border-radius: var(--radius);
+          border: 1px solid var(--border);
+          box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
         }
         
         .title {
-          font-size: 22px;
-          font-weight: bold;
-          color: #1a1a1a;
+          font-size: 20px;
+          font-weight: 700;
+          color: var(--card-foreground);
           margin-bottom: 8px;
+          line-height: 1.2;
         }
         
         .author {
           font-size: 16px;
-          color: #6b7280;
-          margin-bottom: 12px;
+          color: var(--muted-foreground);
+          margin-bottom: 16px;
+          font-weight: 500;
         }
         
         .rating-info {
           display: flex;
           align-items: center;
-          gap: 12px;
-          padding: 12px;
-          background: #fef3c7;
-          border-radius: 8px;
+          gap: 8px;
+          padding: 12px 16px;
+          background: var(--secondary);
+          border-radius: var(--radius);
           margin-bottom: 12px;
+          border: 1px solid var(--border);
         }
         
         .rating-text {
           font-size: 18px;
-          font-weight: bold;
-          color: #1a1a1a;
+          font-weight: 700;
+          color: var(--secondary-foreground);
+        }
+        
+        .meeting-date {
+          font-size: 14px;
+          color: var(--muted-foreground);
+          font-weight: 500;
         }
         
         .attendees {
-          background: white;
+          background: var(--card);
           padding: 20px;
-          border-radius: 12px;
-          border: 2px solid #e5e7eb;
+          border-radius: var(--radius);
+          border: 1px solid var(--border);
+          box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
         }
         
         .attendees-title {
           font-size: 18px;
-          font-weight: bold;
-          color: #1a1a1a;
+          font-weight: 700;
+          color: var(--card-foreground);
           margin-bottom: 16px;
         }
         
         .attendees-grid {
           display: grid;
-          grid-template-columns: repeat(3, 1fr);
-          gap: 12px;
+          grid-template-columns: repeat(4, 1fr);
+          gap: 8px;
         }
         
         .attendee-item {
-          padding: 12px;
-          background: #f3f4f6;
-          border-radius: 8px;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 6px;
+          padding: 12px 8px;
+          background: var(--secondary);
+          border-radius: var(--radius);
           text-align: center;
-          border: 2px solid #e5e7eb;
+          border: 1px solid var(--border);
         }
         
         .attendee-item.absent {
-          background: #fef2f2;
-          border: 2px dashed #fca5a5;
+          background: var(--muted);
+          border: 1px dashed var(--muted-foreground);
           opacity: 0.7;
         }
         
+        .attendee-avatar {
+          width: 32px;
+          height: 32px;
+          border-radius: 50%;
+          background: var(--primary);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          color: var(--primary-foreground);
+          font-weight: 700;
+          font-size: 12px;
+          overflow: hidden;
+        }
+        
+        .attendee-avatar img {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+        }
+        
+        .absent .attendee-avatar {
+          background: var(--muted-foreground);
+          filter: grayscale(1);
+        }
+        
         .attendee-name {
-          font-size: 14px;
+          font-size: 12px;
           font-weight: 600;
-          color: #1a1a1a;
-          margin-bottom: 4px;
+          color: var(--card-foreground);
+          text-align: center;
+          line-height: 1.2;
+          max-width: 100%;
+          word-wrap: break-word;
         }
         
         .attendee-rating {
-          font-size: 12px;
-          color: #f59e0b;
+          font-size: 10px;
+          color: var(--muted-foreground);
           font-weight: 600;
         }
         
         .absent-label {
-          font-size: 12px;
-          color: #ef4444;
+          font-size: 10px;
+          color: var(--muted-foreground);
           font-weight: 500;
+          font-style: italic;
+        }
+        
+        .attendee-more {
+          grid-column: span 4;
+          padding: 16px;
+          background: var(--muted);
+          border: 1px solid var(--border);
+          border-radius: var(--radius);
+          text-align: center;
+          font-size: 12px;
+          font-weight: 600;
+          color: var(--muted-foreground);
         }
         
 
