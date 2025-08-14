@@ -154,7 +154,7 @@ export function SocialImageModal({ isOpen, onClose, bookId, bookTitle }: SocialI
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-2xl">
+      <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Share2 className="h-5 w-5" />
@@ -179,6 +179,22 @@ export function SocialImageModal({ isOpen, onClose, bookId, bookTitle }: SocialI
             </div>
           </div>
 
+          {/* Image Preview */}
+          <div className="border rounded-lg overflow-hidden bg-gray-50">
+            <div className="p-2 text-center text-sm text-gray-600 border-b">
+              Preview (optimized for mobile sharing)
+            </div>
+            <div className="flex justify-center p-4 bg-white">
+              <iframe 
+                src={`/api/books/${bookId}/social-image?format=html`}
+                width="300" 
+                height="400" 
+                style={{ border: '1px solid #e5e7eb', borderRadius: '8px' }}
+                title="Social Image Preview"
+              />
+            </div>
+          </div>
+
           {/* Main Action Button */}
           <div className="space-y-3">
             <Button 
@@ -193,7 +209,7 @@ export function SocialImageModal({ isOpen, onClose, bookId, bookTitle }: SocialI
               className="w-full h-12 text-lg"
             >
               <Share2 className="h-5 w-5 mr-2" />
-              Open Preview for Screenshot
+              Open Full Preview for Screenshot
             </Button>
             
             <div className="grid grid-cols-2 gap-2">
