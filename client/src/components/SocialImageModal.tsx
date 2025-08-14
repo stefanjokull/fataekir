@@ -29,26 +29,40 @@ export function SocialImageModal({ isOpen, onClose, bookId, bookTitle }: SocialI
     try {
       setIsLoading(true);
       const response = await fetch(imageUrl);
-      const blob = await response.blob();
       
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.style.display = 'none';
-      a.href = url;
-      a.download = `${bookTitle.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_social_image.png`;
-      document.body.appendChild(a);
-      a.click();
-      window.URL.revokeObjectURL(url);
-      document.body.removeChild(a);
-      
-      toast({
-        title: "Download Started",
-        description: "Your social media image has been downloaded!",
-      });
+      if (response.ok && response.headers.get('content-type')?.includes('image/png')) {
+        // Success - download the image
+        const blob = await response.blob();
+        
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.style.display = 'none';
+        a.href = url;
+        a.download = `${bookTitle.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_social_image.png`;
+        document.body.appendChild(a);
+        a.click();
+        window.URL.revokeObjectURL(url);
+        document.body.removeChild(a);
+        
+        toast({
+          title: "Download Started",
+          description: "Your social media image has been downloaded!",
+        });
+      } else {
+        // Failed - open HTML preview in new tab
+        const htmlPreviewUrl = `/api/books/${bookId}/social-image?format=html`;
+        window.open(htmlPreviewUrl, '_blank');
+        
+        toast({
+          title: "Preview Opened",
+          description: "Image generation failed. Opened HTML preview in new tab - you can print or screenshot this.",
+          variant: "default",
+        });
+      }
     } catch (error) {
       toast({
         title: "Download Failed",
-        description: "There was an error downloading the image.",
+        description: "There was an error accessing the social image.",
         variant: "destructive",
       });
     } finally {

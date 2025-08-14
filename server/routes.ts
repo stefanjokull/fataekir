@@ -1224,7 +1224,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         attendeesData = attendeesResult.map(a => ({
           firstName: a.firstName || 'Unknown',
           lastName: a.lastName || 'User',
-          rating: a.rating || undefined
+          rating: a.rating ? Number(a.rating) : undefined
         }));
       }
 
@@ -1238,11 +1238,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
         attendees: attendeesData
       });
 
+      // Check if format parameter requests HTML (for preview)
+      const format = req.query.format as string;
+      
+      if (format === 'html') {
+        // Return HTML preview
+        res.set({
+          'Content-Type': 'text/html'
+        });
+        res.send(htmlContent);
+        return;
+      }
+
       try {
         // Generate image using Puppeteer
         const browser = await puppeteer.launch({
           headless: true,
-          args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-gpu', '--disable-dev-shm-usage']
+          args: [
+            '--no-sandbox', 
+            '--disable-setuid-sandbox', 
+            '--disable-gpu', 
+            '--disable-dev-shm-usage',
+            '--disable-extensions',
+            '--disable-plugins'
+          ]
         });
         
         const page = await browser.newPage();
@@ -1259,18 +1278,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
         res.set({
           'Content-Type': 'image/png',
           'Content-Length': imageBuffer.length,
-          'Cache-Control': 'public, max-age=3600' // Cache for 1 hour
+          'Content-Disposition': `attachment; filename="${book.title.replace(/[^a-zA-Z0-9]/g, '_')}_social.png"`,
+          'Cache-Control': 'public, max-age=3600'
         });
         
         res.send(imageBuffer);
       } catch (error) {
         console.error('Error generating social image:', error);
-        // Fallback to HTML content
-        res.set({
-          'Content-Type': 'text/html',
-          'Cache-Control': 'public, max-age=3600'
+        // Return JSON error response for programmatic handling
+        res.status(500).json({ 
+          error: 'Image generation failed',
+          message: 'Unable to generate social media image in this environment',
+          htmlPreviewUrl: `/api/books/${bookId}/social-image?format=html`,
+          htmlContent: htmlContent
         });
-        res.send(htmlContent);
       }
     } catch (error) {
       console.error("Error generating social image:", error);
