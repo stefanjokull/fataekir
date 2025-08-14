@@ -86,7 +86,8 @@ export async function generateBookSocialImageHtml(data: BookSocialImageData): Pr
           padding: 0;
           width: 640px;
           height: 1136px;
-          background: linear-gradient(135deg, #1e3a8a 0%, #3730a3 100%);
+          background: hsl(0, 0%, 100%);
+          color: hsl(20, 14.3%, 4.1%);
           font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
           display: flex;
           flex-direction: column;
@@ -102,144 +103,187 @@ export async function generateBookSocialImageHtml(data: BookSocialImageData): Pr
           left: 0;
           right: 0;
           bottom: 0;
-          background-image: 
-            radial-gradient(circle at 25% 25%, rgba(255,255,255,0.1) 2px, transparent 2px),
-            radial-gradient(circle at 75% 75%, rgba(255,255,255,0.1) 2px, transparent 2px);
-          background-size: 60px 60px;
+          background: hsl(60, 4.8%, 95.9%);
+          border: 1px solid hsl(20, 5.9%, 90%);
         }
         
         .container {
           display: flex;
           flex-direction: column;
           align-items: center;
-          gap: 30px;
-          padding: 60px 40px;
+          gap: 24px;
+          padding: 40px 32px;
           position: relative;
           z-index: 1;
           width: 100%;
           height: 100%;
           box-sizing: border-box;
           text-align: center;
+          background: hsl(0, 0%, 100%);
+          border-radius: 16px;
+          margin: 20px;
+          box-shadow: 0 10px 25px -3px rgba(0, 0, 0, 0.1);
+          border: 1px solid hsl(20, 5.9%, 90%);
         }
         
         .book-cover {
-          width: 240px;
-          height: 320px;
-          border-radius: 16px;
-          box-shadow: 0 25px 50px rgba(0,0,0,0.5);
-          background: #374151;
+          width: 180px;
+          height: 270px;
+          border-radius: 8px;
+          box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+          background: hsl(60, 4.8%, 95.9%);
+          border: 1px solid hsl(20, 5.9%, 90%);
           display: flex;
           align-items: center;
           justify-content: center;
-          font-size: 80px;
+          font-size: 60px;
+          color: hsl(25, 5.3%, 44.7%);
           flex-shrink: 0;
-          margin-bottom: 20px;
+          margin-bottom: 16px;
         }
         
         .book-cover img {
           width: 100%;
           height: 100%;
           object-fit: cover;
-          border-radius: 8px;
+          border-radius: 7px;
         }
         
         .content {
-          color: white;
+          color: hsl(20, 14.3%, 4.1%);
           display: flex;
           flex-direction: column;
           align-items: center;
-          gap: 25px;
-          max-width: 560px;
+          gap: 20px;
+          max-width: 500px;
+        }
+        
+        .header {
+          text-align: center;
+          margin-bottom: 20px;
+          padding-bottom: 16px;
+          border-bottom: 1px solid hsl(20, 5.9%, 90%);
+        }
+        
+        .app-title {
+          font-size: 28px;
+          font-weight: 700;
+          color: hsl(20, 14.3%, 4.1%);
+          margin-bottom: 4px;
+          letter-spacing: -0.025em;
+        }
+        
+        .app-subtitle {
+          font-size: 14px;
+          color: hsl(25, 5.3%, 44.7%);
+          font-weight: 500;
         }
         
         .title {
-          font-size: 44px;
+          font-size: 36px;
           font-weight: 700;
           line-height: 1.2;
           margin: 0;
           text-align: center;
           max-width: 100%;
           word-wrap: break-word;
+          color: hsl(20, 14.3%, 4.1%);
         }
         
         .author {
-          font-size: 24px;
-          color: #e5e7eb;
+          font-size: 20px;
+          color: hsl(25, 5.3%, 44.7%);
           margin: 0;
           text-align: center;
+          font-weight: 500;
         }
         
         .meeting-date {
-          font-size: 20px;
-          color: #fbbf24;
+          background: hsl(207, 90%, 54%, 0.1);
+          border-radius: 8px;
+          padding: 12px;
+          border: 1px solid hsl(207, 90%, 54%, 0.2);
+          font-size: 16px;
+          color: hsl(20, 14.3%, 4.1%);
           font-weight: 600;
           margin: 0;
           text-align: center;
         }
         
         .rating-section {
+          background: hsl(60, 4.8%, 95.9%);
+          border-radius: 8px;
+          padding: 16px;
+          border: 1px solid hsl(20, 5.9%, 90%);
           display: flex;
           align-items: center;
           justify-content: center;
-          gap: 15px;
+          gap: 12px;
           margin: 0;
+        }
+        
+        .rating-label {
+          font-size: 12px;
+          color: hsl(24, 9.8%, 10%);
+          font-weight: 600;
+          text-transform: uppercase;
+          letter-spacing: 0.05em;
+          margin-bottom: 8px;
         }
         
         .stars {
           display: flex;
-          gap: 4px;
+          gap: 2px;
         }
         
         .rating-text {
-          font-size: 32px;
-          font-weight: bold;
+          font-size: 24px;
+          font-weight: 700;
+          color: hsl(20, 14.3%, 4.1%);
         }
         
         .rating-count {
-          font-size: 20px;
-          color: #d1d5db;
+          font-size: 14px;
+          color: hsl(25, 5.3%, 44.7%);
         }
         
         .attendees {
           margin: 0;
+          width: 100%;
         }
         
         .attendees-title {
-          font-size: 20px;
-          color: #fbbf24;
-          font-weight: 600;
+          font-size: 16px;
+          color: hsl(20, 14.3%, 4.1%);
+          font-weight: 700;
           margin-bottom: 12px;
+          text-align: center;
         }
         
         .attendees-grid {
-          display: flex;
-          flex-wrap: wrap;
-          justify-content: center;
-          gap: 20px;
-          align-items: start;
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 8px;
           max-width: 100%;
         }
         
         .attendee-item {
           display: flex;
-          flex-direction: column;
           align-items: center;
           gap: 8px;
-          min-width: 100px;
-          max-width: 120px;
+          background: hsl(0, 0%, 100%);
+          padding: 8px;
+          border-radius: 8px;
+          border: 1px solid hsl(20, 5.9%, 90%);
+          box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
         }
         
         .attendee-avatar {
-          width: 60px;
-          height: 60px;
+          width: 32px;
+          height: 32px;
           border-radius: 50%;
           overflow: hidden;
           flex-shrink: 0;
-          background: #4f46e5;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          border: 3px solid rgba(255,255,255,0.3);
         }
         
         .profile-pic {
@@ -249,89 +293,127 @@ export async function generateBookSocialImageHtml(data: BookSocialImageData): Pr
         }
         
         .profile-initials {
-          color: white;
-          font-weight: bold;
-          font-size: 20px;
+          width: 100%;
+          height: 100%;
+          background: hsl(207, 90%, 54%);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          color: hsl(211, 100%, 99%);
+          font-weight: 700;
+          font-size: 12px;
         }
         
         .attendee-info {
-          text-align: center;
-          width: 100%;
+          min-width: 0;
+          flex: 1;
         }
         
         .attendee-name {
-          font-size: 14px;
-          color: #e5e7eb;
+          font-size: 11px;
           font-weight: 600;
-          margin-bottom: 4px;
-          line-height: 1.2;
+          color: hsl(20, 14.3%, 4.1%);
+          margin-bottom: 2px;
           white-space: nowrap;
           overflow: hidden;
           text-overflow: ellipsis;
-          max-width: 100%;
         }
         
         .attendee-rating {
           display: flex;
           align-items: center;
-          justify-content: center;
           gap: 4px;
+          font-size: 8px;
         }
         
-        .attendee-rating .stars {
-          font-size: 12px;
-        }
-        
-        .rating-number {
-          font-size: 12px;
-          color: #fbbf24;
+        .attendee-rating .rating-number {
+          font-size: 10px;
           font-weight: 600;
+          color: hsl(25, 5.3%, 44.7%);
         }
         
         .attendee-more {
-          font-size: 16px;
-          color: #9ca3af;
-          font-style: italic;
-          text-align: center;
-          padding: 10px 0;
-          width: 100%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          background: hsl(60, 4.8%, 95.9%);
+          color: hsl(25, 5.3%, 44.7%);
+          font-weight: 600;
+          border-radius: 8px;
+          font-size: 11px;
+          grid-column: span 2;
+          padding: 12px;
+          border: 1px solid hsl(20, 5.9%, 90%);
         }
         
-        .branding {
-          position: absolute;
-          bottom: 40px;
-          left: 50%;
-          transform: translateX(-50%);
-          font-size: 28px;
-          font-weight: 600;
-          color: rgba(255,255,255,0.9);
-          letter-spacing: 1px;
+        .footer {
+          margin-top: auto;
+          padding-top: 16px;
           text-align: center;
+          border-top: 1px solid hsl(20, 5.9%, 90%);
         }
+        
+        .footer-logo {
+          width: 24px;
+          height: 24px;
+          margin: 0 auto 6px;
+          background: hsl(207, 90%, 54%);
+          border-radius: 6px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          color: white;
+          font-size: 12px;
+          font-weight: 700;
+        }
+        
+        .footer-text {
+          font-size: 11px;
+          color: hsl(25, 5.3%, 44.7%);
+          font-weight: 500;
+        }
+        
+
       </style>
     </head>
     <body>
       <div class="pattern"></div>
       <div class="container">
+        <div class="header">
+          <div class="app-title">Bókaklúbburinn</div>
+          <div class="app-subtitle">Book Club Review</div>
+        </div>
+        
         <div class="book-cover">
           ${data.coverImageUrl ? 
             `<img src="${data.coverImageUrl}" alt="Book Cover" />` : 
-            '<span style="color: #9ca3af;">📖</span>'
+            '📚'
           }
         </div>
+        
         <div class="content">
           <div class="title">${title}</div>
           <div class="author">by ${author}</div>
-          ${data.meetingDate ? `<div class="meeting-date">📅 ${formatDate(data.meetingDate)}</div>` : ''}
+          
+          ${data.meetingDate ? `<div class="meeting-date">Meeting: ${formatDate(data.meetingDate)}</div>` : ''}
+          
           <div class="rating-section">
-            <div class="stars">${generateStars(data.rating)}</div>
-            <div class="rating-text">${data.rating.toFixed(1)}/5.0</div>
+            <div class="rating-label">Club Rating</div>
+            <div style="display: flex; align-items: center; gap: 12px;">
+              <div class="stars">${generateStars(data.rating)}</div>
+              <span class="rating-text">${data.rating.toFixed(1)}</span>
+              ${data.totalRatings ? `<span class="rating-count">(${data.totalRatings} rating${data.totalRatings !== 1 ? 's' : ''})</span>` : ''}
+            </div>
           </div>
-          ${data.totalRatings ? `<div class="rating-count">(${data.totalRatings} ratings)</div>` : ''}
+          
           ${generateAttendeesList()}
         </div>
+        
+        <div class="footer">
+          <div class="footer-logo">🏠</div>
+          <div class="footer-text">Join our reading community</div>
+        </div>
       </div>
-      <div class="branding">Bókaklúbburinn</div>
     </body>
     </html>
   `;
