@@ -127,27 +127,6 @@ export async function generateBookSocialImageHtml(data: BookSocialImageData): Pr
           flex-direction: column;
         }
         
-        .header {
-          text-align: center;
-          margin-bottom: 24px;
-          padding-bottom: 16px;
-          border-bottom: 1px solid var(--border);
-        }
-        
-        .app-title {
-          font-size: 24px;
-          font-weight: 700;
-          color: var(--primary);
-          margin-bottom: 4px;
-          letter-spacing: -0.025em;
-        }
-        
-        .app-subtitle {
-          font-size: 14px;
-          color: var(--muted-foreground);
-          font-weight: 500;
-        }
-        
         .book-info {
           background: var(--card);
           padding: 20px;
@@ -299,11 +278,6 @@ export async function generateBookSocialImageHtml(data: BookSocialImageData): Pr
     </head>
     <body>
       <div class="main-container">
-        <div class="header">
-          <div class="app-title">Bókaklúbburinn</div>
-          <div class="app-subtitle">Book Club Review</div>
-        </div>
-        
         <div class="book-info">
           <div class="title">${title}</div>
           <div class="author">by ${author}</div>
