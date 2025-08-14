@@ -10,6 +10,7 @@ interface BookSocialImageData {
     lastName: string;
     rating?: number;
     profileImageUrl?: string;
+    attended: boolean;
   }>;
 }
 
@@ -41,34 +42,42 @@ export async function generateBookSocialImageHtml(data: BookSocialImageData): Pr
   const generateAttendeesList = () => {
     if (!data.attendees || data.attendees.length === 0) return '';
     
-    const attendeesToShow = data.attendees.slice(0, 4); // Show max 4 attendees
-    const remaining = data.attendees.length - attendeesToShow.length;
+    const attendedMembers = data.attendees.filter(a => a.attended);
+    const absentMembers = data.attendees.filter(a => !a.attended);
     
-    const attendeesHtml = attendeesToShow.map(attendee => {
-      const initials = `${attendee.firstName.charAt(0)}${attendee.lastName.charAt(0)}`.toUpperCase();
-      const ratingStars = attendee.rating ? generateStars(attendee.rating) : '';
+    const generateMemberHtml = (member: any, isAttended: boolean) => {
+      const initials = `${member.firstName.charAt(0)}${member.lastName.charAt(0)}`.toUpperCase();
+      const ratingStars = member.rating ? generateStars(member.rating) : '';
       
       return `
-        <div class="attendee-item">
-          <div class="attendee-avatar">
-            ${attendee.profileImageUrl ? 
-              `<img src="${attendee.profileImageUrl}" alt="${attendee.firstName} ${attendee.lastName}" class="profile-pic" />` :
+        <div class="attendee-item ${isAttended ? '' : 'absent'}">
+          <div class="attendee-avatar ${isAttended ? '' : 'absent-avatar'}">
+            ${member.profileImageUrl ? 
+              `<img src="${member.profileImageUrl}" alt="${member.firstName} ${member.lastName}" class="profile-pic" />` :
               `<div class="profile-initials">${initials}</div>`
             }
           </div>
           <div class="attendee-info">
-            <div class="attendee-name">${attendee.firstName} ${attendee.lastName}</div>
-            ${attendee.rating ? `<div class="attendee-rating">${ratingStars} <span class="rating-number">${attendee.rating.toFixed(1)}</span></div>` : ''}
+            <div class="attendee-name">${member.firstName} ${member.lastName}</div>
+            ${member.rating && isAttended ? `<div class="attendee-rating">${ratingStars} <span class="rating-number">${member.rating.toFixed(1)}</span></div>` : ''}
+            ${!isAttended ? '<div class="absent-label">Absent</div>' : ''}
           </div>
         </div>
       `;
-    }).join('');
+    };
+    
+    const attendeesToShow = [...attendedMembers, ...absentMembers].slice(0, 9);
+    const remaining = data.attendees.length - attendeesToShow.length;
+    
+    const membersHtml = attendeesToShow.map(member => 
+      generateMemberHtml(member, member.attended)
+    ).join('');
     
     return `
       <div class="attendees">
-        <div class="attendees-title">📚 Club Members</div>
+        <div class="attendees-title">📚 Club Members (${attendedMembers.length}/${data.attendees.length} attended)</div>
         <div class="attendees-grid">
-          ${attendeesHtml}
+          ${membersHtml}
           ${remaining > 0 ? `<div class="attendee-more">+${remaining} more</div>` : ''}
         </div>
       </div>
@@ -262,8 +271,8 @@ export async function generateBookSocialImageHtml(data: BookSocialImageData): Pr
         
         .attendees-grid {
           display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 8px;
+          grid-template-columns: 1fr 1fr 1fr;
+          gap: 6px;
           max-width: 100%;
         }
         
@@ -276,6 +285,12 @@ export async function generateBookSocialImageHtml(data: BookSocialImageData): Pr
           border-radius: 8px;
           border: 1px solid hsl(20, 5.9%, 90%);
           box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+        }
+        
+        .attendee-item.absent {
+          background: hsl(0, 0%, 97%);
+          border: 1px dashed hsl(25, 5.3%, 44.7%);
+          opacity: 0.7;
         }
         
         .attendee-avatar {
@@ -302,6 +317,14 @@ export async function generateBookSocialImageHtml(data: BookSocialImageData): Pr
           color: hsl(211, 100%, 99%);
           font-weight: 700;
           font-size: 12px;
+        }
+        
+        .absent-avatar .profile-initials {
+          background: hsl(25, 5.3%, 44.7%);
+        }
+        
+        .absent-avatar .profile-pic {
+          filter: grayscale(1) opacity(0.6);
         }
         
         .attendee-info {
@@ -332,6 +355,13 @@ export async function generateBookSocialImageHtml(data: BookSocialImageData): Pr
           color: hsl(25, 5.3%, 44.7%);
         }
         
+        .absent-label {
+          font-size: 9px;
+          color: hsl(25, 5.3%, 44.7%);
+          font-weight: 500;
+          font-style: italic;
+        }
+        
         .attendee-more {
           display: flex;
           align-items: center;
@@ -341,7 +371,7 @@ export async function generateBookSocialImageHtml(data: BookSocialImageData): Pr
           font-weight: 600;
           border-radius: 8px;
           font-size: 11px;
-          grid-column: span 2;
+          grid-column: span 3;
           padding: 12px;
           border: 1px solid hsl(20, 5.9%, 90%);
         }

@@ -1211,26 +1211,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
         .limit(1);
 
       const meeting = bookMeetings[0];
-      let attendeesData: Array<{firstName: string, lastName: string, rating?: number, profileImageUrl?: string}> = [];
+      let attendeesData: Array<{firstName: string, lastName: string, rating?: number, profileImageUrl?: string, attended: boolean}> = [];
       
       if (meeting) {
-        // Get attendees for this meeting with profile images
-        const attendeesResult = await db
+        // Get all users who could attend (all active users)
+        const allUsers = await db
           .select({
+            id: users.id,
             firstName: users.firstName,
             lastName: users.lastName,
             profileImageUrl: users.profileImageUrl,
+          })
+          .from(users);
+        
+        // Get actual attendance records for this meeting
+        const attendanceRecords = await db
+          .select({
+            userId: attendanceTable.userId,
             rating: attendanceTable.rating,
           })
           .from(attendanceTable)
-          .innerJoin(users, eq(attendanceTable.userId, users.id))
           .where(eq(attendanceTable.meetingId, meeting.id));
         
-        attendeesData = attendeesResult.map(a => ({
-          firstName: a.firstName || 'Unknown',
-          lastName: a.lastName || 'User',
-          profileImageUrl: a.profileImageUrl || undefined,
-          rating: a.rating ? Number(a.rating) : undefined
+        const attendanceMap = new Map(attendanceRecords.map(record => [record.userId, record.rating]));
+        
+        attendeesData = allUsers.map(user => ({
+          firstName: user.firstName || 'Unknown',
+          lastName: user.lastName || 'User',
+          profileImageUrl: user.profileImageUrl || undefined,
+          rating: attendanceMap.has(user.id) ? (attendanceMap.get(user.id) ? Number(attendanceMap.get(user.id)) : undefined) : undefined,
+          attended: attendanceMap.has(user.id)
         }));
       }
 
