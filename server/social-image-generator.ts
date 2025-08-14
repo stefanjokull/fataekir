@@ -86,7 +86,7 @@ export function generateSocialImageHTML(data: any): string {
       `;
     };
     
-    const attendeesToShow = [...attendedMembers, ...absentMembers].slice(0, 6);
+    const attendeesToShow = [...attendedMembers, ...absentMembers];
     
     const attendeeCards = attendeesToShow.map(member => 
       generateAttendeeCard(member, member.attended)
