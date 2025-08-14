@@ -114,23 +114,20 @@ export default function BooksTable() {
     <>
       <Card>
         <CardHeader>
-          <div className="flex justify-between items-center">
-            <h2 className="text-lg font-semibold text-gray-900">Previous Meetings</h2>
-            <div className="flex items-center space-x-3">
-              <div className="flex items-center space-x-2">
-                <label className="text-sm font-medium text-gray-700">Sort by:</label>
-                <Select value={sortBy} onValueChange={setSortBy}>
-                  <SelectTrigger className="w-32">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="date">Date</SelectItem>
-                    <SelectItem value="rating">Rating</SelectItem>
-                    <SelectItem value="title">Title</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
+          <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
+            <h2 className="text-base sm:text-lg font-semibold text-gray-900">Previous Meetings</h2>
+            <div className="flex items-center space-x-2">
+              <label className="text-xs sm:text-sm font-medium text-gray-700 hidden sm:inline">Sort by:</label>
+              <Select value={sortBy} onValueChange={setSortBy}>
+                <SelectTrigger className="w-full sm:w-32">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="date">Date</SelectItem>
+                  <SelectItem value="rating">Rating</SelectItem>
+                  <SelectItem value="title">Title</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
           </div>
         </CardHeader>
@@ -141,7 +138,53 @@ export default function BooksTable() {
               <p className="text-sm text-gray-500 mt-2">Complete your first meeting to see it here.</p>
             </div>
           ) : (
-            <div className="overflow-x-auto">
+            <>
+              {/* Mobile Card View */}
+              <div className="block sm:hidden space-y-4">
+                {sortedMeetings?.slice(0, 10).map((item) => (
+                  <Card key={item.meeting.id} className="p-4">
+                    <div className="flex space-x-4">
+                      {item.book.coverImageUrl ? (
+                        <img
+                          src={item.book.coverImageUrl}
+                          alt={item.book.title}
+                          className="w-16 h-20 object-cover rounded shadow-sm flex-shrink-0"
+                        />
+                      ) : (
+                        <div className="w-16 h-20 bg-gray-200 rounded flex items-center justify-center flex-shrink-0">
+                          <BookOpen className="h-6 w-6 text-gray-400" />
+                        </div>
+                      )}
+                      <div className="flex-1 min-w-0">
+                        <h3 className="font-semibold text-sm truncate">{item.book.title}</h3>
+                        <p className="text-xs text-gray-600 mb-2">{item.book.author}</p>
+                        <div className="flex items-center space-x-2 mb-2">
+                          {renderStars(item.avgRating || 0)}
+                          <span className="text-xs text-gray-500">
+                            {item.avgRating ? item.avgRating.toFixed(1) : 'N/A'}
+                          </span>
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs text-gray-500">
+                            {new Date(item.meeting.meetingDate).toLocaleDateString()}
+                          </span>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => handleViewDetails(item.meeting)}
+                            className="text-xs px-2 py-1"
+                          >
+                            Details
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  </Card>
+                ))}
+              </div>
+
+              {/* Desktop Table View */}
+              <div className="hidden sm:block overflow-x-auto">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -236,6 +279,7 @@ export default function BooksTable() {
                 </TableBody>
               </Table>
             </div>
+            </>
           )}
         </CardContent>
       </Card>

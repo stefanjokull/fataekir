@@ -36,35 +36,38 @@ export default function NextBookSection() {
     );
   }
 
-  const upcomingMeeting = upcomingData?.meeting;
-  const book = upcomingData?.book;
+  const upcomingMeeting = (upcomingData as any)?.meeting;
+  const book = (upcomingData as any)?.book;
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="flex items-center justify-between">
+        <CardTitle className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div className="flex items-center space-x-2">
             <BookOpen className="h-5 w-5" />
             <span>Next Book</span>
           </div>
           {user?.role === "admin" && upcomingMeeting && (
-            <div className="flex space-x-2">
+            <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
               <Button 
                 variant="default" 
                 size="sm"
                 onClick={() => setIsCompleteModalOpen(true)}
-                className="bg-green-600 hover:bg-green-700"
+                className="bg-green-600 hover:bg-green-700 w-full sm:w-auto"
               >
                 <CheckCircle className="h-4 w-4 mr-2" />
-                Mark as Completed
+                <span className="hidden sm:inline">Mark as Completed</span>
+                <span className="sm:hidden">Complete</span>
               </Button>
               <Button 
                 variant="outline" 
                 size="sm"
                 onClick={() => setIsEditModalOpen(true)}
+                className="w-full sm:w-auto"
               >
                 <Edit className="h-4 w-4 mr-2" />
-                Edit Meeting
+                <span className="hidden sm:inline">Edit Meeting</span>
+                <span className="sm:hidden">Edit</span>
               </Button>
             </div>
           )}
@@ -74,22 +77,22 @@ export default function NextBookSection() {
         {upcomingMeeting && book ? (
           <div className="space-y-6">
             {/* Book Cover and Basic Info */}
-            <div className="flex space-x-6">
+            <div className="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-6">
               {book.coverImageUrl ? (
                 <img
                   src={book.coverImageUrl}
                   alt={book.title}
-                  className="w-24 h-36 object-cover rounded-lg shadow-lg flex-shrink-0"
+                  className="w-20 h-30 sm:w-24 sm:h-36 object-cover rounded-lg shadow-lg mx-auto sm:mx-0 flex-shrink-0"
                 />
               ) : (
-                <div className="w-24 h-36 bg-gray-200 rounded-lg flex items-center justify-center flex-shrink-0">
-                  <BookOpen className="h-8 w-8 text-gray-400" />
+                <div className="w-20 h-30 sm:w-24 sm:h-36 bg-gray-200 rounded-lg flex items-center justify-center mx-auto sm:mx-0 flex-shrink-0">
+                  <BookOpen className="h-6 w-6 sm:h-8 sm:w-8 text-gray-400" />
                 </div>
               )}
               
-              <div className="flex-1 min-w-0">
-                <h3 className="text-xl font-bold text-gray-900 mb-2">{book.title}</h3>
-                <p className="text-lg text-gray-700 mb-3">{book.author}</p>
+              <div className="flex-1 min-w-0 text-center sm:text-left">
+                <h3 className="text-lg sm:text-xl font-bold text-gray-900 mb-2">{book.title}</h3>
+                <p className="text-base sm:text-lg text-gray-700 mb-3">{book.author}</p>
                 
                 <div className="flex flex-wrap gap-4 text-sm text-gray-600">
                   {book.pages && (
@@ -107,8 +110,8 @@ export default function NextBookSection() {
 
                 {book.categories && book.categories.length > 0 && (
                   <div className="mt-3 flex flex-wrap gap-2">
-                    {book.categories.slice(0, 3).map(category => (
-                      <Badge key={category} variant="secondary" className="text-xs">
+                    {book.categories.slice(0, 3).map((category: string, index: number) => (
+                      <Badge key={index} variant="secondary" className="text-xs">
                         {category}
                       </Badge>
                     ))}
