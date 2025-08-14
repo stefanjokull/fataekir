@@ -1207,14 +1207,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         .limit(1);
 
       const meeting = bookMeetings[0];
-      let attendeesData: Array<{firstName: string, lastName: string, rating?: number}> = [];
+      let attendeesData: Array<{firstName: string, lastName: string, rating?: number, profileImageUrl?: string}> = [];
       
       if (meeting) {
-        // Get attendees for this meeting
+        // Get attendees for this meeting with profile images
         const attendeesResult = await db
           .select({
             firstName: users.firstName,
             lastName: users.lastName,
+            profileImageUrl: users.profileImageUrl,
             rating: attendanceTable.rating,
           })
           .from(attendanceTable)
@@ -1224,6 +1225,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         attendeesData = attendeesResult.map(a => ({
           firstName: a.firstName || 'Unknown',
           lastName: a.lastName || 'User',
+          profileImageUrl: a.profileImageUrl || undefined,
           rating: a.rating ? Number(a.rating) : undefined
         }));
       }

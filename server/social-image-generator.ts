@@ -9,6 +9,7 @@ interface BookSocialImageData {
     firstName: string;
     lastName: string;
     rating?: number;
+    profileImageUrl?: string;
   }>;
 }
 
@@ -40,18 +41,35 @@ export async function generateBookSocialImageHtml(data: BookSocialImageData): Pr
   const generateAttendeesList = () => {
     if (!data.attendees || data.attendees.length === 0) return '';
     
-    const attendeeNames = data.attendees.map(attendee => 
-      `${attendee.firstName} ${attendee.lastName}`
-    ).slice(0, 4); // Show max 4 attendees
+    const attendeesToShow = data.attendees.slice(0, 4); // Show max 4 attendees
+    const remaining = data.attendees.length - attendeesToShow.length;
     
-    const displayNames = attendeeNames.join(', ');
-    const remaining = data.attendees.length - attendeeNames.length;
+    const attendeesHtml = attendeesToShow.map(attendee => {
+      const initials = `${attendee.firstName.charAt(0)}${attendee.lastName.charAt(0)}`.toUpperCase();
+      const ratingStars = attendee.rating ? generateStars(attendee.rating) : '';
+      
+      return `
+        <div class="attendee-item">
+          <div class="attendee-avatar">
+            ${attendee.profileImageUrl ? 
+              `<img src="${attendee.profileImageUrl}" alt="${attendee.firstName} ${attendee.lastName}" class="profile-pic" />` :
+              `<div class="profile-initials">${initials}</div>`
+            }
+          </div>
+          <div class="attendee-info">
+            <div class="attendee-name">${attendee.firstName} ${attendee.lastName}</div>
+            ${attendee.rating ? `<div class="attendee-rating">${ratingStars} <span class="rating-number">${attendee.rating.toFixed(1)}</span></div>` : ''}
+          </div>
+        </div>
+      `;
+    }).join('');
     
     return `
       <div class="attendees">
-        <div class="attendees-title">📚 Attended by:</div>
-        <div class="attendees-list">
-          ${displayNames}${remaining > 0 ? ` and ${remaining} more` : ''}
+        <div class="attendees-title">📚 Club Members</div>
+        <div class="attendees-grid">
+          ${attendeesHtml}
+          ${remaining > 0 ? `<div class="attendee-more">+${remaining} more</div>` : ''}
         </div>
       </div>
     `;
@@ -173,13 +191,83 @@ export async function generateBookSocialImageHtml(data: BookSocialImageData): Pr
           font-size: 22px;
           color: #fbbf24;
           font-weight: bold;
-          margin-bottom: 8px;
+          margin-bottom: 15px;
         }
         
-        .attendees-list {
-          font-size: 20px;
+        .attendees-grid {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 20px;
+          align-items: flex-start;
+        }
+        
+        .attendee-item {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          min-width: 0;
+          flex: 1;
+          max-width: 48%;
+        }
+        
+        .attendee-avatar {
+          width: 50px;
+          height: 50px;
+          border-radius: 50%;
+          overflow: hidden;
+          flex-shrink: 0;
+          background: #4f46e5;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+        
+        .profile-pic {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+        }
+        
+        .profile-initials {
+          color: white;
+          font-weight: bold;
+          font-size: 18px;
+        }
+        
+        .attendee-info {
+          flex: 1;
+          min-width: 0;
+        }
+        
+        .attendee-name {
+          font-size: 18px;
           color: #e5e7eb;
-          line-height: 1.3;
+          font-weight: 600;
+          margin-bottom: 4px;
+          line-height: 1.2;
+        }
+        
+        .attendee-rating {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+        }
+        
+        .attendee-rating .stars {
+          font-size: 14px;
+        }
+        
+        .rating-number {
+          font-size: 14px;
+          color: #fbbf24;
+          font-weight: bold;
+        }
+        
+        .attendee-more {
+          font-size: 16px;
+          color: #9ca3af;
+          font-style: italic;
+          padding: 15px 0;
         }
         
         .branding {
