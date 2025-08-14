@@ -84,11 +84,12 @@ export async function generateBookSocialImageHtml(data: BookSocialImageData): Pr
         body {
           margin: 0;
           padding: 0;
-          width: 1200px;
-          height: 630px;
+          width: 640px;
+          height: 1136px;
           background: linear-gradient(135deg, #1e3a8a 0%, #3730a3 100%);
-          font-family: 'Arial', sans-serif;
+          font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
           display: flex;
+          flex-direction: column;
           align-items: center;
           justify-content: center;
           position: relative;
@@ -109,27 +110,30 @@ export async function generateBookSocialImageHtml(data: BookSocialImageData): Pr
         
         .container {
           display: flex;
-          align-items: stretch;
-          gap: 40px;
-          padding: 40px;
+          flex-direction: column;
+          align-items: center;
+          gap: 30px;
+          padding: 60px 40px;
           position: relative;
           z-index: 1;
           width: 100%;
           height: 100%;
           box-sizing: border-box;
+          text-align: center;
         }
         
         .book-cover {
-          width: 200px;
-          height: 280px;
-          border-radius: 12px;
-          box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+          width: 240px;
+          height: 320px;
+          border-radius: 16px;
+          box-shadow: 0 25px 50px rgba(0,0,0,0.5);
           background: #374151;
           display: flex;
           align-items: center;
           justify-content: center;
-          font-size: 60px;
+          font-size: 80px;
           flex-shrink: 0;
+          margin-bottom: 20px;
         }
         
         .book-cover img {
@@ -140,37 +144,43 @@ export async function generateBookSocialImageHtml(data: BookSocialImageData): Pr
         }
         
         .content {
-          flex: 1;
           color: white;
           display: flex;
           flex-direction: column;
-          justify-content: center;
-          gap: 20px;
+          align-items: center;
+          gap: 25px;
+          max-width: 560px;
         }
         
         .title {
-          font-size: 48px;
-          font-weight: bold;
-          line-height: 1.1;
+          font-size: 44px;
+          font-weight: 700;
+          line-height: 1.2;
           margin: 0;
+          text-align: center;
+          max-width: 100%;
+          word-wrap: break-word;
         }
         
         .author {
-          font-size: 28px;
+          font-size: 24px;
           color: #e5e7eb;
           margin: 0;
+          text-align: center;
         }
         
         .meeting-date {
-          font-size: 22px;
+          font-size: 20px;
           color: #fbbf24;
           font-weight: 600;
           margin: 0;
+          text-align: center;
         }
         
         .rating-section {
           display: flex;
           align-items: center;
+          justify-content: center;
           gap: 15px;
           margin: 0;
         }
@@ -202,22 +212,26 @@ export async function generateBookSocialImageHtml(data: BookSocialImageData): Pr
         }
         
         .attendees-grid {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 15px;
+          display: flex;
+          flex-wrap: wrap;
+          justify-content: center;
+          gap: 20px;
           align-items: start;
+          max-width: 100%;
         }
         
         .attendee-item {
           display: flex;
+          flex-direction: column;
           align-items: center;
-          gap: 10px;
-          min-width: 0;
+          gap: 8px;
+          min-width: 100px;
+          max-width: 120px;
         }
         
         .attendee-avatar {
-          width: 44px;
-          height: 44px;
+          width: 60px;
+          height: 60px;
           border-radius: 50%;
           overflow: hidden;
           flex-shrink: 0;
@@ -225,7 +239,7 @@ export async function generateBookSocialImageHtml(data: BookSocialImageData): Pr
           display: flex;
           align-items: center;
           justify-content: center;
-          border: 2px solid rgba(255,255,255,0.2);
+          border: 3px solid rgba(255,255,255,0.3);
         }
         
         .profile-pic {
@@ -237,29 +251,31 @@ export async function generateBookSocialImageHtml(data: BookSocialImageData): Pr
         .profile-initials {
           color: white;
           font-weight: bold;
-          font-size: 16px;
+          font-size: 20px;
         }
         
         .attendee-info {
-          flex: 1;
-          min-width: 0;
+          text-align: center;
+          width: 100%;
         }
         
         .attendee-name {
-          font-size: 16px;
+          font-size: 14px;
           color: #e5e7eb;
           font-weight: 600;
-          margin-bottom: 2px;
+          margin-bottom: 4px;
           line-height: 1.2;
           white-space: nowrap;
           overflow: hidden;
           text-overflow: ellipsis;
+          max-width: 100%;
         }
         
         .attendee-rating {
           display: flex;
           align-items: center;
-          gap: 6px;
+          justify-content: center;
+          gap: 4px;
         }
         
         .attendee-rating .stars {
@@ -273,22 +289,24 @@ export async function generateBookSocialImageHtml(data: BookSocialImageData): Pr
         }
         
         .attendee-more {
-          font-size: 14px;
+          font-size: 16px;
           color: #9ca3af;
           font-style: italic;
-          grid-column: span 2;
           text-align: center;
-          padding: 8px 0;
+          padding: 10px 0;
+          width: 100%;
         }
         
         .branding {
           position: absolute;
-          bottom: 30px;
-          right: 40px;
-          font-size: 24px;
+          bottom: 40px;
+          left: 50%;
+          transform: translateX(-50%);
+          font-size: 28px;
           font-weight: 600;
-          color: rgba(255,255,255,0.8);
-          letter-spacing: 0.5px;
+          color: rgba(255,255,255,0.9);
+          letter-spacing: 1px;
+          text-align: center;
         }
       </style>
     </head>

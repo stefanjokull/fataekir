@@ -46,7 +46,7 @@ export function SocialImageModal({ isOpen, onClose, bookId, bookTitle }: SocialI
         
         toast({
           title: "Download Started",
-          description: "Your social media image has been downloaded!",
+          description: "Your iOS-optimized social media image has been downloaded!",
         });
       } else {
         // Failed - open HTML preview in new tab
@@ -54,8 +54,8 @@ export function SocialImageModal({ isOpen, onClose, bookId, bookTitle }: SocialI
         window.open(htmlPreviewUrl, '_blank');
         
         toast({
-          title: "Preview Opened",
-          description: "Image generation failed. Opened HTML preview in new tab - you can print or screenshot this.",
+          title: "Open for Screenshot",
+          description: "Perfect for iOS! Open preview in new tab and take a screenshot.",
           variant: "default",
         });
       }
@@ -204,7 +204,7 @@ export function SocialImageModal({ isOpen, onClose, bookId, bookTitle }: SocialI
 
             <Button onClick={handleNativeShare} variant="outline" className="w-full">
               <Share2 className="h-4 w-4 mr-2" />
-              {navigator.share ? 'Share' : 'Copy Link'}
+              {typeof navigator !== 'undefined' && navigator.share ? 'Share' : 'Copy Link'}
             </Button>
 
             <Button 

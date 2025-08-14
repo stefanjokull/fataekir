@@ -18,15 +18,16 @@ interface MeetingDetailsModalProps {
 export default function MeetingDetailsModal({ isOpen, onClose, meetingData }: MeetingDetailsModalProps) {
   const { openUserDetail } = useUserDetail();
   
+  // Always call hooks first, before any early returns
+  const { data: allAttendanceData, isLoading: isLoadingAttendance } = useQuery({
+    queryKey: [`/api/meetings/${meetingData?.meeting?.id || 'no-meeting'}/attendance-details`],
+    enabled: isOpen && !!meetingData?.meeting?.id,
+  });
+  
+  // Early return after hooks
   if (!meetingData || !meetingData.meeting) return null;
 
   const { meeting, book, avgRating, attendeeCount, attendees } = meetingData;
-
-  // Fetch detailed attendance data including non-attendees
-  const { data: allAttendanceData, isLoading: isLoadingAttendance } = useQuery({
-    queryKey: [`/api/meetings/${meeting.id}/attendance-details`],
-    enabled: isOpen && !!meeting?.id,
-  });
 
   // Separate attendees and non-attendees from the detailed data
   const detailedAttendees = Array.isArray(allAttendanceData) ? allAttendanceData.filter((person: any) => person.attended) : [];
