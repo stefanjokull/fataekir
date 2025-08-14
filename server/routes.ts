@@ -1155,7 +1155,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Social media image generation
-  app.get("/api/books/:bookId/social-image", isAuthenticated, async (req, res) => {
+  app.get("/api/books/:bookId/social-image", async (req, res) => {
     try {
       const bookId = parseInt(req.params.bookId);
       const [book] = await db

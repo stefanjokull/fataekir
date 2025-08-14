@@ -185,13 +185,18 @@ export function SocialImageModal({ isOpen, onClose, bookId, bookTitle }: SocialI
               Preview (optimized for mobile sharing)
             </div>
             <div className="flex justify-center p-4 bg-white">
-              <iframe 
-                src={`/api/books/${bookId}/social-image?format=html`}
-                width="300" 
-                height="400" 
-                style={{ border: '1px solid #e5e7eb', borderRadius: '8px' }}
-                title="Social Image Preview"
-              />
+              <div className="w-[300px] h-[400px] border border-gray-300 rounded-lg bg-white flex items-center justify-center">
+                <div className="text-center p-4">
+                  <div className="text-lg font-semibold mb-2">📱 Social Image Ready!</div>
+                  <div className="text-sm text-gray-600 mb-4">
+                    Your beautiful book review image is ready for sharing.
+                    Click "Open Full Preview" below to see it in a new tab.
+                  </div>
+                  <div className="text-xs text-gray-500">
+                    600×800 mobile-optimized format
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
 
