@@ -1211,7 +1211,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         .limit(1);
 
       const meeting = bookMeetings[0];
-      let attendeesData: Array<{firstName: string, lastName: string, rating?: number, profileImageUrl?: string, attended: boolean}> = [];
+      let attendeesData: Array<{firstName: string, lastName: string, rating?: number, profileImageUrl?: string, attended: boolean, attendanceType?: string, notes?: string}> = [];
       
       if (meeting) {
         // Get all users who could attend (all active users)
@@ -1229,22 +1229,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
           .select({
             userId: attendanceTable.userId,
             rating: attendanceTable.rating,
+            attendanceType: attendanceTable.attendanceType,
+            notes: attendanceTable.notes,
           })
           .from(attendanceTable)
           .where(eq(attendanceTable.meetingId, meeting.id));
         
         const attendanceMap = new Map();
         attendanceRecords.forEach(record => {
-          attendanceMap.set(record.userId, record.rating);
+          attendanceMap.set(record.userId, {
+            rating: record.rating,
+            attendanceType: record.attendanceType,
+            notes: record.notes
+          });
         });
         
-        attendeesData = allUsers.map(user => ({
-          firstName: user.firstName || 'Unknown',
-          lastName: user.lastName || 'User',
-          profileImageUrl: user.profileImageUrl || undefined,
-          rating: attendanceMap.has(user.id) && attendanceMap.get(user.id) ? Number(attendanceMap.get(user.id)) : undefined,
-          attended: attendanceMap.has(user.id)
-        }));
+        attendeesData = allUsers.map(user => {
+          const attendance = attendanceMap.get(user.id);
+          return {
+            firstName: user.firstName || 'Unknown',
+            lastName: user.lastName || 'User',
+            profileImageUrl: user.profileImageUrl || undefined,
+            rating: attendance?.rating ? Number(attendance.rating) : undefined,
+            attended: attendanceMap.has(user.id),
+            attendanceType: attendance?.attendanceType || 'physical',
+            notes: attendance?.notes || undefined
+          };
+        });
       }
 
       console.log('Generating social image for book:', book.title);
