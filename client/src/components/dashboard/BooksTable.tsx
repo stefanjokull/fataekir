@@ -74,7 +74,7 @@ export default function BooksTable() {
   const sortedMeetings = completedMeetings?.sort((a, b) => {
     switch (sortBy) {
       case "rating":
-        return Number(b.avgRating) - Number(a.avgRating);
+        return Number(b.avgRating || 0) - Number(a.avgRating || 0);
       case "date":
         return new Date(b.meeting.meetingDate).getTime() - new Date(a.meeting.meetingDate).getTime();
       case "title":
@@ -159,9 +159,9 @@ export default function BooksTable() {
                         <h3 className="font-semibold text-sm truncate">{item.book.title}</h3>
                         <p className="text-xs text-gray-600 mb-2">{item.book.author}</p>
                         <div className="flex items-center space-x-2 mb-2">
-                          {renderStars(item.avgRating || 0)}
+                          {renderStars(Number(item.avgRating) || 0)}
                           <span className="text-xs text-gray-500">
-                            {item.avgRating ? item.avgRating.toFixed(1) : 'N/A'}
+                            {item.avgRating ? Number(item.avgRating).toFixed(1) : 'N/A'}
                           </span>
                         </div>
                         <div className="flex items-center justify-between">
@@ -237,7 +237,7 @@ export default function BooksTable() {
                             {renderStars(Number(meeting.avgRating))}
                           </div>
                           <span className="text-sm font-medium text-gray-900">
-                            {Number(meeting.avgRating).toFixed(1)}
+                            {Number(meeting.avgRating || 0).toFixed(1)}
                           </span>
                         </div>
                       </TableCell>
