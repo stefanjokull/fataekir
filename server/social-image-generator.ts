@@ -21,7 +21,7 @@ export async function generateBookSocialImageHtml(data: BookSocialImageData): Pr
     for (let i = 0; i < 5; i++) {
       const filled = i < Math.floor(rating);
       const halfFilled = i < rating && i >= Math.floor(rating);
-      const color = filled ? '#fbbf24' : halfFilled ? '#fbbf24' : 'hsl(25, 5.3%, 44.7%)';
+      const color = filled ? '#fbbf24' : halfFilled ? '#fbbf24' : '#9ca3af';
       starsHtml += `<span style="color: ${color}; font-size: 12px;">★</span>`;
     }
     return starsHtml;

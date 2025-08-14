@@ -1233,17 +1233,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
           .from(attendanceTable)
           .where(eq(attendanceTable.meetingId, meeting.id));
         
-        const attendanceMap = new Map(attendanceRecords.map(record => [record.userId, record.rating]));
+        const attendanceMap = new Map();
+        attendanceRecords.forEach(record => {
+          attendanceMap.set(record.userId, record.rating);
+        });
         
         attendeesData = allUsers.map(user => ({
           firstName: user.firstName || 'Unknown',
           lastName: user.lastName || 'User',
           profileImageUrl: user.profileImageUrl || undefined,
-          rating: attendanceMap.has(user.id) ? (attendanceMap.get(user.id) ? Number(attendanceMap.get(user.id)) : undefined) : undefined,
+          rating: attendanceMap.has(user.id) && attendanceMap.get(user.id) ? Number(attendanceMap.get(user.id)) : undefined,
           attended: attendanceMap.has(user.id)
         }));
       }
 
+      console.log('Generating social image for book:', book.title);
+      console.log('Meeting data:', meeting ? 'Found' : 'Not found');
+      console.log('Attendees data length:', attendeesData.length);
+      console.log('First few attendees:', attendeesData.slice(0, 3));
+      
       const htmlContent = await generateBookSocialImageHtml({
         title: book.title,
         author: book.author,
@@ -1258,6 +1266,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const format = req.query.format as string;
       
       if (format === 'html') {
+        console.log('Returning HTML preview, length:', htmlContent.length);
         // Return HTML preview
         res.set({
           'Content-Type': 'text/html'
