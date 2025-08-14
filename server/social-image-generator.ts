@@ -133,7 +133,7 @@ export function generateSocialImageHTML(data: any): string {
           margin: 0;
           padding: 20px;
           width: 600px;
-          height: 800px;
+          min-height: 800px;
           background: var(--background);
           color: var(--foreground);
           font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
@@ -141,7 +141,7 @@ export function generateSocialImageHTML(data: any): string {
         
         .main-container {
           width: 100%;
-          height: 100%;
+          min-height: 760px;
           background: hsl(249, 10%, 97%);
           border: 1px solid var(--border);
           border-radius: var(--radius);

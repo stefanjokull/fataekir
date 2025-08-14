@@ -1295,7 +1295,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         
         const imageBuffer = await page.screenshot({
           type: 'png',
-          fullPage: false
+          fullPage: true
         });
         
         await browser.close();
