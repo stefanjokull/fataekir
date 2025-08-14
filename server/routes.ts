@@ -1281,7 +1281,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
         
         const page = await browser.newPage();
-        await page.setViewport({ width: 640, height: 1136 });
+        await page.setViewport({ width: 600, height: 800 });
         await page.setContent(htmlContent);
         
         const imageBuffer = await page.screenshot({
