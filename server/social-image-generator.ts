@@ -11,31 +11,39 @@ interface BookSocialImageData {
     rating?: number;
     profileImageUrl?: string;
     attended: boolean;
+    attendanceType?: string;
+    notes?: string;
   }>;
 }
 
-export async function generateBookSocialImageHtml(data: BookSocialImageData): Promise<string> {
-  // Generate stars
+export function generateSocialImageHTML(data: any): string {
   const generateStars = (rating: number) => {
     let starsHtml = '';
-    for (let i = 0; i < 5; i++) {
-      const filled = i < Math.floor(rating);
-      const halfFilled = i < rating && i >= Math.floor(rating);
-      const color = filled ? '#fbbf24' : halfFilled ? '#fbbf24' : '#9ca3af';
-      starsHtml += `<span style="color: ${color}; font-size: 12px;">★</span>`;
+    for (let i = 1; i <= 5; i++) {
+      const color = i <= rating ? '#fbbf24' : '#d1d5db';
+      starsHtml += `<span style="color: ${color}; font-size: 16px;">★</span>`;
     }
     return starsHtml;
   };
 
-  const title = data.title.length > 35 ? data.title.substring(0, 35) + '...' : data.title;
-  const author = data.author.length > 25 ? data.author.substring(0, 25) + '...' : data.author;
+  const title = data.title;
+  const author = data.author;
   
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
     return date.toLocaleDateString('en-GB', {
       day: 'numeric',
-      month: 'short',
+      month: 'long',
       year: 'numeric'
+    });
+  };
+
+  const formatTime = (dateString: string) => {
+    const date = new Date(dateString);
+    return date.toLocaleTimeString('en-GB', {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false
     });
   };
   
@@ -45,38 +53,53 @@ export async function generateBookSocialImageHtml(data: BookSocialImageData): Pr
     const attendedMembers = data.attendees.filter(a => a.attended);
     const absentMembers = data.attendees.filter(a => !a.attended);
     
-    const generateMemberHtml = (member: any, isAttended: boolean) => {
+    const generateAttendeeCard = (member: any, isAttended: boolean) => {
       const initials = `${member.firstName.charAt(0)}${member.lastName.charAt(0)}`.toUpperCase();
-      const shortName = member.firstName.length > 8 ? member.firstName.substring(0, 8) + '...' : member.firstName;
+      const fullName = `${member.firstName} ${member.lastName}`;
       
       return `
-        <div class="attendee-item ${isAttended ? '' : 'absent'}">
-          <div class="attendee-avatar">
-            ${member.profileImageUrl ? 
-              `<img src="${member.profileImageUrl}" alt="${member.firstName}" />` :
-              initials
+        <div class="attendee-card ${isAttended ? '' : 'absent'}">
+          <div class="attendee-info">
+            <div class="attendee-avatar">
+              ${member.profileImageUrl ? 
+                `<img src="${member.profileImageUrl}" alt="${fullName}" />` :
+                initials
+              }
+            </div>
+            <div class="attendee-details">
+              <div class="attendee-name">${fullName}</div>
+              ${isAttended ? 
+                `<div class="attendee-type">${member.attendanceType === 'physical' ? '🏠 Physical' : '💻 Remote'}</div>` :
+                '<div class="absent-text">Did not attend this meeting</div>'
+              }
+              ${member.notes && isAttended ? `<div class="attendee-notes">"${member.notes.length > 50 ? member.notes.substring(0, 50) + '...' : member.notes}"</div>` : ''}
+            </div>
+          </div>
+          <div class="attendee-rating">
+            ${member.rating && isAttended ? 
+              `<div class="rating-stars">${generateStars(member.rating)}</div>
+               <div class="rating-number">${member.rating.toFixed(1)}/5</div>` :
+              '<div class="no-rating">No rating</div>'
             }
           </div>
-          <div class="attendee-name">${shortName}</div>
-          ${member.rating && isAttended ? `<div class="attendee-rating">⭐ ${member.rating.toFixed(1)}</div>` : ''}
-          ${!isAttended ? '<div class="absent-label">Absent</div>' : ''}
         </div>
       `;
     };
     
-    const attendeesToShow = [...attendedMembers, ...absentMembers].slice(0, 12);
-    const remaining = data.attendees.length - attendeesToShow.length;
+    const attendeesToShow = [...attendedMembers, ...absentMembers].slice(0, 6);
     
-    const membersHtml = attendeesToShow.map(member => 
-      generateMemberHtml(member, member.attended)
+    const attendeeCards = attendeesToShow.map(member => 
+      generateAttendeeCard(member, member.attended)
     ).join('');
     
     return `
-      <div class="attendees">
-        <div class="attendees-title">📚 Club Members (${attendedMembers.length}/${data.attendees.length} attended)</div>
-        <div class="attendees-grid">
-          ${membersHtml}
-          ${remaining > 0 ? `<div class="attendee-more">+${remaining} more members</div>` : ''}
+      <div class="attendees-section">
+        <div class="attendees-header">
+          <span class="attendees-icon">👥</span>
+          <span class="attendees-title">Attendees & Individual Ratings</span>
+        </div>
+        <div class="attendees-list">
+          ${attendeeCards}
         </div>
       </div>
     `;
@@ -122,100 +145,155 @@ export async function generateBookSocialImageHtml(data: BookSocialImageData): Pr
           background: hsl(249, 10%, 97%);
           border: 1px solid var(--border);
           border-radius: var(--radius);
-          padding: 24px;
+          padding: 20px;
           display: flex;
           flex-direction: column;
+          gap: 20px;
+        }
+        
+        /* Book Information Card - Exact Modal Layout */
+        .book-card {
+          background: var(--card);
+          border: 2px solid hsl(219, 78%, 95%);
+          border-radius: var(--radius);
+          padding: 20px;
+        }
+        
+        .book-content {
+          display: flex;
+          gap: 16px;
+          align-items: flex-start;
+        }
+        
+        .book-cover {
+          width: 80px;
+          height: 110px;
+          border-radius: 4px;
+          object-fit: cover;
+          box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+          flex-shrink: 0;
         }
         
         .book-info {
-          background: var(--card);
-          padding: 20px;
-          margin: 0 0 24px 0;
-          border-radius: var(--radius);
-          border: 1px solid var(--border);
-          box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+          flex: 1;
         }
         
-        .title {
-          font-size: 20px;
+        .book-title {
+          font-size: 24px;
           font-weight: 700;
-          color: var(--card-foreground);
+          color: #111827;
           margin-bottom: 8px;
           line-height: 1.2;
         }
         
-        .author {
-          font-size: 16px;
-          color: var(--muted-foreground);
+        .book-author {
+          font-size: 18px;
+          color: #6b7280;
           margin-bottom: 16px;
-          font-weight: 500;
         }
         
-        .rating-info {
+        .meeting-details {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 16px;
+          margin-bottom: 16px;
+          font-size: 14px;
+          color: #6b7280;
+        }
+        
+        .meeting-detail {
+          display: flex;
+          align-items: center;
+          gap: 4px;
+        }
+        
+        /* Average Rating Section - Exact Modal Style */
+        .rating-section {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          padding: 12px 16px;
+          background: #fefce8;
+          border-radius: var(--radius);
+          margin-top: 16px;
+        }
+        
+        .rating-stars {
+          display: flex;
+          gap: 2px;
+        }
+        
+        .rating-value {
+          font-size: 20px;
+          font-weight: 700;
+          color: #111827;
+        }
+        
+        .rating-label {
+          font-size: 14px;
+          color: #6b7280;
+        }
+        
+        /* Attendees Section - Exact Modal Style */
+        .attendees-section {
+          background: var(--card);
+          border: 2px solid #e5e7eb;
+          border-radius: var(--radius);
+          overflow: hidden;
+        }
+        
+        .attendees-header {
+          background: #f9fafb;
+          padding: 16px 20px;
+          border-bottom: 1px solid #e5e7eb;
           display: flex;
           align-items: center;
           gap: 8px;
-          padding: 12px 16px;
-          background: var(--secondary);
-          border-radius: var(--radius);
-          margin-bottom: 12px;
-          border: 1px solid var(--border);
         }
         
-        .rating-text {
+        .attendees-icon {
           font-size: 18px;
-          font-weight: 700;
-          color: var(--secondary-foreground);
-        }
-        
-        .meeting-date {
-          font-size: 14px;
-          color: var(--muted-foreground);
-          font-weight: 500;
-        }
-        
-        .attendees {
-          background: var(--card);
-          padding: 20px;
-          border-radius: var(--radius);
-          border: 1px solid var(--border);
-          box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
         }
         
         .attendees-title {
           font-size: 18px;
           font-weight: 700;
-          color: var(--card-foreground);
-          margin-bottom: 16px;
+          color: #111827;
         }
         
-        .attendees-grid {
-          display: grid;
-          grid-template-columns: repeat(4, 1fr);
-          gap: 8px;
-        }
-        
-        .attendee-item {
+        .attendees-list {
+          padding: 20px;
           display: flex;
           flex-direction: column;
-          align-items: center;
-          gap: 6px;
-          padding: 12px 8px;
-          background: var(--secondary);
-          border-radius: var(--radius);
-          text-align: center;
-          border: 1px solid var(--border);
+          gap: 16px;
         }
         
-        .attendee-item.absent {
-          background: var(--muted);
-          border: 1px dashed var(--muted-foreground);
+        .attendee-card {
+          display: flex;
+          justify-content: space-between;
+          align-items: flex-start;
+          padding: 16px;
+          background: var(--card);
+          border: 1px solid #e5e7eb;
+          border-radius: var(--radius);
+          box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+        }
+        
+        .attendee-card.absent {
+          background: #f9fafb;
           opacity: 0.7;
         }
         
+        .attendee-info {
+          display: flex;
+          gap: 16px;
+          align-items: flex-start;
+          flex: 1;
+        }
+        
         .attendee-avatar {
-          width: 32px;
-          height: 32px;
+          width: 48px;
+          height: 48px;
           border-radius: 50%;
           background: var(--primary);
           display: flex;
@@ -223,7 +301,8 @@ export async function generateBookSocialImageHtml(data: BookSocialImageData): Pr
           justify-content: center;
           color: var(--primary-foreground);
           font-weight: 700;
-          font-size: 12px;
+          font-size: 16px;
+          flex-shrink: 0;
           overflow: hidden;
         }
         
@@ -234,62 +313,99 @@ export async function generateBookSocialImageHtml(data: BookSocialImageData): Pr
         }
         
         .absent .attendee-avatar {
-          background: var(--muted-foreground);
+          background: #6b7280;
           filter: grayscale(1);
         }
         
+        .attendee-details {
+          flex: 1;
+        }
+        
         .attendee-name {
-          font-size: 12px;
+          font-size: 16px;
           font-weight: 600;
-          color: var(--card-foreground);
-          text-align: center;
-          line-height: 1.2;
-          max-width: 100%;
-          word-wrap: break-word;
+          color: #111827;
+          margin-bottom: 4px;
+        }
+        
+        .attendee-type {
+          font-size: 12px;
+          color: #059669;
+          font-weight: 500;
+          margin-bottom: 8px;
+        }
+        
+        .absent-text {
+          font-size: 12px;
+          color: #6b7280;
+          margin-bottom: 8px;
+        }
+        
+        .attendee-notes {
+          font-size: 12px;
+          color: #374151;
+          font-style: italic;
+          background: #eff6ff;
+          padding: 8px;
+          border-radius: 4px;
+          border-left: 3px solid #3b82f6;
         }
         
         .attendee-rating {
-          font-size: 10px;
-          color: var(--muted-foreground);
-          font-weight: 600;
+          display: flex;
+          flex-direction: column;
+          align-items: flex-end;
+          gap: 4px;
         }
         
-        .absent-label {
-          font-size: 10px;
-          color: var(--muted-foreground);
+        .rating-number {
+          font-size: 16px;
+          font-weight: 700;
+          color: #111827;
+        }
+        
+        .no-rating {
+          font-size: 14px;
           font-weight: 500;
-          font-style: italic;
+          color: #6b7280;
         }
-        
-        .attendee-more {
-          grid-column: span 4;
-          padding: 16px;
-          background: var(--muted);
-          border: 1px solid var(--border);
-          border-radius: var(--radius);
-          text-align: center;
-          font-size: 12px;
-          font-weight: 600;
-          color: var(--muted-foreground);
-        }
-        
-
       </style>
     </head>
     <body>
       <div class="main-container">
-        <div class="book-info">
-          <div class="title">${title}</div>
-          <div class="author">by ${author}</div>
-          
-          <div class="rating-info">
-            <span class="rating-text">⭐ ${data.rating.toFixed(1)}</span>
-            ${data.totalRatings ? `<span>(${data.totalRatings} ratings)</span>` : ''}
+        <!-- Book Information Card -->
+        <div class="book-card">
+          <div class="book-content">
+            <img src="${data.coverImageUrl || '/placeholder-book.jpg'}" alt="Book cover" class="book-cover" />
+            <div class="book-info">
+              <h2 class="book-title">${title}</h2>
+              <p class="book-author">by ${author}</p>
+              
+              <div class="meeting-details">
+                <div class="meeting-detail">
+                  <span>📅</span>
+                  <span>${data.meetingDate ? formatDate(data.meetingDate) : ''}</span>
+                </div>
+                <div class="meeting-detail">
+                  <span>🕐</span>
+                  <span>${data.meetingDate ? formatTime(data.meetingDate) : ''}</span>
+                </div>
+                <div class="meeting-detail">
+                  <span>👥</span>
+                  <span>${data.attendees ? data.attendees.filter(a => a.attended).length : 0} attendees</span>
+                </div>
+              </div>
+              
+              <div class="rating-section">
+                <div class="rating-stars">${generateStars(data.rating || 0)}</div>
+                <div class="rating-value">${(data.rating || 0).toFixed(1)}</div>
+                <div class="rating-label">average rating</div>
+              </div>
+            </div>
           </div>
-          
-          ${data.meetingDate ? `<div><strong>Meeting:</strong> ${formatDate(data.meetingDate)}</div>` : ''}
         </div>
         
+        <!-- Attendees Section -->
         ${generateAttendeesList()}
       </div>
     </body>
@@ -297,3 +413,6 @@ export async function generateBookSocialImageHtml(data: BookSocialImageData): Pr
   `;
 }
 
+export async function generateBookSocialImageHtml(data: BookSocialImageData): Promise<string> {
+  return generateSocialImageHTML(data);
+}
