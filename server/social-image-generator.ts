@@ -72,7 +72,7 @@ export function generateSocialImageHTML(data: any): string {
                 `<div class="attendee-type">${member.attendanceType === 'physical' ? '🏠 Physical' : '💻 Remote'}</div>` :
                 '<div class="absent-text">Did not attend this meeting</div>'
               }
-              ${member.notes && isAttended ? `<div class="attendee-notes">"${member.notes.length > 50 ? member.notes.substring(0, 50) + '...' : member.notes}"</div>` : ''}
+
             </div>
           </div>
           <div class="attendee-rating">

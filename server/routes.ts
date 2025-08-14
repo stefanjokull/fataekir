@@ -1228,6 +1228,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const attendanceRecords = await db
           .select({
             userId: attendanceTable.userId,
+            attended: attendanceTable.attended,
             rating: attendanceTable.rating,
             attendanceType: attendanceTable.attendanceType,
             notes: attendanceTable.notes,
@@ -1238,6 +1239,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const attendanceMap = new Map();
         attendanceRecords.forEach(record => {
           attendanceMap.set(record.userId, {
+            attended: record.attended,
             rating: record.rating,
             attendanceType: record.attendanceType,
             notes: record.notes
@@ -1251,7 +1253,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             lastName: user.lastName || 'User',
             profileImageUrl: user.profileImageUrl || undefined,
             rating: attendance?.rating ? Number(attendance.rating) : undefined,
-            attended: attendanceMap.has(user.id),
+            attended: attendance?.attended || false,
             attendanceType: attendance?.attendanceType || 'physical',
             notes: attendance?.notes || undefined
           };
