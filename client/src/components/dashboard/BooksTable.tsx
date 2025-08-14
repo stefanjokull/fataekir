@@ -79,7 +79,7 @@ export default function BooksTable() {
     );
   };
 
-  const sortedMeetings = completedMeetings?.sort((a, b) => {
+  const sortedMeetings = completedMeetings && Array.isArray(completedMeetings) ? completedMeetings.sort((a: any, b: any) => {
     switch (sortBy) {
       case "rating":
         return Number(b.avgRating || 0) - Number(a.avgRating || 0);
@@ -90,7 +90,7 @@ export default function BooksTable() {
       default:
         return 0;
     }
-  });
+  }) : [];
 
   if (isLoading) {
     return (

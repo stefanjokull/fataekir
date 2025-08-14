@@ -109,18 +109,21 @@ export async function generateBookSocialImageHtml(data: BookSocialImageData): Pr
         
         .container {
           display: flex;
-          align-items: center;
-          gap: 60px;
-          padding: 80px;
+          align-items: stretch;
+          gap: 40px;
+          padding: 40px;
           position: relative;
           z-index: 1;
+          width: 100%;
+          height: 100%;
+          box-sizing: border-box;
         }
         
         .book-cover {
-          width: 180px;
-          height: 240px;
-          border-radius: 8px;
-          box-shadow: 10px 10px 30px rgba(0,0,0,0.5);
+          width: 200px;
+          height: 280px;
+          border-radius: 12px;
+          box-shadow: 0 20px 40px rgba(0,0,0,0.4);
           background: #374151;
           display: flex;
           align-items: center;
@@ -139,80 +142,82 @@ export async function generateBookSocialImageHtml(data: BookSocialImageData): Pr
         .content {
           flex: 1;
           color: white;
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          gap: 20px;
         }
         
         .title {
-          font-size: 42px;
+          font-size: 48px;
           font-weight: bold;
-          margin-bottom: 15px;
-          line-height: 1.2;
+          line-height: 1.1;
+          margin: 0;
         }
         
         .author {
           font-size: 28px;
           color: #e5e7eb;
-          margin-bottom: 25px;
+          margin: 0;
         }
         
         .meeting-date {
-          font-size: 24px;
+          font-size: 22px;
           color: #fbbf24;
-          margin-bottom: 30px;
-          font-weight: bold;
+          font-weight: 600;
+          margin: 0;
         }
         
         .rating-section {
           display: flex;
           align-items: center;
-          gap: 20px;
-          margin-bottom: 40px;
+          gap: 15px;
+          margin: 0;
         }
         
         .stars {
           display: flex;
-          gap: 5px;
+          gap: 4px;
         }
         
         .rating-text {
-          font-size: 36px;
+          font-size: 32px;
           font-weight: bold;
         }
         
         .rating-count {
-          font-size: 24px;
+          font-size: 20px;
           color: #d1d5db;
         }
         
         .attendees {
-          margin-top: 25px;
+          margin: 0;
         }
         
         .attendees-title {
-          font-size: 22px;
+          font-size: 20px;
           color: #fbbf24;
-          font-weight: bold;
-          margin-bottom: 15px;
+          font-weight: 600;
+          margin-bottom: 12px;
         }
         
         .attendees-grid {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 20px;
-          align-items: flex-start;
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 15px;
+          align-items: start;
         }
         
         .attendee-item {
           display: flex;
           align-items: center;
-          gap: 12px;
+          gap: 10px;
           min-width: 0;
-          flex: 1;
-          max-width: 48%;
         }
         
         .attendee-avatar {
-          width: 50px;
-          height: 50px;
+          width: 44px;
+          height: 44px;
           border-radius: 50%;
           overflow: hidden;
           flex-shrink: 0;
@@ -220,6 +225,7 @@ export async function generateBookSocialImageHtml(data: BookSocialImageData): Pr
           display: flex;
           align-items: center;
           justify-content: center;
+          border: 2px solid rgba(255,255,255,0.2);
         }
         
         .profile-pic {
@@ -231,7 +237,7 @@ export async function generateBookSocialImageHtml(data: BookSocialImageData): Pr
         .profile-initials {
           color: white;
           font-weight: bold;
-          font-size: 18px;
+          font-size: 16px;
         }
         
         .attendee-info {
@@ -240,43 +246,49 @@ export async function generateBookSocialImageHtml(data: BookSocialImageData): Pr
         }
         
         .attendee-name {
-          font-size: 18px;
+          font-size: 16px;
           color: #e5e7eb;
           font-weight: 600;
-          margin-bottom: 4px;
+          margin-bottom: 2px;
           line-height: 1.2;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
         }
         
         .attendee-rating {
           display: flex;
           align-items: center;
-          gap: 8px;
+          gap: 6px;
         }
         
         .attendee-rating .stars {
-          font-size: 14px;
+          font-size: 12px;
         }
         
         .rating-number {
-          font-size: 14px;
+          font-size: 12px;
           color: #fbbf24;
-          font-weight: bold;
+          font-weight: 600;
         }
         
         .attendee-more {
-          font-size: 16px;
+          font-size: 14px;
           color: #9ca3af;
           font-style: italic;
-          padding: 15px 0;
+          grid-column: span 2;
+          text-align: center;
+          padding: 8px 0;
         }
         
         .branding {
           position: absolute;
-          bottom: 50px;
-          right: 80px;
-          font-size: 28px;
-          font-weight: bold;
-          color: white;
+          bottom: 30px;
+          right: 40px;
+          font-size: 24px;
+          font-weight: 600;
+          color: rgba(255,255,255,0.8);
+          letter-spacing: 0.5px;
         }
       </style>
     </head>
