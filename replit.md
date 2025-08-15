@@ -8,6 +8,12 @@ This is a full-stack web application designed for managing book clubs. It enable
 
 Preferred communication style: Simple, everyday language.
 
+## Recent Changes
+
+**August 15, 2025**: Fixed critical book cover image display issue in SimpleAddBookModal. The API returned `imageUrl` but frontend expected `coverImageUrl`, preventing Google Books cover images from showing when adding new books.
+
+**August 15, 2025**: Fixed attendance logic in social images - database now properly reads `attended` boolean field instead of just checking record existence. Removed comments from social images for cleaner appearance.
+
 ## System Architecture
 
 ### UI/UX Decisions

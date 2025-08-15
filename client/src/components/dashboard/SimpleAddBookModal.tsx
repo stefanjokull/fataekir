@@ -65,7 +65,7 @@ export default function SimpleAddBookModal({ isOpen, onClose }: SimpleAddBookMod
         author: selectedBook.author,
         isbn: selectedBook.isbn || null,
         googleBooksId: selectedBook.googleBooksId || null,
-        coverImageUrl: selectedBook.coverImageUrl || null,
+        coverImageUrl: selectedBook.imageUrl || null,
         description: selectedBook.description || null,
         pages: selectedBook.pages || null,
         categories: selectedBook.categories || null,
@@ -172,9 +172,9 @@ export default function SimpleAddBookModal({ isOpen, onClose }: SimpleAddBookMod
                       onClick={() => setSelectedBook(book)}
                     >
                       <div className="flex gap-3">
-                        {book.coverImageUrl && (
+                        {book.imageUrl && (
                           <img 
-                            src={book.coverImageUrl}
+                            src={book.imageUrl}
                             alt={book.title}
                             className="w-12 h-16 object-cover rounded"
                           />
@@ -212,9 +212,9 @@ export default function SimpleAddBookModal({ isOpen, onClose }: SimpleAddBookMod
                 </Button>
               </div>
               <div className="flex gap-3">
-                {selectedBook.coverImageUrl && (
+                {selectedBook.imageUrl && (
                   <img 
-                    src={selectedBook.coverImageUrl}
+                    src={selectedBook.imageUrl}
                     alt={selectedBook.title}
                     className="w-16 h-20 object-cover rounded"
                   />
