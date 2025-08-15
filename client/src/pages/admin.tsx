@@ -137,6 +137,37 @@ export default function AdminPanel() {
     },
   });
 
+  const resetPasswordMutation = useMutation({
+    mutationFn: async ({ userId, newPassword }: { userId: string; newPassword: string }) => {
+      const response = await apiRequest('POST', `/api/users/${userId}/reset-password`, { newPassword });
+      return response.json();
+    },
+    onSuccess: (data) => {
+      toast({
+        title: "Password Reset Successful",
+        description: `New password: ${data.newPassword}`,
+      });
+    },
+    onError: (error) => {
+      if (isUnauthorizedError(error)) {
+        toast({
+          title: "Unauthorized",
+          description: "You are logged out. Logging in again...",
+          variant: "destructive",
+        });
+        setTimeout(() => {
+          window.location.href = "/api/login";
+        }, 500);
+        return;
+      }
+      toast({
+        title: "Error",
+        description: "Failed to reset password. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
   const updatePagesMutation = useMutation({
     mutationFn: async () => {
       const response = await apiRequest('POST', '/api/books/update-pages');
@@ -245,6 +276,20 @@ export default function AdminPanel() {
       role: 'reader',
       profileImageUrl: ''
     });
+  };
+
+  const generateRandomPassword = () => {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+    let password = '';
+    for (let i = 0; i < 8; i++) {
+      password += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    return password;
+  };
+
+  const handleResetPassword = (userId: string) => {
+    const newPassword = generateRandomPassword();
+    resetPasswordMutation.mutate({ userId, newPassword });
   };
 
   const resizeImage = (file: File): Promise<string> => {
@@ -561,6 +606,15 @@ export default function AdminPanel() {
                             onClick={() => setEditingUser(user)}
                           >
                             <Edit className="w-4 h-4" />
+                          </Button>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => handleResetPassword(user.id)}
+                            disabled={resetPasswordMutation.isPending}
+                            title="Reset Password"
+                          >
+                            <Shield className="w-4 h-4" />
                           </Button>
                           <Button
                             variant="outline"

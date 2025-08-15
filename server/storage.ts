@@ -38,6 +38,7 @@ export interface IStorage {
   createUser(user: InsertUser): Promise<User>;
   updateUser(id: number, user: Partial<InsertUser>): Promise<User | undefined>;
   deleteUser(id: number): Promise<boolean>;
+  resetUserPassword(id: number, newPassword: string): Promise<boolean>;
   
   // Book operations
   getAllBooks(): Promise<Book[]>;
@@ -167,6 +168,24 @@ export class DatabaseStorage implements IStorage {
       .delete(users)
       .where(eq(users.id, id));
     return (result.rowCount ?? 0) > 0;
+  }
+
+  async resetUserPassword(id: number, newPassword: string): Promise<boolean> {
+    try {
+      // Import the password hashing function from auth
+      const { hashPassword } = await import('./auth');
+      const hashedPassword = await hashPassword(newPassword);
+      
+      const result = await db
+        .update(users)
+        .set({ password: hashedPassword })
+        .where(eq(users.id, id));
+      
+      return (result.rowCount ?? 0) > 0;
+    } catch (error) {
+      console.error("Error resetting password:", error);
+      return false;
+    }
   }
 
   // Book operations
