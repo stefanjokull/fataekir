@@ -10,7 +10,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { insertUserSchema } from "@shared/schema";
 import { z } from "zod";
 import { Redirect } from "wouter";
-import { Loader2, BookOpen, Users, BarChart, Calendar } from "lucide-react";
+import { Loader2 } from "lucide-react";
 
 const loginSchema = z.object({
   username: z.string().min(1, "Username is required"),
@@ -65,17 +65,15 @@ export default function AuthPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex">
-      {/* Left side - Auth forms */}
-      <div className="flex-1 flex items-center justify-center p-8">
-        <Card className="w-full max-w-md">
-          <CardHeader className="text-center">
-            <CardTitle className="text-2xl font-bold text-gray-900">Bókaklúbburinn</CardTitle>
-            <CardDescription>
-              Sign in or activate your account to access the book club
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
+    <div className="min-h-screen bg-gray-50 flex items-center justify-center p-8">
+      <Card className="w-full max-w-md">
+        <CardHeader className="text-center">
+          <CardTitle className="text-2xl font-bold text-gray-900">Bókaklúbburinn</CardTitle>
+          <CardDescription>
+            Sign in or activate your account to access the book club
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
             <Tabs value={activeTab} onValueChange={setActiveTab}>
               <TabsList className="grid w-full grid-cols-2">
                 <TabsTrigger value="login">Login</TabsTrigger>
@@ -173,59 +171,6 @@ export default function AuthPage() {
             </Tabs>
           </CardContent>
         </Card>
-      </div>
-
-      {/* Right side - Hero section */}
-      <div className="flex-1 bg-indigo-600 text-white p-8 flex flex-col justify-center">
-        <div className="max-w-lg">
-          <h1 className="text-4xl font-bold mb-6">Welcome to Bókaklúbburinn</h1>
-          <p className="text-xl mb-8 text-indigo-100">
-            Manage your book club with ease. Track meetings, collect ratings, and discover your next great read.
-          </p>
-          
-          <div className="space-y-6">
-            <div className="flex items-center space-x-4">
-              <div className="flex-shrink-0">
-                <BookOpen className="h-8 w-8 text-indigo-200" />
-              </div>
-              <div>
-                <h3 className="font-semibold">Book Management</h3>
-                <p className="text-indigo-100">Integrate with Google Books to find and organize your reading list</p>
-              </div>
-            </div>
-            
-            <div className="flex items-center space-x-4">
-              <div className="flex-shrink-0">
-                <Calendar className="h-8 w-8 text-indigo-200" />
-              </div>
-              <div>
-                <h3 className="font-semibold">Meeting Tracking</h3>
-                <p className="text-indigo-100">Schedule meetings and track attendance with detailed notes</p>
-              </div>
-            </div>
-            
-            <div className="flex items-center space-x-4">
-              <div className="flex-shrink-0">
-                <BarChart className="h-8 w-8 text-indigo-200" />
-              </div>
-              <div>
-                <h3 className="font-semibold">Analytics & Insights</h3>
-                <p className="text-indigo-100">Get detailed statistics on reading habits and member engagement</p>
-              </div>
-            </div>
-            
-            <div className="flex items-center space-x-4">
-              <div className="flex-shrink-0">
-                <Users className="h-8 w-8 text-indigo-200" />
-              </div>
-              <div>
-                <h3 className="font-semibold">Member Management</h3>
-                <p className="text-indigo-100">Organize your book club members and manage permissions</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
     </div>
   );
 }
