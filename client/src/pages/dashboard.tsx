@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { OnlineIndicator } from "@/components/OnlineIndicator";
 import NextBookSection from "@/components/NextBookSection";
 import BooksTable from "@/components/dashboard/BooksTable";
 import SimpleAddBookModal from "@/components/dashboard/SimpleAddBookModal";
@@ -81,17 +82,24 @@ export default function Dashboard() {
                           openUserDetail(member.id);
                         }}
                       >
-                        {member.profileImageUrl ? (
-                          <img
-                            src={member.profileImageUrl}
-                            alt={`${member.firstName} ${member.lastName}`}
-                            className="w-6 h-6 rounded-full object-cover flex-shrink-0"
+                        <div className="relative flex-shrink-0">
+                          {member.profileImageUrl ? (
+                            <img
+                              src={member.profileImageUrl}
+                              alt={`${member.firstName} ${member.lastName}`}
+                              className="w-6 h-6 rounded-full object-cover"
+                            />
+                          ) : (
+                            <div className="w-6 h-6 bg-gray-300 rounded-full flex items-center justify-center">
+                              <User className="h-3 w-3 text-gray-600" />
+                            </div>
+                          )}
+                          <OnlineIndicator 
+                            userId={member.id} 
+                            className="absolute bottom-0 right-0 border border-white rounded-full"
+                            size="sm"
                           />
-                        ) : (
-                          <div className="w-6 h-6 bg-gray-300 rounded-full flex items-center justify-center flex-shrink-0">
-                            <User className="h-3 w-3 text-gray-600" />
-                          </div>
-                        )}
+                        </div>
                         <div className="min-w-0 flex-1">
                           <div className="text-xs sm:text-sm font-medium text-gray-900 truncate flex items-center">
                             {member.firstName}

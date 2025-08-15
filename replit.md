@@ -10,6 +10,8 @@ Preferred communication style: Simple, everyday language.
 
 ## Recent Changes
 
+**August 15, 2025**: Added real-time online status system with WebSocket connections. Green "online" indicators now appear next to user avatars throughout the app (navigation, admin panel, dashboard members, book attendees, and suggestions page) showing who is currently logged in. System uses best practices with automatic reconnection and efficient broadcasting.
+
 **August 15, 2025**: Added comprehensive password reset system for admin user management. Admins can now generate secure random passwords for users via shield button in admin panel, with proper password hashing and success notifications showing the new password. Also added custom favicon with book/house design matching Bókaklúbburinn branding.
 
 **August 15, 2025**: Fixed critical book cover image display issue in SimpleAddBookModal. The API returned `imageUrl` but frontend expected `coverImageUrl`, preventing Google Books cover images from showing when adding new books.
