@@ -11,6 +11,7 @@ import { BookOpen, ChevronUp, ChevronDown, Plus, Search, ThumbsUp, Trash2, Users
 import { apiRequest } from '@/lib/queryClient';
 import { useAuth } from '@/hooks/use-auth';
 import { useToast } from '@/hooks/use-toast';
+import { OnlineIndicator } from '@/components/OnlineIndicator';
 import AddBookSuggestionModal from './AddBookSuggestionModal';
 
 interface BookSuggestion {
@@ -245,12 +246,19 @@ export default function SuggestionsPage() {
 
                         {/* Suggested by section with profile */}
                         <div className="flex items-center space-x-3 mb-3">
-                          <Avatar className="h-8 w-8">
-                            <AvatarImage src={suggestion.suggestedByProfileImage || ''} alt={suggestion.suggestedByName} />
-                            <AvatarFallback className="text-xs bg-blue-100 text-blue-700">
-                              {suggestion.suggestedByName.split(' ').map(n => n[0]).join('').slice(0, 2)}
-                            </AvatarFallback>
-                          </Avatar>
+                          <div className="relative">
+                            <Avatar className="h-8 w-8">
+                              <AvatarImage src={suggestion.suggestedByProfileImage || ''} alt={suggestion.suggestedByName} />
+                              <AvatarFallback className="text-xs bg-blue-100 text-blue-700">
+                                {suggestion.suggestedByName.split(' ').map(n => n[0]).join('').slice(0, 2)}
+                              </AvatarFallback>
+                            </Avatar>
+                            <OnlineIndicator 
+                              userId={parseInt(suggestion.suggestedBy)} 
+                              className="absolute bottom-0 right-0 border-2 border-white rounded-full"
+                              size="sm"
+                            />
+                          </div>
                           <div className="flex flex-col">
                             <span className="text-sm font-medium text-gray-900">
                               Suggested by {suggestion.suggestedByName}
@@ -314,12 +322,19 @@ export default function SuggestionsPage() {
                                   {suggestion.voters.slice(0, 5).map((voter, index) => (
                                     <Tooltip key={voter.userId}>
                                       <TooltipTrigger>
-                                        <Avatar className="h-6 w-6 border border-white">
-                                          <AvatarImage src={voter.profileImage || ''} alt={voter.userName} />
-                                          <AvatarFallback className="text-xs">
-                                            {voter.userName.split(' ').map(n => n[0]).join('').slice(0, 2)}
-                                          </AvatarFallback>
-                                        </Avatar>
+                                        <div className="relative">
+                                          <Avatar className="h-6 w-6 border border-white">
+                                            <AvatarImage src={voter.profileImage || ''} alt={voter.userName} />
+                                            <AvatarFallback className="text-xs">
+                                              {voter.userName.split(' ').map(n => n[0]).join('').slice(0, 2)}
+                                            </AvatarFallback>
+                                          </Avatar>
+                                          <OnlineIndicator 
+                                            userId={parseInt(voter.userId)} 
+                                            className="absolute bottom-0 right-0 border border-white rounded-full"
+                                            size="sm"
+                                          />
+                                        </div>
                                       </TooltipTrigger>
                                       <TooltipContent side="bottom">
                                         <p className="text-xs">

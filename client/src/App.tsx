@@ -4,6 +4,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider, useAuth } from "@/hooks/use-auth";
+import { OnlineStatusProvider } from "@/hooks/use-online-status";
 import { UserDetailProvider, useUserDetail } from "@/contexts/UserDetailContext";
 import { UserDetailDrawer } from "@/components/UserDetailDrawer";
 import NotFound from "@/pages/not-found";
@@ -63,12 +64,14 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
-        <TooltipProvider>
-          <UserDetailProvider>
-            <Toaster />
-            <AppContent />
-          </UserDetailProvider>
-        </TooltipProvider>
+        <OnlineStatusProvider>
+          <TooltipProvider>
+            <UserDetailProvider>
+              <Toaster />
+              <AppContent />
+            </UserDetailProvider>
+          </TooltipProvider>
+        </OnlineStatusProvider>
       </AuthProvider>
     </QueryClientProvider>
   );

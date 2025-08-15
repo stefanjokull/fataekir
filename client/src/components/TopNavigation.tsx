@@ -10,6 +10,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/hooks/use-auth";
+import { OnlineIndicator } from "@/components/OnlineIndicator";
 import { Settings, LogOut, BookOpen, TrendingUp, Lightbulb } from "lucide-react";
 import logoImg from "@assets/ChatGPT Image Jul 10, 2025, 11_23_06 PM_1752189806199.png";
 
@@ -107,6 +108,11 @@ export default function TopNavigation() {
                       {user.firstName?.[0]}{user.lastName?.[0]}
                     </AvatarFallback>
                   </Avatar>
+                  <OnlineIndicator 
+                    userId={user.id} 
+                    className="absolute bottom-0 right-0 border-2 border-white rounded-full"
+                    size="md"
+                  />
                   {user.role === "admin" && (
                     <Badge 
                       variant="secondary" 

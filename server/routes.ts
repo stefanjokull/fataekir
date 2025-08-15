@@ -1,5 +1,6 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
+import { WebSocketServer, WebSocket } from "ws";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated, requireAdmin } from "./auth";
 import { generateBookSocialImageHtml } from "./social-image-generator";
@@ -1332,5 +1333,82 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   const httpServer = createServer(app);
+
+  // WebSocket server for real-time online status
+  const wss = new WebSocketServer({ server: httpServer, path: '/ws' });
+  
+  // Track online users: Map<userId, Set<WebSocket>>
+  const onlineUsers = new Map<number, Set<WebSocket>>();
+  
+  // Broadcast online user list to all connected clients
+  function broadcastOnlineUsers() {
+    const onlineUserIds = Array.from(onlineUsers.keys());
+    const message = JSON.stringify({
+      type: 'onlineUsers',
+      userIds: onlineUserIds
+    });
+    
+    wss.clients.forEach(client => {
+      if (client.readyState === WebSocket.OPEN) {
+        client.send(message);
+      }
+    });
+  }
+  
+  wss.on('connection', (ws, req) => {
+    let userId: number | null = null;
+    
+    ws.on('message', (data) => {
+      try {
+        const message = JSON.parse(data.toString());
+        
+        if (message.type === 'authenticate' && message.userId) {
+          userId = message.userId;
+          
+          // Add user to online users
+          if (!onlineUsers.has(userId)) {
+            onlineUsers.set(userId, new Set());
+          }
+          onlineUsers.get(userId)!.add(ws);
+          
+          console.log(`User ${userId} connected via WebSocket`);
+          broadcastOnlineUsers();
+        }
+      } catch (error) {
+        console.error('Error parsing WebSocket message:', error);
+      }
+    });
+    
+    ws.on('close', () => {
+      if (userId) {
+        const userSockets = onlineUsers.get(userId);
+        if (userSockets) {
+          userSockets.delete(ws);
+          if (userSockets.size === 0) {
+            onlineUsers.delete(userId);
+          }
+        }
+        
+        console.log(`User ${userId} disconnected from WebSocket`);
+        broadcastOnlineUsers();
+      }
+    });
+    
+    ws.on('error', (error) => {
+      console.error('WebSocket error:', error);
+    });
+  });
+
+  // API endpoint to get current online users
+  app.get('/api/users/online', isAuthenticated, async (req, res) => {
+    try {
+      const onlineUserIds = Array.from(onlineUsers.keys());
+      res.json({ userIds: onlineUserIds });
+    } catch (error) {
+      console.error("Error fetching online users:", error);
+      res.status(500).json({ message: "Failed to fetch online users" });
+    }
+  });
+
   return httpServer;
 }

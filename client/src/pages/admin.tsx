@@ -15,6 +15,7 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { isUnauthorizedError } from "@/lib/authUtils";
 import { UserAvatar } from "@/components/UserAvatar";
+import { OnlineIndicator } from "@/components/OnlineIndicator";
 import { useUserDetail } from "@/contexts/UserDetailContext";
 import TopNavigation from "@/components/TopNavigation";
 
@@ -575,12 +576,19 @@ export default function AdminPanel() {
                     <TableRow key={user.id}>
                       <TableCell>
                         <div className="flex items-center space-x-3">
-                          <UserAvatar 
-                            user={user} 
-                            size="sm" 
-                            onClick={() => openUserDetail(user.id)}
-                            className="w-8 h-8"
-                          />
+                          <div className="relative">
+                            <UserAvatar 
+                              user={user} 
+                              size="sm" 
+                              onClick={() => openUserDetail(user.id)}
+                              className="w-8 h-8"
+                            />
+                            <OnlineIndicator 
+                              userId={user.id} 
+                              className="absolute bottom-0 right-0 border-2 border-white rounded-full"
+                              size="sm"
+                            />
+                          </div>
                           <div>
                             <div 
                               className="font-medium cursor-pointer hover:text-primary transition-colors"

@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Edit, ArrowUpDown, Star, BookOpen, Share2 } from "lucide-react";
 import { renderHeatColoredStars } from "@/lib/ratingUtils";
 import { UserAvatar } from "@/components/UserAvatar";
+import { OnlineIndicator } from "@/components/OnlineIndicator";
 import { useUserDetail } from "@/contexts/UserDetailContext";
 
 import MeetingDetailsModal from "./MeetingDetailsModal";
@@ -60,11 +61,16 @@ export default function BooksTable() {
       <div className="flex items-center">
         <div className="flex -space-x-1 mr-3">
           {visibleAttendees.map((attendee, index) => (
-            <div key={index} className="ring-1 ring-white rounded-full">
+            <div key={index} className="ring-1 ring-white rounded-full relative">
               <UserAvatar 
                 user={attendee} 
                 size="md"
                 onClick={() => openUserDetail(attendee.id)}
+              />
+              <OnlineIndicator 
+                userId={attendee.id} 
+                className="absolute bottom-0 right-0 border-2 border-white rounded-full"
+                size="sm"
               />
             </div>
           ))}
