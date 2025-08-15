@@ -73,19 +73,29 @@ export function setupAuth(app: Express) {
 
   app.post("/api/register", async (req, res, next) => {
     try {
-      const existingUser = await storage.getUserByUsername(req.body.username);
-      if (existingUser) {
-        return res.status(400).send("Username already exists");
+      const { email, password } = req.body;
+      
+      // Check if user exists with this email
+      const existingUser = await storage.getUserByEmail(email);
+      if (!existingUser) {
+        return res.status(400).json({ message: "Email not found. Contact admin to be added to the book club." });
       }
 
-      const user = await storage.createUser({
-        ...req.body,
-        password: await hashPassword(req.body.password),
+      // Check if user already has a password set (not a dummy hash)
+      if (existingUser.password && !existingUser.password.includes('dummy.hash')) {
+        return res.status(400).json({ message: "Account already activated. Please use login instead." });
+      }
+
+      // Update the existing user with the new password
+      const updatedUser = await storage.updateUser(existingUser.id, {
+        ...existingUser,
+        username: email, // Set username to email
+        password: await hashPassword(password),
       });
 
-      req.login(user, (err) => {
+      req.login(updatedUser, (err) => {
         if (err) return next(err);
-        res.status(201).json(user);
+        res.status(201).json(updatedUser);
       });
     } catch (error) {
       console.error("Registration error:", error);

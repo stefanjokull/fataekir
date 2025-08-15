@@ -17,7 +17,9 @@ const loginSchema = z.object({
   password: z.string().min(1, "Password is required"),
 });
 
-const registerSchema = insertUserSchema.extend({
+const registerSchema = z.object({
+  email: z.string().email("Please enter a valid email address"),
+  password: z.string().min(6, "Password must be at least 6 characters"),
   confirmPassword: z.string(),
 }).refine((data) => data.password === data.confirmPassword, {
   message: "Passwords don't match",
@@ -42,13 +44,9 @@ export default function AuthPage() {
   const registerForm = useForm<RegisterForm>({
     resolver: zodResolver(registerSchema),
     defaultValues: {
-      username: "",
+      email: "",
       password: "",
       confirmPassword: "",
-      email: "",
-      firstName: "",
-      lastName: "",
-      role: "reader",
     },
   });
 
@@ -74,7 +72,7 @@ export default function AuthPage() {
           <CardHeader className="text-center">
             <CardTitle className="text-2xl font-bold text-gray-900">Bókaklúbburinn</CardTitle>
             <CardDescription>
-              Sign in to access your book club management system
+              Sign in or activate your account to access the book club
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -122,37 +120,16 @@ export default function AuthPage() {
               </TabsContent>
               
               <TabsContent value="register" className="space-y-4">
+                <div className="text-sm text-gray-600 mb-4 p-3 bg-blue-50 rounded-md">
+                  Only pre-approved email addresses can register. Contact an admin if your email isn't recognized.
+                </div>
                 <form onSubmit={registerForm.handleSubmit(onRegister)} className="space-y-4">
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="firstName">First Name</Label>
-                      <Input
-                        id="firstName"
-                        placeholder="First name"
-                        {...registerForm.register("firstName")}
-                      />
-                      {registerForm.formState.errors.firstName && (
-                        <p className="text-sm text-red-600">{registerForm.formState.errors.firstName.message}</p>
-                      )}
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="lastName">Last Name</Label>
-                      <Input
-                        id="lastName"
-                        placeholder="Last name"
-                        {...registerForm.register("lastName")}
-                      />
-                      {registerForm.formState.errors.lastName && (
-                        <p className="text-sm text-red-600">{registerForm.formState.errors.lastName.message}</p>
-                      )}
-                    </div>
-                  </div>
                   <div className="space-y-2">
                     <Label htmlFor="email">Email</Label>
                     <Input
                       id="email"
                       type="email"
-                      placeholder="Enter your email"
+                      placeholder="Enter your email address"
                       {...registerForm.register("email")}
                     />
                     {registerForm.formState.errors.email && (
@@ -160,22 +137,11 @@ export default function AuthPage() {
                     )}
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="registerUsername">Username</Label>
-                    <Input
-                      id="registerUsername"
-                      placeholder="Choose a username"
-                      {...registerForm.register("username")}
-                    />
-                    {registerForm.formState.errors.username && (
-                      <p className="text-sm text-red-600">{registerForm.formState.errors.username.message}</p>
-                    )}
-                  </div>
-                  <div className="space-y-2">
                     <Label htmlFor="registerPassword">Password</Label>
                     <Input
                       id="registerPassword"
                       type="password"
-                      placeholder="Choose a password"
+                      placeholder="Choose a password (min 6 characters)"
                       {...registerForm.register("password")}
                     />
                     {registerForm.formState.errors.password && (
@@ -200,7 +166,7 @@ export default function AuthPage() {
                     disabled={registerMutation.isPending}
                   >
                     {registerMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                    Create Account
+                    Activate Account
                   </Button>
                 </form>
               </TabsContent>
