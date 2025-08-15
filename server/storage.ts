@@ -810,6 +810,7 @@ export class DatabaseStorage implements IStorage {
         createdAt: bookSuggestions.createdAt,
         suggestedBy: bookSuggestions.suggestedBy,
         suggestedByName: sql<string>`${users.firstName} || ' ' || ${users.lastName}`.as('suggestedByName'),
+        suggestedByProfileImage: users.profileImageUrl,
         upVotes: sql<number>`COUNT(CASE WHEN ${bookVotes.vote} = 'up' THEN 1 END)`.as('upVotes'),
         downVotes: sql<number>`COUNT(CASE WHEN ${bookVotes.vote} = 'down' THEN 1 END)`.as('downVotes'),
         totalVotes: sql<number>`COUNT(${bookVotes.id})`.as('totalVotes'),

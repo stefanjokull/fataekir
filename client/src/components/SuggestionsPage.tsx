@@ -24,6 +24,7 @@ interface BookSuggestion {
   categories?: string[];
   suggestedBy: string;
   suggestedByName: string;
+  suggestedByProfileImage?: string;
   upVotes: number;
   downVotes: number;
   totalVotes: number;
@@ -242,12 +243,28 @@ export default function SuggestionsPage() {
                           </p>
                         )}
 
+                        {/* Suggested by section with profile */}
+                        <div className="flex items-center space-x-3 mb-3">
+                          <Avatar className="h-8 w-8">
+                            <AvatarImage src={suggestion.suggestedByProfileImage || ''} alt={suggestion.suggestedByName} />
+                            <AvatarFallback className="text-xs bg-blue-100 text-blue-700">
+                              {suggestion.suggestedByName.split(' ').map(n => n[0]).join('').slice(0, 2)}
+                            </AvatarFallback>
+                          </Avatar>
+                          <div className="flex flex-col">
+                            <span className="text-sm font-medium text-gray-900">
+                              Suggested by {suggestion.suggestedByName}
+                            </span>
+                            <span className="text-xs text-gray-500">
+                              {new Date(suggestion.createdAt).toLocaleDateString()}
+                            </span>
+                          </div>
+                        </div>
+
                         <div className="flex items-center space-x-4 text-sm text-gray-500">
                           {suggestion.pages && (
                             <span>{suggestion.pages} pages</span>
                           )}
-                          <span>Suggested by {suggestion.suggestedByName}</span>
-                          <span>{new Date(suggestion.createdAt).toLocaleDateString()}</span>
                         </div>
 
                         {suggestion.categories && suggestion.categories.length > 0 && (
