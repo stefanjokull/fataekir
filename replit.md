@@ -10,6 +10,8 @@ Preferred communication style: Simple, everyday language.
 
 ## Recent Changes
 
+**August 15, 2025**: Added comprehensive password reset system for admin user management. Admins can now generate secure random passwords for users via shield button in admin panel, with proper password hashing and success notifications showing the new password. Also added custom favicon with book/house design matching Bókaklúbburinn branding.
+
 **August 15, 2025**: Fixed critical book cover image display issue in SimpleAddBookModal. The API returned `imageUrl` but frontend expected `coverImageUrl`, preventing Google Books cover images from showing when adding new books.
 
 **August 15, 2025**: Fixed attendance logic in social images - database now properly reads `attended` boolean field instead of just checking record existence. Removed comments from social images for cleaner appearance.
@@ -38,7 +40,7 @@ Preferred communication style: Simple, everyday language.
 - **Database Schema**: Manages Users, Books, Meetings, Attendance, and Sessions.
 - **Book Management**: Search via Google Books API, book creation, linking books to meetings, comprehensive editing, and deletion with cascade handling. Includes auto-population of book data (cover images, descriptions, page counts, categories, ISBNs) from Google Books.
 - **Meeting Management**: Scheduling, attendance tracking with decimal ratings (1.0-5.0) and physical/remote types, and notes. Includes comprehensive meeting editing.
-- **Admin Panel**: Full CRUD operations for user management, admin-only access for sensitive functions.
+- **Admin Panel**: Full CRUD operations for user management, admin-only access for sensitive functions, password reset functionality with secure random password generation.
 - **Dashboard & Statistics**: Displays total books read, average ratings, most active reader, highest rated book, average pages, and comprehensive historical data (imported from Excel). Includes an advanced statistics page for detailed member and book analytics.
 - **Book Suggestions System**: Dedicated page with Reddit-style voting (upvote/downvote), category filtering, sorting, and search capabilities.
 - **User Profiles**: Dedicated pages for club members displaying individual statistics and activity.
