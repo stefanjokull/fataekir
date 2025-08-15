@@ -49,10 +49,12 @@ export default function TopNavigation() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center py-4">
           {/* Logo */}
-          <div className="flex items-center space-x-3">
-            <img src={logoImg} alt="Logo" className="h-8 w-8" />
-            <h1 className="text-xl font-bold text-gray-900">Bókaklúbburinn</h1>
-          </div>
+          <Link href="/">
+            <div className="flex items-center space-x-3 cursor-pointer hover:opacity-80 transition-opacity">
+              <img src={logoImg} alt="Logo" className="h-8 w-8" />
+              <h1 className="text-xl font-bold text-gray-900">Bókaklúbburinn</h1>
+            </div>
+          </Link>
 
           {/* Main Navigation */}
           <nav className="hidden md:flex items-center space-x-1">

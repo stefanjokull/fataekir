@@ -819,7 +819,7 @@ export class DatabaseStorage implements IStorage {
       .leftJoin(users, eq(bookSuggestions.suggestedBy, users.id))
       .leftJoin(bookVotes, eq(bookSuggestions.id, bookVotes.suggestionId))
       .where(eq(bookSuggestions.status, 'active'))
-      .groupBy(bookSuggestions.id, users.firstName, users.lastName)
+      .groupBy(bookSuggestions.id, users.firstName, users.lastName, users.profileImageUrl)
       .orderBy(desc(sql`COUNT(CASE WHEN ${bookVotes.vote} = 'up' THEN 1 END) - COUNT(CASE WHEN ${bookVotes.vote} = 'down' THEN 1 END)`));
 
     // Get voter information for each suggestion
