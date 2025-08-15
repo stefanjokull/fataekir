@@ -16,6 +16,7 @@ import { apiRequest } from "@/lib/queryClient";
 import { isUnauthorizedError } from "@/lib/authUtils";
 import { UserAvatar } from "@/components/UserAvatar";
 import { useUserDetail } from "@/contexts/UserDetailContext";
+import TopNavigation from "@/components/TopNavigation";
 
 export default function AdminPanel() {
   const { openUserDetail } = useUserDetail();
@@ -348,23 +349,15 @@ export default function AdminPanel() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
-      <div className="max-w-6xl mx-auto">
-        {/* Navigation Header */}
-        <div className="mb-6">
-          <Link href="/">
-            <Button variant="ghost" className="flex items-center gap-2 mb-4">
-              <ArrowLeft className="w-4 h-4" />
-              Back to Dashboard
-            </Button>
-          </Link>
-        </div>
-        
+    <div className="min-h-screen bg-gray-50">
+      <TopNavigation />
+      
+      <div className="max-w-6xl mx-auto p-6">
         <div className="flex items-center justify-between mb-6">
           <div>
             <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
               <Settings className="w-6 h-6" />
-              Admin Panel
+              Admin Settings
             </h1>
             <p className="text-gray-600">Manage users and system settings</p>
           </div>

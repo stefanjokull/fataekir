@@ -5,7 +5,7 @@ import { BookOpen, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
 import SuggestionsPage from "@/components/SuggestionsPage";
-import logoImg from "@assets/ChatGPT Image Jul 10, 2025, 11_23_06 PM_1752189806199.png";
+import TopNavigation from "@/components/TopNavigation";
 
 export default function Suggestions() {
   const { toast } = useToast();
@@ -25,28 +25,7 @@ export default function Suggestions() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <header className="bg-white shadow-sm border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center py-4">
-            <div className="flex items-center space-x-4">
-              <Link href="/">
-                <Button variant="ghost" size="sm">
-                  <ArrowLeft className="h-4 w-4 mr-2" />
-                  Back to Dashboard
-                </Button>
-              </Link>
-              <div className="flex items-center space-x-3">
-                <img src={logoImg} alt="Logo" className="h-8 w-8" />
-                <div>
-                  <h1 className="text-2xl font-bold text-gray-900">Book Suggestions</h1>
-                  <p className="text-sm text-gray-600">Vote on and suggest books for future meetings</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </header>
+      <TopNavigation />
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">

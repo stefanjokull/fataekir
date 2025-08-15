@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useAuth } from "@/hooks/useAuth";
+import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -9,7 +9,7 @@ import { Link } from "wouter";
 import { ArrowLeft, TrendingUp, TrendingDown, Users, BookOpen, Calendar, Star, Award, Target, BarChart3, Tag } from "lucide-react";
 import { renderHeatColoredStars } from "@/lib/ratingUtils";
 import { useUserDetail } from "@/contexts/UserDetailContext";
-import logoImg from "@assets/ChatGPT Image Jul 10, 2025, 11_23_06 PM_1752189806199.png";
+import TopNavigation from "@/components/TopNavigation";
 
 export default function StatsPage() {
   const { toast } = useToast();
@@ -54,27 +54,7 @@ export default function StatsPage() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <header className="bg-white shadow-sm border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
-            <div className="flex items-center space-x-3">
-              <img src={logoImg} alt="Logo" className="h-10 w-10" />
-              <div>
-                <h1 className="text-xl font-semibold text-gray-900">Bókaklúbburinn</h1>
-                <p className="text-sm text-gray-500">Advanced Statistics</p>
-              </div>
-            </div>
-            
-            <Link href="/">
-              <Button variant="ghost" size="sm">
-                <ArrowLeft className="h-4 w-4 mr-2" />
-                Back to Dashboard
-              </Button>
-            </Link>
-          </div>
-        </div>
-      </header>
+      <TopNavigation />
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
