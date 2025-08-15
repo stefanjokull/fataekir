@@ -1099,7 +1099,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.delete('/api/book-suggestions/:id', isAuthenticated, async (req: any, res) => {
     try {
-      const user = await storage.getUser(req.user.claims.sub);
+      const user = await storage.getUser(req.user.id);
       const suggestionId = parseInt(req.params.id);
       
       // Check if user is admin or the person who suggested the book
@@ -1110,7 +1110,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Suggestion not found" });
       }
       
-      if (user?.role !== 'admin' && suggestion.suggestedBy !== req.user.claims.sub) {
+      if (user?.role !== 'admin' && suggestion.suggestedBy !== req.user.id.toString()) {
         return res.status(403).json({ message: "You can only delete your own suggestions" });
       }
       
