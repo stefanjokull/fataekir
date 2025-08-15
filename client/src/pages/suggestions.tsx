@@ -1,5 +1,5 @@
-import { useEffect } from "react";
-import { useAuth } from "@/hooks/useAuth";
+
+import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
 import { BookOpen, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -9,22 +9,7 @@ import logoImg from "@assets/ChatGPT Image Jul 10, 2025, 11_23_06 PM_17521898061
 
 export default function Suggestions() {
   const { toast } = useToast();
-  const { user, isAuthenticated, isLoading } = useAuth();
-
-  // Redirect to login if not authenticated
-  useEffect(() => {
-    if (!isLoading && !isAuthenticated) {
-      toast({
-        title: "Unauthorized",
-        description: "You are logged out. Logging in again...",
-        variant: "destructive",
-      });
-      setTimeout(() => {
-        window.location.href = "/api/login";
-      }, 500);
-      return;
-    }
-  }, [isAuthenticated, isLoading, toast]);
+  const { user, isLoading } = useAuth();
 
   if (isLoading) {
     return (
@@ -34,7 +19,7 @@ export default function Suggestions() {
     );
   }
 
-  if (!isAuthenticated || !user) {
+  if (!user) {
     return null;
   }
 

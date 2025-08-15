@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useAuth } from "@/hooks/useAuth";
+import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
 import { useQuery } from "@tanstack/react-query";
 import { useUserDetail } from "@/contexts/UserDetailContext";
@@ -18,29 +18,14 @@ import logoImg from "@assets/ChatGPT Image Jul 10, 2025, 11_23_06 PM_17521898061
 export default function Dashboard() {
   const [isAddBookOpen, setIsAddBookOpen] = useState(false);
   const { toast } = useToast();
-  const { user, isAuthenticated, isLoading } = useAuth();
+  const { user, isLoading, logoutMutation } = useAuth();
   const { openUserDetail } = useUserDetail();
 
   // Fetch users for the members section
   const { data: users, isLoading: isUsersLoading } = useQuery({
     queryKey: ['/api/users'],
-    enabled: isAuthenticated,
+    enabled: !!user,
   });
-
-  // Redirect to login if not authenticated
-  useEffect(() => {
-    if (!isLoading && !isAuthenticated) {
-      toast({
-        title: "Unauthorized",
-        description: "You are logged out. Logging in again...",
-        variant: "destructive",
-      });
-      setTimeout(() => {
-        window.location.href = "/api/login";
-      }, 500);
-      return;
-    }
-  }, [isAuthenticated, isLoading, toast]);
 
   if (isLoading) {
     return (
@@ -50,7 +35,7 @@ export default function Dashboard() {
     );
   }
 
-  if (!isAuthenticated || !user) {
+  if (!user) {
     return null;
   }
 
@@ -98,7 +83,8 @@ export default function Dashboard() {
                 <Button 
                   variant="ghost" 
                   size="sm"
-                  onClick={() => window.location.href = '/api/logout'}
+                  onClick={() => logoutMutation.mutate()}
+                  disabled={logoutMutation.isPending}
                 >
                   <LogOut className="h-4 w-4" />
                 </Button>
