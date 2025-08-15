@@ -37,7 +37,7 @@ export default function AdminPanel() {
   });
 
   const { data: currentUser } = useQuery({
-    queryKey: ['/api/auth/user'],
+    queryKey: ['/api/user'],
   });
 
   const createUserMutation = useMutation({
