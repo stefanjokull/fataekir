@@ -998,7 +998,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/book-suggestions', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const suggestionData = { ...req.body, suggestedBy: userId };
       
       const suggestion = await storage.createBookSuggestion(suggestionData);
@@ -1011,7 +1011,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/book-suggestions/:id/vote', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const suggestionId = parseInt(req.params.id);
       const { vote } = req.body; // 'up' or 'down'
       
@@ -1030,7 +1030,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.delete('/api/book-suggestions/:id/vote', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const suggestionId = parseInt(req.params.id);
       
       const success = await storage.removeVote(suggestionId, userId);

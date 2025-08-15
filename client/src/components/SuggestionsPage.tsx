@@ -279,7 +279,7 @@ export default function SuggestionsPage() {
                       </div>
 
                       {/* Actions */}
-                      <div className="flex items-center space-x-2">
+                      <div className="flex items-start space-x-3">
                         {/* Voting */}
                         <div className="flex flex-col items-center space-y-3">
                           {/* Vote buttons */}
@@ -341,14 +341,16 @@ export default function SuggestionsPage() {
 
                         {/* Delete for admin or owner */}
                         {(user?.role === "admin" || user?.id?.toString() === suggestion.suggestedBy) && (
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => handleDelete(suggestion.id)}
-                            className="p-2 text-red-600 hover:bg-red-50"
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
+                          <div className="flex items-start pt-1">
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => handleDelete(suggestion.id)}
+                              className="p-2 text-red-600 hover:bg-red-50"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </div>
                         )}
                       </div>
                     </div>
