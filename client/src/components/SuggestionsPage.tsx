@@ -9,7 +9,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { BookOpen, ChevronUp, ChevronDown, Plus, Search, ThumbsUp, Trash2, Users } from 'lucide-react';
 import { apiRequest } from '@/lib/queryClient';
-import { useAuth } from '@/hooks/useAuth';
+import { useAuth } from '@/hooks/use-auth';
 import { useToast } from '@/hooks/use-toast';
 import AddBookSuggestionModal from './AddBookSuggestionModal';
 
@@ -50,7 +50,7 @@ export default function SuggestionsPage() {
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
   const [sortBy, setSortBy] = useState<string>('votes');
 
-  const { data: suggestions = [], isLoading } = useQuery({
+  const { data: suggestions = [], isLoading } = useQuery<BookSuggestion[]>({
     queryKey: ['/api/book-suggestions'],
   });
 
@@ -323,7 +323,7 @@ export default function SuggestionsPage() {
                         </div>
 
                         {/* Delete for admin or owner */}
-                        {(user?.id === "44529746" || user?.id === suggestion.suggestedBy) && (
+                        {(user?.role === "admin" || user?.id?.toString() === suggestion.suggestedBy) && (
                           <Button
                             variant="outline"
                             size="sm"
