@@ -13,17 +13,17 @@ import TopNavigation from "@/components/TopNavigation";
 
 export default function StatsPage() {
   const { toast } = useToast();
-  const { user, isAuthenticated, isLoading } = useAuth();
+  const { user, isLoading } = useAuth();
   const { openUserDetail } = useUserDetail();
 
   const { data: stats, isLoading: statsLoading } = useQuery({
     queryKey: ['/api/stats/advanced'],
-    enabled: isAuthenticated
+    enabled: !!user
   });
 
   // Redirect to login if not authenticated
   useEffect(() => {
-    if (!isLoading && !isAuthenticated) {
+    if (!isLoading && !user) {
       toast({
         title: "Unauthorized",
         description: "You are logged out. Logging in again...",
@@ -34,7 +34,7 @@ export default function StatsPage() {
       }, 500);
       return;
     }
-  }, [isAuthenticated, isLoading, toast]);
+  }, [user, isLoading, toast]);
 
   if (isLoading || statsLoading) {
     return (
@@ -44,7 +44,7 @@ export default function StatsPage() {
     );
   }
 
-  if (!isAuthenticated || !user) {
+  if (!user) {
     return null;
   }
 
