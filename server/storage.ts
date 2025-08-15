@@ -27,7 +27,7 @@ import { eq, desc, asc, and, sql, or, ilike } from "drizzle-orm";
 // Interface for storage operations
 export interface IStorage {
   // Session store for authentication
-  sessionStore: session.SessionStore;
+  sessionStore: session.Store;
   
   // User operations
   getUser(id: number): Promise<User | undefined>;
@@ -81,7 +81,7 @@ export interface IStorage {
 }
 
 export class DatabaseStorage implements IStorage {
-  public sessionStore: session.SessionStore;
+  public sessionStore: session.Store;
 
   constructor() {
     const PostgresSessionStore = connectPg(session);
@@ -427,14 +427,14 @@ export class DatabaseStorage implements IStorage {
       const totalBooks = completedMeetings.length;
       const totalMeetings = completedMeetings.length;
       const overallAvgRating = completedMeetings.length > 0 
-        ? completedMeetings.reduce((sum, meeting) => sum + parseFloat(meeting.avgRating || 0), 0) / completedMeetings.length
+        ? completedMeetings.reduce((sum, meeting) => sum + parseFloat(meeting.avgRating || "0"), 0) / completedMeetings.length
         : 0;
       
       const highestRatedBook = completedMeetings.reduce((max, meeting) => {
-        const meetingRating = parseFloat(meeting.avgRating || 0);
-        const maxRating = parseFloat(max.avgRating || 0);
+        const meetingRating = parseFloat(meeting.avgRating || "0");
+        const maxRating = parseFloat(max.avgRating || "0");
         return meetingRating > maxRating ? meeting : max;
-      }, completedMeetings[0] || { bookTitle: "N/A", avgRating: 0 });
+      }, completedMeetings[0] || { bookTitle: "N/A", avgRating: "0" });
 
       const mostRecentDate = completedMeetings.length > 0 
         ? completedMeetings[0].meetingDate 
@@ -446,7 +446,7 @@ export class DatabaseStorage implements IStorage {
         overallAvgRating: parseFloat(overallAvgRating.toFixed(1)),
         highestRatedBook: {
           title: highestRatedBook.bookTitle,
-          rating: parseFloat(parseFloat(highestRatedBook.avgRating || 0).toFixed(1))
+          rating: parseFloat(parseFloat(highestRatedBook.avgRating || "0").toFixed(1))
         },
         mostActiveReader: mostActiveReader[0] || null,
         mostRecentDate,
@@ -862,7 +862,7 @@ export class DatabaseStorage implements IStorage {
     
     // Then delete the suggestion
     const result = await db.delete(bookSuggestions).where(eq(bookSuggestions.id, id));
-    return result.rowCount > 0;
+    return (result.rowCount ?? 0) > 0;
   }
 
   // Book votes operations
@@ -890,7 +890,7 @@ export class DatabaseStorage implements IStorage {
         eq(bookVotes.suggestionId, suggestionId),
         eq(bookVotes.userId, userId)
       ));
-    return result.rowCount > 0;
+    return (result.rowCount ?? 0) > 0;
   }
 
   async getUserVoteForSuggestion(suggestionId: number, userId: number): Promise<BookVote | undefined> {
