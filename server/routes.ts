@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { setupAuth, isAuthenticated } from "./replitAuth";
+import { setupAuth, isAuthenticated, requireAdmin } from "./auth";
 import { generateBookSocialImageHtml } from "./social-image-generator";
 import puppeteer from 'puppeteer';
 import { googleBooksService } from "./services/googleBooks";
@@ -16,23 +16,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
   await setupAuth(app);
 
-  // Auth routes
-  app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
-    try {
-      const userId = req.user.claims.sub;
-      console.log("Fetching user for ID:", userId);
-      const user = await storage.getUser(userId);
-      if (!user) {
-        console.log("User not found in database for ID:", userId);
-        return res.status(404).json({ message: "User not found" });
-      }
-      console.log("Successfully fetched user:", user.email);
-      res.json(user);
-    } catch (error) {
-      console.error("Error fetching user:", error);
-      res.status(500).json({ message: "Failed to fetch user" });
-    }
-  });
+  // The custom auth routes are now handled in setupAuth()
+  // No need for /api/auth/user since /api/user is handled in auth.ts
 
   // Debug endpoint to help diagnose login issues
   app.get('/api/debug/user/:email', async (req, res) => {

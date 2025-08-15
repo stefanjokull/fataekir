@@ -26,11 +26,12 @@ export const sessions = pgTable(
   (table) => [index("IDX_session_expire").on(table.expire)],
 );
 
-// User storage table.
-// (IMPORTANT) This table is mandatory for Replit Auth, don't drop it.
+// User storage table with custom authentication
 export const users = pgTable("users", {
-  id: varchar("id").primaryKey().notNull(),
+  id: serial("id").primaryKey(),
+  username: varchar("username").unique().notNull(),
   email: varchar("email").unique(),
+  password: varchar("password").notNull(), // Hashed password
   firstName: varchar("first_name"),
   lastName: varchar("last_name"),
   profileImageUrl: varchar("profile_image_url"),
@@ -67,7 +68,7 @@ export const meetings = pgTable("meetings", {
 export const attendance = pgTable("attendance", {
   id: serial("id").primaryKey(),
   meetingId: integer("meeting_id").references(() => meetings.id),
-  userId: varchar("user_id").references(() => users.id),
+  userId: integer("user_id").references(() => users.id),
   attended: boolean("attended").default(false),
   attendanceType: varchar("attendance_type", { enum: ["physical", "remote"] }).default("physical"),
   rating: decimal("rating", { precision: 3, scale: 1 }), // 1.0-5.0 stars with 1 decimal place
@@ -88,7 +89,7 @@ export const bookSuggestions = pgTable("book_suggestions", {
   description: text("description"),
   pages: integer("pages"),
   categories: text("categories").array(),
-  suggestedBy: varchar("suggested_by").references(() => users.id).notNull(),
+  suggestedBy: integer("suggested_by").references(() => users.id).notNull(),
   status: varchar("status", { enum: ["active", "selected", "rejected"] }).default("active").notNull(),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
@@ -97,7 +98,7 @@ export const bookSuggestions = pgTable("book_suggestions", {
 export const bookVotes = pgTable("book_votes", {
   id: serial("id").primaryKey(),
   suggestionId: integer("suggestion_id").references(() => bookSuggestions.id).notNull(),
-  userId: varchar("user_id").references(() => users.id).notNull(),
+  userId: integer("user_id").references(() => users.id).notNull(),
   vote: varchar("vote", { enum: ["up", "down"] }).notNull(),
   createdAt: timestamp("created_at").defaultNow(),
 }, (table) => ({
@@ -174,6 +175,12 @@ export const insertAttendanceSchema = createInsertSchema(attendance).omit({
   rating: z.number().min(1).max(5).nullable(),
 });
 
+export const insertUserSchema = createInsertSchema(users).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 export const upsertUserSchema = createInsertSchema(users).omit({
   createdAt: true,
   updatedAt: true,
@@ -191,6 +198,7 @@ export const insertBookVoteSchema = createInsertSchema(bookVotes).omit({
 });
 
 // Types
+export type InsertUser = z.infer<typeof insertUserSchema>;
 export type UpsertUser = z.infer<typeof upsertUserSchema>;
 export type User = typeof users.$inferSelect;
 export type Book = typeof books.$inferSelect;

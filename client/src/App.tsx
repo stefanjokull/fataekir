@@ -3,7 +3,7 @@ import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { useAuth } from "@/hooks/useAuth";
+import { AuthProvider, useAuth } from "@/hooks/use-auth";
 import { UserDetailProvider, useUserDetail } from "@/contexts/UserDetailContext";
 import { UserDetailDrawer } from "@/components/UserDetailDrawer";
 import NotFound from "@/pages/not-found";
@@ -12,23 +12,34 @@ import Dashboard from "@/pages/dashboard";
 import AdminPanel from "@/pages/admin";
 import StatsPage from "@/pages/stats";
 import Suggestions from "@/pages/suggestions";
+import AuthPage from "@/pages/auth-page";
 
 function Router() {
-  const { isAuthenticated, isLoading } = useAuth();
+  const { user, isLoading } = useAuth();
 
   return (
     <Switch>
-      {isLoading || !isAuthenticated ? (
-        <Route path="/" component={Landing} />
+      {isLoading ? (
+        <Route path="*">
+          <div className="flex items-center justify-center min-h-screen">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+          </div>
+        </Route>
+      ) : !user ? (
+        <>
+          <Route path="/auth" component={AuthPage} />
+          <Route path="*" component={() => <AuthPage />} />
+        </>
       ) : (
         <>
           <Route path="/" component={Dashboard} />
           <Route path="/admin" component={AdminPanel} />
           <Route path="/stats" component={StatsPage} />
           <Route path="/suggestions" component={Suggestions} />
+          <Route path="/auth" component={() => <Dashboard />} />
+          <Route component={NotFound} />
         </>
       )}
-      <Route component={NotFound} />
     </Switch>
   );
 }
@@ -51,12 +62,14 @@ function AppContent() {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <UserDetailProvider>
-          <Toaster />
-          <AppContent />
-        </UserDetailProvider>
-      </TooltipProvider>
+      <AuthProvider>
+        <TooltipProvider>
+          <UserDetailProvider>
+            <Toaster />
+            <AppContent />
+          </UserDetailProvider>
+        </TooltipProvider>
+      </AuthProvider>
     </QueryClientProvider>
   );
 }

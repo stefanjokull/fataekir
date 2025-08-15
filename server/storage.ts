@@ -6,6 +6,7 @@ import {
   bookSuggestions,
   bookVotes,
   type User,
+  type InsertUser,
   type UpsertUser,
   type Book,
   type InsertBook,
@@ -18,19 +19,24 @@ import {
   type BookVote,
   type InsertBookVote,
 } from "@shared/schema";
+import session from "express-session";
+import connectPg from "connect-pg-simple";
 import { db } from "./db";
 import { eq, desc, asc, and, sql, or, ilike } from "drizzle-orm";
 
 // Interface for storage operations
 export interface IStorage {
+  // Session store for authentication
+  sessionStore: session.SessionStore;
+  
   // User operations
-  // (IMPORTANT) these user operations are mandatory for Replit Auth.
-  getUser(id: string): Promise<User | undefined>;
+  getUser(id: number): Promise<User | undefined>;
+  getUserByUsername(username: string): Promise<User | undefined>;
   upsertUser(user: UpsertUser): Promise<User>;
   getAllUsers(): Promise<User[]>;
-  createUser(user: UpsertUser): Promise<User>;
-  updateUser(id: string, user: Partial<UpsertUser>): Promise<User | undefined>;
-  deleteUser(id: string): Promise<boolean>;
+  createUser(user: InsertUser): Promise<User>;
+  updateUser(id: number, user: Partial<InsertUser>): Promise<User | undefined>;
+  deleteUser(id: number): Promise<boolean>;
   
   // Book operations
   getAllBooks(): Promise<Book[]>;
@@ -60,7 +66,7 @@ export interface IStorage {
   // Statistics operations
   getDashboardStats(): Promise<any>;
   getAdvancedStats(): Promise<any>;
-  getUserStats(userId: string): Promise<any>;
+  getUserStats(userId: number): Promise<any>;
   
   // Book suggestions operations
   getAllBookSuggestions(): Promise<any[]>;
@@ -70,14 +76,29 @@ export interface IStorage {
   
   // Book votes operations
   voteOnSuggestion(vote: InsertBookVote): Promise<BookVote>;
-  removeVote(suggestionId: number, userId: string): Promise<boolean>;
-  getUserVoteForSuggestion(suggestionId: number, userId: string): Promise<BookVote | undefined>;
+  removeVote(suggestionId: number, userId: number): Promise<boolean>;
+  getUserVoteForSuggestion(suggestionId: number, userId: number): Promise<BookVote | undefined>;
 }
 
 export class DatabaseStorage implements IStorage {
+  public sessionStore: session.SessionStore;
+
+  constructor() {
+    const PostgresSessionStore = connectPg(session);
+    this.sessionStore = new PostgresSessionStore({ 
+      conString: process.env.DATABASE_URL,
+      createTableIfMissing: true 
+    });
+  }
+
   // User operations
-  async getUser(id: string): Promise<User | undefined> {
+  async getUser(id: number): Promise<User | undefined> {
     const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user;
+  }
+
+  async getUserByUsername(username: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.username, username));
     return user;
   }
 
@@ -115,7 +136,7 @@ export class DatabaseStorage implements IStorage {
     return await db.select().from(users).orderBy(users.firstName, users.lastName);
   }
 
-  async createUser(userData: UpsertUser): Promise<User> {
+  async createUser(userData: InsertUser): Promise<User> {
     const [user] = await db
       .insert(users)
       .values(userData)
@@ -123,7 +144,7 @@ export class DatabaseStorage implements IStorage {
     return user;
   }
 
-  async updateUser(id: string, userData: Partial<UpsertUser>): Promise<User | undefined> {
+  async updateUser(id: number, userData: Partial<InsertUser>): Promise<User | undefined> {
     // Filter out all timestamp and auto-generated fields
     const { createdAt, updatedAt, id: userId, ...cleanUserData } = userData as any;
     
@@ -135,7 +156,7 @@ export class DatabaseStorage implements IStorage {
     return user;
   }
 
-  async deleteUser(id: string): Promise<boolean> {
+  async deleteUser(id: number): Promise<boolean> {
     const result = await db
       .delete(users)
       .where(eq(users.id, id));
@@ -862,7 +883,7 @@ export class DatabaseStorage implements IStorage {
     return newVote;
   }
 
-  async removeVote(suggestionId: number, userId: string): Promise<boolean> {
+  async removeVote(suggestionId: number, userId: number): Promise<boolean> {
     const result = await db
       .delete(bookVotes)
       .where(and(
@@ -872,7 +893,7 @@ export class DatabaseStorage implements IStorage {
     return result.rowCount > 0;
   }
 
-  async getUserVoteForSuggestion(suggestionId: number, userId: string): Promise<BookVote | undefined> {
+  async getUserVoteForSuggestion(suggestionId: number, userId: number): Promise<BookVote | undefined> {
     const [vote] = await db
       .select()
       .from(bookVotes)
@@ -883,7 +904,7 @@ export class DatabaseStorage implements IStorage {
     return vote;
   }
 
-  async getUserStats(userId: string): Promise<any> {
+  async getUserStats(userId: number): Promise<any> {
     try {
       // Get user basic info
       const [user] = await db.select().from(users).where(eq(users.id, userId));
