@@ -38,7 +38,7 @@ function Router() {
           <Route path="/stats" component={StatsPage} />
           <Route path="/suggestions" component={Suggestions} />
           <Route path="/auth" component={() => <Dashboard />} />
-          <Route component={NotFound} />
+          <Route path="*" component={NotFound} />
         </>
       )}
     </Switch>
