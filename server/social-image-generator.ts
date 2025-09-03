@@ -286,18 +286,18 @@ export function generateSocialImageHTML(data: any): string {
         }
         
         .attendees-list {
-          padding: 12px;
+          padding: 8px;
           display: flex;
           flex-direction: column;
-          gap: 12px;
+          gap: 6px;
         }
         
         .attendee-card {
           background: var(--card);
           border: 1px solid #e5e7eb;
           border-radius: var(--radius);
-          padding: 12px;
-          margin-bottom: 8px;
+          padding: 10px;
+          margin-bottom: 4px;
           box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
         }
         
@@ -452,11 +452,10 @@ export function generateSocialImageHTML(data: any): string {
           border-radius: 4px;
           border: 1px solid #e2e8f0;
           font-size: 11px;
-          line-height: 1.4;
+          line-height: 1.3;
           color: #475569;
           font-style: italic;
-          max-height: 60px;
-          overflow: hidden;
+          overflow: visible;
         }
         
         .review-quote {
