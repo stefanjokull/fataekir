@@ -1275,6 +1275,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         coverImageUrl: book.coverImageUrl || undefined,
         totalRatings: totalRatings || undefined,
         meetingDate: meeting?.meetingDate?.toISOString(),
+        meetingSummary: meeting?.summary || undefined,
         attendees: attendeesData
       });
 

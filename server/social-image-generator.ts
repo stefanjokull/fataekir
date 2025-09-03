@@ -5,6 +5,7 @@ interface BookSocialImageData {
   coverImageUrl?: string;
   totalRatings?: number;
   meetingDate?: string;
+  meetingSummary?: string;
   attendees?: Array<{
     firstName: string;
     lastName: string;
@@ -72,7 +73,10 @@ export function generateSocialImageHTML(data: any): string {
                 `<div class="attendee-type">${member.attendanceType === 'physical' ? '🏠 Physical' : '💻 Remote'}</div>` :
                 '<div class="absent-text">Did not attend this meeting</div>'
               }
-
+              ${member.notes && isAttended ? 
+                `<div class="attendee-notes">"${member.notes}"</div>` : 
+                ''
+              }
             </div>
           </div>
           <div class="attendee-rating">
@@ -96,10 +100,26 @@ export function generateSocialImageHTML(data: any): string {
       <div class="attendees-section">
         <div class="attendees-header">
           <span class="attendees-icon">👥</span>
-          <span class="attendees-title">Attendees & Individual Ratings</span>
+          <span class="attendees-title">Member Reviews & Ratings</span>
         </div>
         <div class="attendees-list">
           ${attendeeCards}
+        </div>
+      </div>
+    `;
+  };
+
+  const generateMeetingSummary = () => {
+    if (!data.meetingSummary) return '';
+    
+    return `
+      <div class="meeting-summary-section">
+        <div class="meeting-summary-header">
+          <span class="summary-icon">📝</span>
+          <span class="summary-title">Meeting Summary</span>
+        </div>
+        <div class="meeting-summary-content">
+          <p class="summary-text">${data.meetingSummary}</p>
         </div>
       </div>
     `;
@@ -342,14 +362,18 @@ export function generateSocialImageHTML(data: any): string {
         }
         
         .attendee-notes {
-          font-size: 9px;
+          font-size: 10px;
           color: #374151;
           font-style: italic;
           background: #eff6ff;
-          padding: 3px 5px;
-          border-radius: 3px;
-          border-left: 2px solid #3b82f6;
-          margin-left: 8px;
+          padding: 4px 6px;
+          border-radius: 4px;
+          border-left: 3px solid #3b82f6;
+          margin-top: 4px;
+          max-width: 200px;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
         }
         
         .attendee-rating {
@@ -370,6 +394,45 @@ export function generateSocialImageHTML(data: any): string {
           font-size: 11px;
           font-weight: 500;
           color: #6b7280;
+        }
+        
+        /* Meeting Summary Section */
+        .meeting-summary-section {
+          background: var(--card);
+          border: 2px solid #e5e7eb;
+          border-radius: var(--radius);
+          overflow: hidden;
+        }
+        
+        .meeting-summary-header {
+          background: #f0f9ff;
+          padding: 16px 20px;
+          border-bottom: 1px solid #e5e7eb;
+          display: flex;
+          align-items: center;
+          gap: 8px;
+        }
+        
+        .summary-icon {
+          font-size: 18px;
+        }
+        
+        .summary-title {
+          font-size: 18px;
+          font-weight: 700;
+          color: #111827;
+        }
+        
+        .meeting-summary-content {
+          padding: 16px 20px;
+        }
+        
+        .summary-text {
+          font-size: 14px;
+          line-height: 1.6;
+          color: #374151;
+          margin: 0;
+          text-align: justify;
         }
       </style>
     </head>
@@ -406,6 +469,9 @@ export function generateSocialImageHTML(data: any): string {
             </div>
           </div>
         </div>
+        
+        <!-- Meeting Summary Section -->
+        ${generateMeetingSummary()}
         
         <!-- Attendees Section -->
         ${generateAttendeesList()}
