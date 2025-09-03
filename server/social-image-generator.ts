@@ -74,22 +74,20 @@ export function generateSocialImageHTML(data: any): string {
                 '<div class="absent-text">Did not attend this meeting</div>'
               }
             </div>
+            <div class="attendee-rating">
+              ${member.rating && isAttended ? 
+                `<div class="rating-stars">${generateStars(member.rating)}</div>
+                 <div class="rating-number">${member.rating.toFixed(1)}/5</div>` :
+                '<div class="no-rating">No rating</div>'
+              }
+            </div>
           </div>
           ${member.notes && isAttended ? 
             `<div class="member-review">
-               <div class="review-quote">"</div>
-               <div class="review-text">${member.notes}</div>
+               <div class="review-text">"${member.notes}"</div>
              </div>` : 
             ''
           }
-          </div>
-          <div class="attendee-rating">
-            ${member.rating && isAttended ? 
-              `<div class="rating-stars">${generateStars(member.rating)}</div>
-               <div class="rating-number">${member.rating.toFixed(1)}/5</div>` :
-              '<div class="no-rating">No rating</div>'
-            }
-          </div>
         </div>
       `;
     };
@@ -298,8 +296,8 @@ export function generateSocialImageHTML(data: any): string {
           background: var(--card);
           border: 1px solid #e5e7eb;
           border-radius: var(--radius);
-          padding: 16px;
-          margin-bottom: 12px;
+          padding: 12px;
+          margin-bottom: 8px;
           box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
         }
         
@@ -311,7 +309,8 @@ export function generateSocialImageHTML(data: any): string {
         .attendee-info {
           display: flex;
           align-items: center;
-          gap: 16px;
+          justify-content: space-between;
+          gap: 12px;
         }
         
         .attendee-avatar {
@@ -386,8 +385,8 @@ export function generateSocialImageHTML(data: any): string {
           display: flex;
           flex-direction: column;
           align-items: center;
-          gap: 4px;
-          min-width: 90px;
+          gap: 2px;
+          min-width: 80px;
           flex-shrink: 0;
         }
         
@@ -447,13 +446,17 @@ export function generateSocialImageHTML(data: any): string {
         /* Enhanced Member Review Styling */
         .member-review {
           background: #f8fafc;
-          border-left: 4px solid #3b82f6;
-          padding: 14px 18px;
-          margin-top: 14px;
-          border-radius: 8px;
-          position: relative;
+          border-left: 3px solid #3b82f6;
+          padding: 8px 12px;
+          margin-top: 8px;
+          border-radius: 4px;
           border: 1px solid #e2e8f0;
-          box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+          font-size: 11px;
+          line-height: 1.4;
+          color: #475569;
+          font-style: italic;
+          max-height: 60px;
+          overflow: hidden;
         }
         
         .review-quote {
