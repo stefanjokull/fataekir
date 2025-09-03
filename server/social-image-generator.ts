@@ -247,7 +247,7 @@ export function generateSocialImageHTML(data: any): string {
         
         .rating-stars {
           display: flex;
-          gap: 2px;
+          gap: 1px;
         }
         
         .rating-value {
@@ -299,8 +299,9 @@ export function generateSocialImageHTML(data: any): string {
           background: var(--card);
           border: 1px solid #e5e7eb;
           border-radius: var(--radius);
-          padding: 12px;
-          margin-bottom: 8px;
+          padding: 16px;
+          margin-bottom: 12px;
+          box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
         }
         
         .attendee-card.absent {
@@ -310,14 +311,14 @@ export function generateSocialImageHTML(data: any): string {
         
         .attendee-info {
           display: flex;
-          align-items: center;
+          align-items: flex-start;
           justify-content: space-between;
-          margin-bottom: 8px;
+          gap: 12px;
         }
         
         .attendee-avatar {
-          width: 32px;
-          height: 32px;
+          width: 40px;
+          height: 40px;
           border-radius: 50%;
           background: var(--primary);
           display: flex;
@@ -325,7 +326,7 @@ export function generateSocialImageHTML(data: any): string {
           justify-content: center;
           color: var(--primary-foreground);
           font-weight: 700;
-          font-size: 12px;
+          font-size: 14px;
           flex-shrink: 0;
           overflow: hidden;
         }
@@ -344,20 +345,22 @@ export function generateSocialImageHTML(data: any): string {
         .attendee-details {
           display: flex;
           align-items: center;
-          gap: 8px;
+          gap: 12px;
           flex: 1;
         }
         
         .attendee-name {
-          font-size: 13px;
+          font-size: 14px;
           font-weight: 600;
           color: #111827;
+          line-height: 1.3;
         }
         
         .attendee-type {
-          font-size: 10px;
+          font-size: 11px;
           color: #059669;
           font-weight: 500;
+          margin-top: 2px;
         }
         
         .absent-text {
@@ -385,22 +388,25 @@ export function generateSocialImageHTML(data: any): string {
         
         .attendee-rating {
           display: flex;
-          align-items: center;
+          flex-direction: column;
+          align-items: flex-end;
           gap: 4px;
-          min-width: 80px;
-          justify-content: flex-end;
+          min-width: 90px;
+          flex-shrink: 0;
         }
         
         .rating-number {
-          font-size: 12px;
+          font-size: 13px;
           font-weight: 700;
           color: #111827;
+          text-align: center;
         }
         
         .no-rating {
-          font-size: 11px;
+          font-size: 12px;
           font-weight: 500;
           color: #6b7280;
+          text-align: center;
         }
         
         /* Meeting Summary Section */
@@ -444,12 +450,13 @@ export function generateSocialImageHTML(data: any): string {
         
         /* Enhanced Member Review Styling */
         .member-review {
-          background: #f0f9ff;
+          background: #f8fafc;
           border-left: 4px solid #3b82f6;
-          padding: 12px;
-          margin-top: 8px;
-          border-radius: 4px;
+          padding: 12px 16px;
+          margin-top: 12px;
+          border-radius: 6px;
           position: relative;
+          border: 1px solid #e2e8f0;
         }
         
         .review-quote {
@@ -463,13 +470,14 @@ export function generateSocialImageHTML(data: any): string {
         }
         
         .review-text {
-          font-size: 11px;
-          line-height: 1.4;
-          color: #374151;
+          font-size: 12px;
+          line-height: 1.5;
+          color: #475569;
           font-style: italic;
-          padding-left: 16px;
+          padding-left: 20px;
+          padding-top: 4px;
           display: -webkit-box;
-          -webkit-line-clamp: 4;
+          -webkit-line-clamp: 5;
           -webkit-box-orient: vertical;
           overflow: hidden;
           white-space: pre-wrap;
