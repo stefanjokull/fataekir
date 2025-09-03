@@ -68,13 +68,11 @@ export function generateSocialImageHTML(data: any): string {
               }
             </div>
             <div class="attendee-details">
-              <div>
-                <div class="attendee-name">${fullName}</div>
-                ${isAttended ? 
-                  `<div class="attendee-type">${member.attendanceType === 'physical' ? '🏠 Physical' : '💻 Remote'}</div>` :
-                  '<div class="absent-text">Did not attend this meeting</div>'
-                }
-              </div>
+              <div class="attendee-name">${fullName}</div>
+              ${isAttended ? 
+                `<div class="attendee-type">${member.attendanceType === 'physical' ? '🏠 Physical' : '💻 Remote'}</div>` :
+                '<div class="absent-text">Did not attend this meeting</div>'
+              }
             </div>
           </div>
           ${member.notes && isAttended ? 
@@ -299,8 +297,8 @@ export function generateSocialImageHTML(data: any): string {
           background: var(--card);
           border: 1px solid #e5e7eb;
           border-radius: var(--radius);
-          padding: 16px;
-          margin-bottom: 12px;
+          padding: 14px;
+          margin-bottom: 10px;
           box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
         }
         
@@ -311,8 +309,7 @@ export function generateSocialImageHTML(data: any): string {
         
         .attendee-info {
           display: flex;
-          align-items: flex-start;
-          justify-content: space-between;
+          align-items: center;
           gap: 12px;
         }
         
@@ -343,10 +340,8 @@ export function generateSocialImageHTML(data: any): string {
         }
         
         .attendee-details {
-          display: flex;
-          align-items: center;
-          gap: 12px;
           flex: 1;
+          min-width: 0;
         }
         
         .attendee-name {
@@ -389,9 +384,9 @@ export function generateSocialImageHTML(data: any): string {
         .attendee-rating {
           display: flex;
           flex-direction: column;
-          align-items: flex-end;
-          gap: 4px;
-          min-width: 90px;
+          align-items: center;
+          gap: 6px;
+          min-width: 80px;
           flex-shrink: 0;
         }
         
