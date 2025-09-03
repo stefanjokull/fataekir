@@ -1207,6 +1207,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         .select({
           id: meetingsTable.id,
           meetingDate: meetingsTable.meetingDate,
+          summary: meetingsTable.summary,
         })
         .from(meetingsTable)
         .where(eq(meetingsTable.bookId, book.id))
