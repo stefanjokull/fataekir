@@ -68,11 +68,13 @@ export function generateSocialImageHTML(data: any): string {
               }
             </div>
             <div class="attendee-details">
-              <div class="attendee-name">${fullName}</div>
-              ${isAttended ? 
-                `<div class="attendee-type">${member.attendanceType === 'physical' ? '🏠 Physical' : '💻 Remote'}</div>` :
-                '<div class="absent-text">Did not attend this meeting</div>'
-              }
+              <div>
+                <div class="attendee-name">${fullName}</div>
+                ${isAttended ? 
+                  `<div class="attendee-type">${member.attendanceType === 'physical' ? '🏠 Physical' : '💻 Remote'}</div>` :
+                  '<div class="absent-text">Did not attend this meeting</div>'
+                }
+              </div>
             </div>
           </div>
           ${member.notes && isAttended ? 
@@ -294,16 +296,11 @@ export function generateSocialImageHTML(data: any): string {
         }
         
         .attendee-card {
-          display: flex;
-          flex-direction: column;
-          padding: 12px;
-          gap: 8px;
-          border-radius: 6px;
-          background: #fafafa;
           background: var(--card);
           border: 1px solid #e5e7eb;
           border-radius: var(--radius);
-          box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+          padding: 12px;
+          margin-bottom: 8px;
         }
         
         .attendee-card.absent {
@@ -313,10 +310,9 @@ export function generateSocialImageHTML(data: any): string {
         
         .attendee-info {
           display: flex;
-          gap: 10px;
           align-items: center;
           justify-content: space-between;
-          flex: 1;
+          margin-bottom: 8px;
         }
         
         .attendee-avatar {
@@ -346,10 +342,10 @@ export function generateSocialImageHTML(data: any): string {
         }
         
         .attendee-details {
-          flex: 1;
           display: flex;
           align-items: center;
           gap: 8px;
+          flex: 1;
         }
         
         .attendee-name {

@@ -1265,7 +1265,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       console.log('Generating social image for book:', book.title);
       console.log('Meeting data:', meeting ? 'Found' : 'Not found');
-      console.log('Meeting summary:', meeting?.summary ? 'Has summary' : 'No summary');
+      console.log('Meeting summary:', meeting?.summary ? `Has summary: ${meeting.summary.substring(0, 50)}...` : 'No summary');
       console.log('Attendees data length:', attendeesData.length);
       console.log('First few attendees:', attendeesData.slice(0, 3));
       
