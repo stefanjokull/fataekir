@@ -370,10 +370,13 @@ export function generateSocialImageHTML(data: any): string {
           border-radius: 4px;
           border-left: 3px solid #3b82f6;
           margin-top: 4px;
-          max-width: 200px;
+          max-width: 280px;
+          line-height: 1.3;
+          display: -webkit-box;
+          -webkit-line-clamp: 3;
+          -webkit-box-orient: vertical;
           overflow: hidden;
-          text-overflow: ellipsis;
-          white-space: nowrap;
+          white-space: normal;
         }
         
         .attendee-rating {
