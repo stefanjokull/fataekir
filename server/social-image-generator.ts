@@ -245,7 +245,8 @@ export function generateSocialImageHTML(data: any): string {
         
         .rating-stars {
           display: flex;
-          gap: 1px;
+          gap: 2px;
+          justify-content: center;
         }
         
         .rating-value {
@@ -297,8 +298,8 @@ export function generateSocialImageHTML(data: any): string {
           background: var(--card);
           border: 1px solid #e5e7eb;
           border-radius: var(--radius);
-          padding: 14px;
-          margin-bottom: 10px;
+          padding: 16px;
+          margin-bottom: 12px;
           box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
         }
         
@@ -310,7 +311,7 @@ export function generateSocialImageHTML(data: any): string {
         .attendee-info {
           display: flex;
           align-items: center;
-          gap: 12px;
+          gap: 16px;
         }
         
         .attendee-avatar {
@@ -385,8 +386,8 @@ export function generateSocialImageHTML(data: any): string {
           display: flex;
           flex-direction: column;
           align-items: center;
-          gap: 6px;
-          min-width: 80px;
+          gap: 4px;
+          min-width: 90px;
           flex-shrink: 0;
         }
         
@@ -447,11 +448,12 @@ export function generateSocialImageHTML(data: any): string {
         .member-review {
           background: #f8fafc;
           border-left: 4px solid #3b82f6;
-          padding: 12px 16px;
-          margin-top: 12px;
-          border-radius: 6px;
+          padding: 14px 18px;
+          margin-top: 14px;
+          border-radius: 8px;
           position: relative;
           border: 1px solid #e2e8f0;
+          box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
         }
         
         .review-quote {
