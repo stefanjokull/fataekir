@@ -242,7 +242,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/books', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const user = await storage.getUser(userId);
       
       if (user?.role !== 'admin') {
@@ -564,7 +564,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/meetings', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const user = await storage.getUser(userId);
       
       if (user?.role !== 'admin') {
@@ -590,7 +590,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.put('/api/meetings/:id', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const user = await storage.getUser(userId);
       
       if (user?.role !== 'admin') {
@@ -651,7 +651,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Complete meeting with details
   app.post('/api/meetings/:id/complete', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const user = await storage.getUser(userId);
       
       if (user?.role !== 'admin') {
@@ -712,7 +712,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/attendance/bulk', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const user = await storage.getUser(userId);
       
       if (user?.role !== 'admin') {
@@ -1070,7 +1070,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/book-suggestions/:id/select', isAuthenticated, async (req: any, res) => {
     try {
-      const user = await storage.getUser(req.user.claims.sub);
+      const user = await storage.getUser(req.user.id);
       if (user?.role !== 'admin') {
         return res.status(403).json({ message: "Only admins can select books" });
       }
