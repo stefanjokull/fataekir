@@ -634,7 +634,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const validatedAttendance = attendanceList.map(item => 
-        insertAttendanceSchema.parse({ ...item, meetingId })
+        insertAttendanceSchema.parse({ 
+          ...item, 
+          meetingId,
+          userId: parseInt(item.userId) // Convert string to number
+        })
       );
 
       await storage.bulkUpsertAttendance(validatedAttendance);
@@ -674,7 +678,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Save attendance data
       if (attendance && Array.isArray(attendance)) {
         const validatedAttendance = attendance.map(item => 
-          insertAttendanceSchema.parse({ ...item, meetingId })
+          insertAttendanceSchema.parse({ 
+            ...item, 
+            meetingId,
+            userId: parseInt(item.userId) // Convert string to number
+          })
         );
         await storage.bulkUpsertAttendance(validatedAttendance);
       }
