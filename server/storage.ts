@@ -452,14 +452,14 @@ export class DatabaseStorage implements IStorage {
       const totalBooks = completedMeetings.length;
       const totalMeetings = completedMeetings.length;
       const overallAvgRating = completedMeetings.length > 0 
-        ? completedMeetings.reduce((sum, meeting) => sum + parseFloat(meeting.avgRating || "0"), 0) / completedMeetings.length
+        ? completedMeetings.reduce((sum, meeting) => sum + (meeting.avgRating || 0), 0) / completedMeetings.length
         : 0;
       
       const highestRatedBook = completedMeetings.reduce((max, meeting) => {
-        const meetingRating = parseFloat(meeting.avgRating || "0");
-        const maxRating = parseFloat(max.avgRating || "0");
+        const meetingRating = meeting.avgRating || 0;
+        const maxRating = max.avgRating || 0;
         return meetingRating > maxRating ? meeting : max;
-      }, completedMeetings[0] || { bookTitle: "N/A", avgRating: "0" });
+      }, completedMeetings[0] || { bookTitle: "N/A", avgRating: 0 });
 
       const mostRecentDate = completedMeetings.length > 0 
         ? completedMeetings[0].meetingDate 
@@ -471,7 +471,7 @@ export class DatabaseStorage implements IStorage {
         overallAvgRating: parseFloat(overallAvgRating.toFixed(1)),
         highestRatedBook: {
           title: highestRatedBook.bookTitle,
-          rating: parseFloat(parseFloat(highestRatedBook.avgRating || "0").toFixed(1))
+          rating: parseFloat((highestRatedBook.avgRating || 0).toFixed(1))
         },
         mostActiveReader: mostActiveReader[0] || null,
         mostRecentDate,

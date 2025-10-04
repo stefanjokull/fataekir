@@ -826,7 +826,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             author,
             isbn: bookData?.isbn || isbn,
             pages: bookData?.pageCount || pages,
-            imageUrl: bookData?.imageUrl || null,
+            coverImageUrl: bookData?.imageUrl || null,
             categories: bookData?.categories || []
           });
 
@@ -843,7 +843,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           const attendanceData = [];
           
           // Look for user ratings in the row
-          const users = await storage.getUsers();
+          const users = await storage.getAllUsers();
           for (const user of users) {
             const ratingField = `${user.firstName?.toLowerCase()}_rating` || 
                               `${user.firstName?.toLowerCase()}` ||
